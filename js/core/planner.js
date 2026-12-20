@@ -5,6 +5,7 @@
 import { addDays, diffDays, dateTimeOf, todayISO } from './dates.js';
 import { courseWeekNumber, semesterPosition, unitDateRange } from './semester.js';
 import { computeGrade } from './grades.js';
+import { courseEmoji } from './emoji.js';
 
 export const PACE = {
     LAG: { key: 'LAG', label: 'בפיגור' },
@@ -103,7 +104,7 @@ export function computeWeeklyPlan(state, now = new Date(), { horizonDays = 7, ex
     const courses = [];
 
     for (const course of state.courses) {
-        const ref = { courseId: course.id, courseName: course.name, courseCode: course.code || '', color: course.color, emoji: course.emoji || '' };
+        const ref = { courseId: course.id, courseName: course.name, courseCode: course.code || '', color: course.color, emoji: courseEmoji(course) };
         const summary = courseSummary(course, state, now);
         const weekNum = summary.pace.weekNum;
         courses.push({
@@ -159,7 +160,7 @@ export function computeWeeklyPlan(state, now = new Date(), { horizonDays = 7, ex
         const course = state.courses.find(c => c.id === t.courseId);
         items.push({
             kind: 'task', id: t.id, title: t.title, bucket: t.date && t.date < today ? 'overdue' : 'task',
-            courseId: course?.id || '', courseName: course?.name || '', courseCode: course?.code || '', color: course?.color || '', emoji: course?.emoji || '',
+            courseId: course?.id || '', courseName: course?.name || '', courseCode: course?.code || '', color: course?.color || '', emoji: course ? courseEmoji(course) : '',
             dueDate: t.date || '', daysLeft: t.date ? diffDays(today, t.date) : null, priority: t.date ? (t.date <= today ? 85 : 60) : 45,
         });
     }
@@ -201,7 +202,7 @@ export function computeWeeklyPlan(state, now = new Date(), { horizonDays = 7, ex
 export function itemsOnDate(state, dateISO, now = new Date()) {
     const out = [];
     for (const course of state.courses) {
-        const ref = { courseId: course.id, courseName: course.name, color: course.color, emoji: course.emoji || '' };
+        const ref = { courseId: course.id, courseName: course.name, color: course.color, emoji: courseEmoji(course) };
         for (const a of course.assignments) if (a.date === dateISO) out.push({ ...ref, kind: 'assignment', item: a, done: isDone(state, course.id, a.id) });
         for (const e of course.exams) if (e.date === dateISO) out.push({ ...ref, kind: 'exam', item: e, done: false });
         for (const m of course.meetings) {
@@ -213,10 +214,12 @@ export function itemsOnDate(state, dateISO, now = new Date()) {
     for (const t of state.tasks) {
         if (t.date !== dateISO) continue;
         const course = state.courses.find(c => c.id === t.courseId);
-        out.push({ courseId: course?.id || '', courseName: course?.name || '', color: course?.color || '', emoji: course?.emoji || '', kind: 'task', item: t, done: t.done });
+        out.push({ courseId: course?.id || '', courseName: course?.name || '', color: course?.color || '', emoji: course ? courseEmoji(course) : '', kind: 'task', item: t, done: t.done });
     }
-    const rank = { exam: 0, assignment: 1, task: 2, meeting: 3 };
-    return out.sort((a, b) => rank[a.kind] - rank[b.kind] || (a.item.time || '').localeCompare(b.item.time || ''));
+    // Chronological. Untimed exams and tasks open the day; an untimed deadline means end of day.
+    const rank = { exam: 0, task: 1, meeting: 2, assignment: 3 };
+    const at = e => e.item.time || (e.kind === 'assignment' ? '23:59' : '00:00');
+    return out.sort((a, b) => at(a).localeCompare(at(b)) || rank[a.kind] - rank[b.kind]);
 }
 
 /** Units whose study window overlaps a week (by course-relative week numbers). */
@@ -226,7 +229,7 @@ export function unitsInWeek(state, weekStartISO) {
         const weekNum = courseWeekNumber(course, state.semester, weekStartISO);
         for (const u of course.units) {
             if (u.startWeek <= weekNum && u.endWeek >= weekNum) {
-                out.push({ courseId: course.id, courseName: course.name, color: course.color, emoji: course.emoji || '', unit: u, done: isDone(state, course.id, u.id), ending: u.endWeek === weekNum });
+                out.push({ courseId: course.id, courseName: course.name, color: course.color, emoji: courseEmoji(course), unit: u, done: isDone(state, course.id, u.id), ending: u.endWeek === weekNum });
             }
         }
     }

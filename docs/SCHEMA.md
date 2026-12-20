@@ -1,6 +1,6 @@
 # Data schema
 
-Academic Dashboard has three data formats:
+Semi (סמי, formerly Academic Dashboard) has three data formats. Machine identifiers keep the original name (`academic-dashboard/weekly-plan`, storage keys).
 
 | Format | Where | Who writes it |
 |---|---|---|

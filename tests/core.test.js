@@ -259,3 +259,12 @@ test('empty state', () => {
     assert.equal(plan.items.length, 0);
     assert.match(buildAgentMarkdown(plan), /אין משימות פתוחות/);
 });
+
+test('itemsOnDate is chronological; untimed deadlines close the day', async () => {
+    const { itemsOnDate } = await import('../js/core/planner.js');
+    const s = normalizeState({ schemaVersion: 3, courses: [{ id: 'c', name: 'x',
+        meetings: [{ title: 'm8', date: '2026-12-23', time: '08:15' }, { title: 'm16', date: '2026-12-23', time: '16:15' }],
+        assignments: [{ title: 'late', date: '2026-12-23', time: '23:59' }, { title: 'noon', date: '2026-12-23', time: '11:15' }, { title: 'untimed', date: '2026-12-23' }],
+        exams: [{ title: 'exam', date: '2026-12-23', time: '09:00' }] }] }, NOW);
+    assert.deepEqual(itemsOnDate(s, '2026-12-23', NOW).map(e => e.item.title), ['m8', 'exam', 'noon', 'm16', 'late', 'untimed']);
+});

@@ -29,7 +29,7 @@ export function render(app) {
         <div class="split">
         <div>
         <section class="section">
-            <div class="section-label">סמסטר</div>
+            <div class="section-label">🗓️ סמסטר</div>
             <form class="list" data-submit="semester-save" style="padding-bottom:4px">
                 <div class="row" style="flex-wrap:wrap;gap:12px">
                     <div class="field" style="flex:1;min-width:140px"><label for="sem-start">תחילת הסמסטר (שבוע 1)</label><input id="sem-start" class="input" type="date" name="startDate" value="${s.semester.startDate}" required data-change="semester-field"></div>
@@ -51,11 +51,15 @@ export function render(app) {
         </section>
 
         <section class="section">
-            <div class="section-label">מראה</div>
+            <div class="section-label">🎨 מראה</div>
             <div class="list">
                 <div class="row" style="justify-content:space-between;flex-wrap:wrap">
                     <span>ערכת צבעים</span>
                     ${segmented([{ value: 'system', label: 'אוטומטי' }, { value: 'light', label: 'בהיר' }, { value: 'dark', label: 'כהה' }], s.settings.appearance, 'set-appearance')}
+                </div>
+                <div class="row" style="justify-content:space-between;gap:12px">
+                    <div class="row-main"><div class="row-title">חגיגות ואנימציות 🎉</div><div class="row-sub">קונפטי ומילים טובות כשמסיימים משימות</div></div>
+                    <button class="toggle" role="switch" aria-checked="${s.settings.celebrations !== false ? 'true' : 'false'}" aria-label="חגיגות ואנימציות" data-action="toggle-celebrations"></button>
                 </div>
                 <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <span>צבע הדגשה</span>
@@ -67,7 +71,7 @@ export function render(app) {
         </section>
 
         <section class="section">
-            <div class="section-label">סוכני AI</div>
+            <div class="section-label">🤖 סוכני AI</div>
             <div class="list with-icons">
                 ${navRow({ iconName: 'sparkles', color: 'var(--indigo)', title: 'העתקת תמונת מצב לסוכן', sub: 'Markdown והנחיה מוכנה ל-ChatGPT, Claude או Gemini', action: 'ai-copy' })}
                 ${navRow({ iconName: 'code', color: 'var(--gray)', title: 'הורדת התוכנית השבועית כ-JSON', sub: 'פורמט מובנה לסוכנים ולאוטומציות', action: 'ai-json' })}
@@ -79,14 +83,14 @@ export function render(app) {
 
         <div>
         <section class="section">
-            <div class="section-label">יומן</div>
+            <div class="section-label">📆 יומן</div>
             <div class="list with-icons">
                 ${navRow({ iconName: 'calendar-plus', color: 'var(--red)', title: 'ייצוא ליומן (‎.ics)', sub: 'Google Calendar, Apple Calendar, Outlook: מפגשים, הגשות ובחינות', action: 'export-ics' })}
             </div>
         </section>
 
         <section class="section">
-            <div class="section-label">סנכרון בין מכשירים</div>
+            <div class="section-label">🔄 סנכרון בין מכשירים</div>
             <div class="list with-icons">
                 ${navRow({ iconName: 'cloud', color: 'var(--blue)', title: server.signedIn ? `מחובר כ-${server.user}` : 'סנכרון אוטומטי עם חשבון', sub: server.configured ? (server.signedIn ? `סונכרן לאחרונה ${server.lastSync || '—'}` : 'התחברות עם Google, והנתונים מתעדכנים בכל המכשירים') : 'כל הטלפונים והמחשבים שלך מעודכנים תמיד', action: server.configured ? 'sync-account' : '', trailing: server.configured ? '' : html`<span class="chip gray">בקרוב</span>` })}
                 ${navRow({ iconName: 'link', color: 'var(--green)', title: 'קישור סנכרון חד-פעמי', sub: 'פותחים במכשיר השני ובוחרים מיזוג או החלפה', action: 'sync-link' })}
@@ -95,7 +99,7 @@ export function render(app) {
         </section>
 
         <section class="section">
-            <div class="section-label">גיבוי ושחזור</div>
+            <div class="section-label">💾 גיבוי ושחזור</div>
             <div class="list with-icons">
                 ${navRow({ iconName: 'download', color: 'var(--blue)', title: 'הורדת קובץ גיבוי', action: 'export-backup' })}
                 ${navRow({ iconName: 'upload', color: 'var(--green)', title: 'ייבוא מקובץ', sub: 'גיבוי מלא או קובץ של קורס', action: 'import-file' })}
@@ -106,13 +110,13 @@ export function render(app) {
         </section>
 
         <section class="section">
-            <div class="section-label">אודות</div>
+            <div class="section-label">💙 אודות</div>
             <div class="list with-icons">
                 ${navRow({ iconName: 'book', color: 'var(--orange)', title: 'מדריך למשתמש', href: 'https://github.com/klempor/academic-dashboard/blob/main/USER_GUIDE.md' })}
                 ${navRow({ iconName: 'code', color: 'var(--gray)', title: 'קוד המקור ב-GitHub', href: 'https://github.com/klempor/academic-dashboard' })}
                 ${navRow({ iconName: 'info', color: 'var(--blue)', title: 'גרסה', trailing: html`<span class="tabular">${APP_VERSION}</span>` })}
             </div>
-            <div class="section-foot">Academic Dashboard · קוד פתוח (MIT) · נבנה באהבה עבור סטודנטים ❤️</div>
+            <div class="section-foot">סמי · קוד פתוח (MIT) · נבנה באהבה עבור סטודנטים ❤️</div>
         </section>
         </div>
         </div>

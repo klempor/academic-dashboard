@@ -60,7 +60,7 @@ function overview(app, c, sum, today) {
         <div class="split mt-24">
             <div>
                 <section class="section">
-                    ${sectionHead('קצב למידה', { trailing: paceChip(sum.pace) })}
+                    ${sectionHead('🏃 קצב למידה', { trailing: paceChip(sum.pace) })}
                     <div class="list">
                         <div class="row">
                             <div class="icon-badge" style="--c: ${c.color}">${icon('unit')}</div>
@@ -81,7 +81,7 @@ function overview(app, c, sum, today) {
                 </section>
 
                 <section class="section">
-                    ${sectionHead('הבא בתור')}
+                    ${sectionHead('⏭️ הבא בתור')}
                     <div class="list with-icons">
                         ${nextUp.length ? nextUp.map(n => html`<div class="row tappable" data-action="course-tab" data-course="${c.id}" data-value="${n.tab}" role="button" tabindex="0">
                             <div class="icon-badge" style="--c: ${n.color}">${icon(n.iconName)}</div>
@@ -94,7 +94,7 @@ function overview(app, c, sum, today) {
 
             <aside>
                 <section class="section">
-                    ${sectionHead('ציון')}
+                    ${sectionHead('💯 ציון')}
                     <div class="card">
                         <div class="hstack" style="justify-content:space-between;align-items:flex-end">
                             <div>
@@ -128,7 +128,7 @@ function overview(app, c, sum, today) {
                     </div>
                 </section>
                 ${c.time || c.instructor ? html`<section class="section">
-                    ${sectionHead('פרטים')}
+                    ${sectionHead('📋 פרטים')}
                     <div class="list">
                         ${c.instructor ? html`<div class="row"><span class="muted" style="width:80px">מרצה</span><span class="row-main">${c.instructor}</span></div>` : ''}
                         ${c.time ? html`<div class="row"><span class="muted" style="width:80px">זמנים</span><span class="row-main">${c.time}</span></div>` : ''}
@@ -144,7 +144,7 @@ function unitsTab(app, c, today) {
     const state = app.state;
     const week = courseWeekNumber(c, state.semester, today);
     const firstOpen = c.units.find(u => !isDone(state, c.id, u.id));
-    if (!c.units.length) return empty({ iconName: 'unit', title: 'אין יחידות לימוד', text: 'הוסיפו את יחידות הסילבוס עם טווח השבועות שלהן, והמערכת תעקוב אחרי הקצב.' });
+    if (!c.units.length) return empty({ emoji: '📚', title: 'אין יחידות לימוד', text: 'הוסיפו את יחידות הסילבוס עם טווח השבועות שלהן, והמערכת תעקוב אחרי הקצב.' });
     return html`<div class="list with-checks">${c.units.map(u => {
         const done = isDone(state, c.id, u.id);
         const range = unitDateRange(u, c, state.semester);
@@ -165,7 +165,7 @@ function unitsTab(app, c, today) {
 
 function assignmentsTab(app, c, today) {
     const state = app.state;
-    if (!c.assignments.length) return empty({ iconName: 'assignment', title: 'אין מטלות', text: 'הוסיפו מטלות עם מועד הגשה ומשקל, והן יופיעו בלו״ז ובמשימות.' });
+    if (!c.assignments.length) return empty({ emoji: '📝', title: 'אין מטלות', text: 'הוסיפו מטלות עם מועד הגשה ומשקל, והן יופיעו בלו״ז ובמשימות.' });
     return html`<div class="list with-checks">${c.assignments.map(a => {
         const done = isDone(state, c.id, a.id);
         const days = a.date ? diffDays(today, a.date) : null;
@@ -187,7 +187,7 @@ function assignmentsTab(app, c, today) {
 function meetingsTab(app, c, today) {
     const state = app.state;
     const now = app.now();
-    if (!c.meetings.length) return empty({ iconName: 'meeting', title: 'אין מפגשים', text: 'הוסיפו הרצאות, תרגולים ומפגשים כדי לראות אותם בלו״ז ולעקוב אחרי נוכחות.' });
+    if (!c.meetings.length) return empty({ emoji: '🎒', title: 'אין מפגשים', text: 'הוסיפו הרצאות, תרגולים ומפגשים כדי לראות אותם בלו״ז ולעקוב אחרי נוכחות.' });
     const types = [...new Set(c.meetings.map(m => m.type || 'meeting'))];
     const filter = ui.meetingFilter && types.includes(ui.meetingFilter) ? ui.meetingFilter : 'all';
     const list = c.meetings.filter(m => filter === 'all' || m.type === filter);
@@ -216,7 +216,7 @@ function meetingsTab(app, c, today) {
 
 function examsTab(app, c, today) {
     const state = app.state;
-    if (!c.exams.length) return empty({ iconName: 'exam', title: 'לא הוגדרו בחינות', text: 'הוסיפו את מועדי א׳ ו-ב׳ כדי לקבל ספירה לאחור, תזכורות ביומן וחישוב ציון.' });
+    if (!c.exams.length) return empty({ emoji: '🎓', title: 'לא הוגדרו בחינות', text: 'הוסיפו את מועדי א׳ ו-ב׳ כדי לקבל ספירה לאחור, תזכורות ביומן וחישוב ציון.' });
     return html`<div class="list with-icons">${c.exams.map(e => {
         const days = e.date ? diffDays(today, e.date) : null;
         return html`<div class="${cls('row', days !== null && days < 0 && 'dim')}">
@@ -235,7 +235,7 @@ function examsTab(app, c, today) {
 }
 
 function linksTab(app, c) {
-    if (!c.links.length) return empty({ iconName: 'link', title: 'אין קישורים', text: 'אתר הקורס, זום, דרייב, פורום — הכול במקום אחד.' });
+    if (!c.links.length) return empty({ emoji: '🔗', title: 'אין קישורים', text: 'אתר הקורס, זום, דרייב, פורום — הכול במקום אחד.' });
     const color = { globe: 'var(--blue)', video: 'var(--green)', folder: 'var(--orange)', chat: 'var(--purple)', book: 'var(--indigo)', doc: 'var(--gray)', link: 'var(--teal)' };
     return html`<div class="list with-icons">${c.links.map(l => html`<div class="row">
         <div class="icon-badge" style="--c: ${color[l.icon] || 'var(--blue)'}">${icon(LINK_ICONS[l.icon] ? l.icon : 'globe')}</div>
@@ -252,7 +252,7 @@ export function render(app, route) {
     const c = state.courses.find(x => x.id === route.params[0]);
     if (!c) {
         return html`${navbar({ start: html`<a class="btn btn-plain" href="#/courses">${icon('chevron-back', 'icon-sm')}קורסים</a>` })}
-            ${empty({ iconName: 'courses', title: 'הקורס לא נמצא', text: 'ייתכן שהוא נמחק.', action: html`<a class="btn btn-filled" href="#/courses">לכל הקורסים</a>` })}`;
+            ${empty({ emoji: '🕵️', title: 'הקורס לא נמצא', text: 'ייתכן שהוא נמחק.', action: html`<a class="btn btn-filled" href="#/courses">לכל הקורסים</a>` })}`;
     }
     const now = app.now();
     const today = todayISO(now);

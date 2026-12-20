@@ -56,7 +56,7 @@ export function render(app) {
 
     return html`
         ${navbar({ title: 'קורסים', end: html`<button class="btn-icon" data-action="add-course-menu" aria-label="הוספת קורס">${icon('plus')}</button>` })}
-        ${pageHead({ title: 'הקורסים שלי', sub, trailing: html`<span class="desktop-only">${addBtn}</span>` })}
+        ${pageHead({ title: 'הקורסים שלי 📚', sub, trailing: html`<span class="desktop-only">${addBtn}</span>` })}
 
         ${updates.length ? html`<div class="banner" style="margin-bottom:18px">
             ${icon('sync')}
@@ -65,6 +65,6 @@ export function render(app) {
         </div>` : ''}
 
         ${state.courses.length ? html`<div class="grid grid-auto">${sums.map(s => courseCard(s, today))}</div>`
-            : empty({ iconName: 'courses', title: 'אין עדיין קורסים', text: 'הוסיפו קורס מהמאגר או צרו אחד בעצמכם.', action: addBtn })}
+            : empty({ emoji: '🎒', title: 'אין עדיין קורסים', text: 'הוסיפו קורס מהמאגר או צרו אחד בעצמכם.', action: addBtn })}
     `;
 }

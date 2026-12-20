@@ -1,4 +1,4 @@
-# Academic Dashboard
+# Semi (סמי), formerly Academic Dashboard
 
 > A free, open-source semester planner for students (Hebrew UI, RTL). It tracks every course's study units (by study week), meetings/lectures, assignments, exams and personal tasks, and computes what the student should do this week. Data lives in the student's browser (localStorage); an optional account sync server is planned.
 

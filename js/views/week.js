@@ -51,6 +51,40 @@ function agendaRow(e) {
     </div>`;
 }
 
+// Weekly study goals: units whose recommended window covers this week.
+function goalsHead(units) {
+    const done = units.filter(u => u.done).length;
+    const all = done === units.length;
+    return html`<div class="goals-head">
+        <span class="goals-title">${all ? '🏆' : '🎯'} יעדי הלימוד של השבוע</span>
+        <span class="goals-count">${all ? 'הכול הושלם! 🎉' : `${done}/${units.length}`}</span>
+        <span class="goals-bar"><span style="width:${Math.round((done / units.length) * 100)}%"></span></span>
+    </div>`;
+}
+
+function goalPill(u) {
+    return html`<div class="${cls('goal', u.done && 'done')}" style="${colorVar(u.color)}">
+        ${check({ done: u.done, action: 'item-toggle', data: { course: u.courseId, item: u.unit.id }, color: u.color })}
+        <span class="goal-emoji" aria-hidden="true">${u.emoji || '📘'}</span>
+        <div class="goal-text">
+            <div class="goal-title">${u.unit.title}</div>
+            <div class="goal-course">${u.courseName}</div>
+            ${u.ending && !u.done ? html`<div class="goal-due">⏳ עד סוף השבוע</div>` : ''}
+        </div>
+    </div>`;
+}
+
+function goalRow(u) {
+    return html`<div class="${cls('row', u.done && 'done')}">
+        ${check({ done: u.done, action: 'item-toggle', data: { course: u.courseId, item: u.unit.id }, color: u.color })}
+        <div class="row-main">
+            <div class="row-title">${u.unit.title}</div>
+            <div class="row-sub"><span style="${colorVar(u.color)};color:var(--c);font-weight:600">${u.emoji || '📘'} ${u.courseName}</span></div>
+        </div>
+        ${u.ending && !u.done ? html`<span class="chip orange">⏳ השבוע</span>` : ''}
+    </div>`;
+}
+
 export function render(app) {
     const state = app.state;
     const now = app.now();
@@ -76,33 +110,29 @@ export function render(app) {
         ${navbar({ title: `${title} · ${range}`, end: html`<span class="mobile-only">${nav}</span>` })}
         ${pageHead({ eyebrow: range, title, sub: inSemester ? `${state.semester.name || 'סמסטר'} · ${total ? `${total} אירועים השבוע` : 'שבוע ריק'}` : 'מחוץ לתאריכי הסמסטר', trailing: html`<span class="desktop-only">${nav}</span>` })}
 
-        ${units.length ? html`<section class="section">
-            <div class="section-label" style="padding-inline:4px">יחידות לימוד מומלצות השבוע</div>
-            <div class="units-strip">
-                ${units.map(u => html`<div class="unit-pill" style="${colorVar(u.color)}">
-                    ${check({ done: u.done, action: 'item-toggle', data: { course: u.courseId, item: u.unit.id }, color: u.color })}
-                    <div style="min-width:0">
-                        <div class="truncate" style="font-weight:600;${u.done ? 'text-decoration:line-through;color:var(--label-2)' : ''}">${u.unit.title}</div>
-                        <div class="muted truncate" style="font-size:12px">${u.emoji ? u.emoji + ' ' : ''}${u.courseName}${u.ending && !u.done ? ' · מסתיימת השבוע' : ''}</div>
-                    </div>
-                </div>`)}
-            </div>
-        </section>` : ''}
-
         <section class="section desktop-only">
             <div class="cal">
-                ${days.map((d, i) => html`<div class="${cls('cal-col', d === today && 'today', i >= 5 && 'weekend')}">
-                    <div class="cal-head">
-                        <div class="cal-dow">${HEBREW_DAYS[i]}</div>
-                        <div class="cal-num">${Number(d.slice(8))}</div>
-                    </div>
-                    <div class="cal-body">
-                        ${dayItems[i].length ? dayItems[i].map(eventChip) : html`<div class="cal-empty">—</div>`}
-                    </div>
+                ${days.map((d, i) => html`<div class="${cls('cal-head', i === 0 && 'first', d === today && 'today', i >= 5 && 'weekend')}">
+                    <div class="cal-dow">${HEBREW_DAYS[i]}</div>
+                    <div class="cal-num">${Number(d.slice(8))}</div>
+                </div>`)}
+                ${units.length ? html`<div class="cal-band">
+                    ${goalsHead(units)}
+                    <div class="goals">${units.map(goalPill)}</div>
+                </div>` : ''}
+                ${days.map((d, i) => html`<div class="${cls('cal-body', i === 0 && 'first', d === today && 'today', i >= 5 && 'weekend')}">
+                    ${dayItems[i].length ? dayItems[i].map(eventChip) : html`<div class="cal-empty">${i >= 5 ? '😴' : '—'}</div>`}
                 </div>`)}
             </div>
             <div class="section-foot">לחיצה על מפגש מסמנת נוכחות, לחיצה על הגשה מסמנת שהוגשה.</div>
         </section>
+
+        ${units.length ? html`<section class="section mobile-only">
+            <div class="goals-card">
+                ${goalsHead(units)}
+                <div class="list with-checks">${units.map(goalRow)}</div>
+            </div>
+        </section>` : ''}
 
         <section class="section mobile-only">
             ${days.map((d, i) => html`<div class="agenda-day">

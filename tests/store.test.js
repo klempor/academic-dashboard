@@ -100,3 +100,36 @@ test('catalog: findUpdates and search', () => {
     assert.equal(searchCatalog(index, { institution: 'openu' }).every(c => c.institution === 'openu'), true);
     for (const p of index.programs) for (const id of p.courses) assert.ok(index.courses.some(c => c.id === id), id);
 });
+
+test('every course gets an emoji', async () => {
+    const { guessEmoji, courseEmoji } = await import('../js/core/emoji.js');
+    assert.equal(guessEmoji('עקרונות הכימיה'), '🧪');
+    assert.equal(guessEmoji('חדו"א א\' (תזונה)'), '📐');
+    assert.equal(guessEmoji('מבוא לפסיכולוגיה'), '🧠');
+    assert.equal(guessEmoji('מערכות בסיסי נתונים'), '🗄️');
+    assert.equal(guessEmoji('מבוא לבינה מלאכותית'), '🤖');
+    assert.equal(guessEmoji('קורס כלשהו'), guessEmoji('קורס כלשהו'));
+    assert.ok(guessEmoji('קורס כלשהו'));
+    assert.equal(courseEmoji({ name: 'כימיה', emoji: '🦄' }), '🦄');
+    const plan = computeWeeklyPlan({ ...fresh().store.state, courses: [] }, NOW);
+    assert.equal(plan.items.length, 0);
+});
+
+test('celebrations setting survives normalization', () => {
+    const { store, actions } = fresh();
+    assert.equal(store.state.settings.celebrations, true);
+    actions.setSettings({ celebrations: false });
+    const again = createStore({ storage: memoryStorage({ academic_dashboard_v3: JSON.stringify(store.state) }), now: () => NOW, win: null });
+    again.load();
+    assert.equal(again.state.settings.celebrations, false);
+});
+
+test('streak counts consecutive active days', async () => {
+    const { computeStreak } = await import('../js/core/streak.js');
+    const at = d => new Date(`${d}T12:00:00`).toISOString();
+    const state = { progress: { c: { a: { done: true, at: at('2026-12-18') }, b: { done: true, at: at('2026-12-19') }, x: { done: false, at: at('2026-12-17') } } }, tasks: [{ done: true, updatedAt: at('2026-12-16') }] };
+    assert.deepEqual(computeStreak(state, NOW), { days: 2, activeToday: false });
+    state.progress.c.d = { done: true, at: at('2026-12-20') };
+    assert.deepEqual(computeStreak(state, NOW), { days: 3, activeToday: true });
+    assert.deepEqual(computeStreak({ progress: {}, tasks: [] }, NOW), { days: 0, activeToday: false });
+});

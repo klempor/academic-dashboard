@@ -1,5 +1,5 @@
 // Build-time configuration. Edit here when deploying.
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.2.0';
 
 // Sync / agent API server (Cloudflare Worker). Empty = local-only mode.
 export const API_BASE = '';

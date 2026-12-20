@@ -3,6 +3,7 @@
 
 import { addDays, isValidTime } from './dates.js';
 import { MEETING_TYPES } from './schema.js';
+import { courseEmoji } from './emoji.js';
 
 function esc(text) {
     return String(text ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -69,13 +70,13 @@ export function buildICS(state, { meetings = true, assignments = true, exams = t
     const lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//Academic Dashboard//HE',
+        'PRODID:-//Semi//HE',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
-        'X-WR-CALNAME:Academic Dashboard',
+        'X-WR-CALNAME:סמי · הסמסטר שלי',
     ];
     for (const c of state.courses) {
-        const name = `${c.emoji ? c.emoji + ' ' : ''}${c.name}`;
+        const name = `${courseEmoji(c)} ${c.name}`;
         if (meetings) {
             for (const m of c.meetings) {
                 if (!m.date) continue;

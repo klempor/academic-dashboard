@@ -4,13 +4,14 @@ import { icon } from '../ui/icons.js';
 import { navbar, pageHead, sectionHead, empty, avatar } from '../ui/components.js';
 import { searchCatalog, institutionOf } from '../services/catalog.js';
 import { ui } from '../ui/uistate.js';
+import { courseEmoji } from '../core/emoji.js';
 
 export function resultsHTML(app) {
     const index = app.catalog.index;
     if (!index) return '';
     const results = searchCatalog(index, { query: ui.catalogQuery, institution: ui.catalogInstitution });
     const added = new Set(app.state.courses.map(c => c.source?.catalogId).filter(Boolean));
-    if (!results.length) return empty({ iconName: 'search', title: 'לא נמצאו קורסים', text: 'נסו חיפוש אחר, או הוסיפו את הקורס בעצמכם ושתפו אותו עם הקהילה.' });
+    if (!results.length) return empty({ emoji: '🔍', title: 'לא נמצאו קורסים', text: 'נסו חיפוש אחר, או הוסיפו את הקורס בעצמכם ושתפו אותו עם הקהילה.' });
     const byInst = new Map();
     for (const r of results) {
         if (!byInst.has(r.institution)) byInst.set(r.institution, []);
@@ -40,12 +41,12 @@ export function resultsHTML(app) {
 export function render(app) {
     const { status, index, error } = app.catalog;
     const head = html`${navbar({ title: 'מאגר' })}
-        ${pageHead({ eyebrow: 'מאגר הקהילה', title: 'מאגר הקורסים', sub: index ? `${index.courses.length} קורסים ו-${index.programs.length} תוכניות לימוד, שסטודנטים הזינו ושיתפו` : 'קורסים מוכנים שסטודנטים הזינו ושיתפו' })}`;
+        ${pageHead({ eyebrow: 'מאגר הקהילה 🤝', title: 'מאגר הקורסים', sub: index ? `${index.courses.length} קורסים ו-${index.programs.length} תוכניות לימוד, שסטודנטים הזינו ושיתפו` : 'קורסים מוכנים שסטודנטים הזינו ושיתפו' })}`;
 
     if (!index) {
         return html`${head}
             ${status === 'error'
-                ? empty({ iconName: 'cloud', title: 'לא ניתן לטעון את המאגר', text: error || 'בדקו את החיבור לאינטרנט.', action: html`<button class="btn btn-filled" data-action="catalog-reload">נסו שוב</button>` })
+                ? empty({ emoji: '📡', title: 'לא ניתן לטעון את המאגר', text: error || 'בדקו את החיבור לאינטרנט.', action: html`<button class="btn btn-filled" data-action="catalog-reload">נסו שוב</button>` })
                 : html`<div class="list">${[1, 2, 3, 4].map(() => html`<div class="row"><div class="skeleton" style="width:32px;height:32px"></div><div class="row-main"><div class="skeleton" style="height:14px;width:40%"></div><div class="skeleton" style="height:11px;width:25%;margin-top:6px"></div></div></div>`)}</div>`}`;
     }
 
@@ -62,21 +63,21 @@ export function render(app) {
         </div>
 
         ${programs.length ? html`<section class="section mt-24">
-            ${sectionHead('תוכניות לימוד', { count: programs.length })}
+            ${sectionHead('🎓 תוכניות לימוד', { count: programs.length })}
             <div class="grid grid-auto">${programs.map(p => {
                 const inst = institutionOf(index, p.institution);
                 const sem = inst?.semesters?.find(s => s.id === p.semester);
                 const courses = p.courses.map(id => index.courses.find(c => c.id === id)).filter(Boolean);
                 return html`<article class="card program-card tappable" data-action="program-open" data-id="${p.id}" role="button" tabindex="0">
                     <div class="hstack">
-                        <div class="icon-badge" style="--c: var(--indigo)">${icon('exam')}</div>
+                        <div class="emoji-badge" aria-hidden="true">🎓</div>
                         <div style="flex:1;min-width:0">
                             <div style="font-weight:700">${p.name}</div>
                             <div class="muted" style="font-size:13px">${inst?.name || ''}${sem ? ` · ${sem.name}` : ''}</div>
                         </div>
                     </div>
                     ${p.description ? html`<p class="muted" style="font-size:13px">${p.description}</p>` : ''}
-                    <div class="course-dots">${courses.map(c => html`<span class="chip" style="${colorVar(c.color)}">${c.emoji ? c.emoji + ' ' : ''}${c.name}</span>`)}</div>
+                    <div class="course-dots">${courses.map(c => html`<span class="chip" style="${colorVar(c.color)}">${courseEmoji(c) + ' '}${c.name}</span>`)}</div>
                     <div class="hstack" style="justify-content:space-between">
                         <span class="muted" style="font-size:13px">${courses.length} קורסים</span>
                         <span class="btn btn-filled btn-sm btn-pill">התחל עם התוכנית</span>
@@ -86,13 +87,13 @@ export function render(app) {
         </section>` : ''}
 
         <section class="section mt-24">
-            ${sectionHead('קורסים')}
+            ${sectionHead('📚 קורסים')}
             <div id="catalog-results">${resultsHTML(app)}</div>
         </section>
 
         <section class="section">
             <div class="card hstack" style="gap:14px;align-items:flex-start">
-                <div class="icon-badge" style="--c: var(--green)">${icon('users')}</div>
+                <div class="emoji-badge" aria-hidden="true">🙌</div>
                 <div style="flex:1">
                     <div style="font-weight:700">הקורס שלכם לא כאן?</div>
                     <p class="muted" style="font-size:13px;margin-top:2px">צרו אותו פעם אחת ושתפו עם המחזור. כל הסטודנטים אחריכם יקבלו אותו מוכן בלחיצה. בדף הקורס בוחרים ⋯ ואז "שיתוף עם הקהילה".</p>

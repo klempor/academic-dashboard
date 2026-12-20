@@ -1,12 +1,14 @@
 // "היום" — the home screen: what needs doing now, upcoming classes, semester pulse.
-import { html, colorVar } from '../ui/html.js';
-import { icon } from '../ui/icons.js';
+import { html, colorVar, cls } from '../ui/html.js';
+import { icon, appMark } from '../ui/icons.js';
 import { navbar, pageHead, planItemRow, sectionHead, empty, ring, courseTag, check } from '../ui/components.js';
 import { computeWeeklyPlan, weeklyLoad } from '../core/planner.js';
 import { formatDate, formatTimeRange, greeting, diffDays, relativeDays, todayISO, dateTimeOf } from '../core/dates.js';
 import { buildWeeks, weekIndexAt } from '../core/semester.js';
 import { MEETING_TYPES } from '../core/schema.js';
 import { ui } from '../ui/uistate.js';
+import { greetingEmoji, dailyMotto, semesterMood } from '../ui/fun.js';
+import { computeStreak } from '../core/streak.js';
 
 const key = i => (i.kind === 'task' ? `t:${i.id}` : `${i.courseId}:${i.id}`);
 
@@ -21,9 +23,44 @@ function groups(items) {
     return { urgent, week, lag, progress };
 }
 
-function statTile({ label, value, unit = '', sub = '', iconName, color, action = '' }) {
+function streakPill({ days, activeToday }) {
+    if (days < 2 && !(days === 1 && activeToday)) return '';
+    const label = days === 1 ? 'התחלת רצף!' : `${days} ימים ברצף`;
+    return html`<span class="${cls('streak-pill', !activeToday && 'cold')}" title="${activeToday ? 'ימים רצופים שבהם סימנת משהו כבוצע' : 'סמנו משהו היום כדי לשמור על הרצף'}">🔥 ${label}${activeToday ? '' : ' · שומרים עליו היום?'}</span>`;
+}
+
+/** Semi's one recommendation: where to start right now. */
+function semiTip(plan) {
+    const top = plan.items.find(i => i.kind !== 'task' || i.bucket === 'overdue');
+    const name = i => html`<strong>${i.title}</strong>`;
+    const course = i => (i.courseName ? html` ב${i.courseName}` : '');
+    let text;
+    if (!top) {
+        text = plan.courses.length ? html`הכול מסודר! זה זמן מצוין ללמוד קדימה, או סתם לנוח 😌` : '';
+    } else if (top.bucket === 'overdue') {
+        text = html`${name(top)}${course(top)} כבר באיחור. בואו נסגור את זה קודם 💪`;
+    } else if (top.kind === 'exam' && top.daysLeft <= 14) {
+        text = html`בחינה${course(top)} ${relativeDays(top.daysLeft)}. זה הזמן לחזרות 📚`;
+    } else if (top.bucket === 'dueSoon') {
+        text = html`${name(top)}${course(top)} להגשה ${relativeDays(top.daysLeft)}. כדאי להתחיל ממנה ⏰`;
+    } else if (top.bucket === 'lagging') {
+        text = html`${name(top)}${course(top)} מחכה לך. נשלים אותה השבוע? 🧗`;
+    } else if (top.bucket === 'thisWeek') {
+        text = html`השבוע מסיימים את ${name(top)}${course(top)}. יאללה 🎯`;
+    } else {
+        text = html`הבא בתור: ${name(top)}${course(top)} 🚀`;
+    }
+    if (!text) return '';
+    return html`<div class="semi-tip">
+        ${appMark('semi-face')}
+        <div class="semi-bubble"><span class="semi-name">סמי ממליץ</span>${text}</div>
+    </div>`;
+}
+
+function statTile({ label, value, unit = '', sub = '', emoji, color, action = '' }) {
     return html`<div class="card stat ${action ? 'tappable' : ''}" style="--c: ${color}" ${action}>
-        <div class="card-title">${icon(iconName, 'icon-sm')}${label}</div>
+        <span class="stat-emoji" aria-hidden="true">${emoji}</span>
+        <div class="card-title">${label}</div>
         <div class="card-value">${value}${unit ? html`<small>${unit}</small>` : ''}</div>
         ${sub ? html`<div class="card-sub truncate">${sub}</div>` : ''}
     </div>`;
@@ -67,29 +104,31 @@ export function render(app) {
 
     return html`
         ${navbar({ title: 'היום', end: addMenuBtn })}
-        ${pageHead({ eyebrow: `${greeting(now)} 👋`, title: formatDate(today, 'weekday'), sub: semSub, trailing: html`<span class="desktop-only">${addMenuBtn}</span>` })}
+        ${pageHead({ eyebrow: `${greeting(now)} ${greetingEmoji(now)}`, title: formatDate(today, 'weekday'), sub: html`${semSub}<span class="motto-wrap">${streakPill(computeStreak(state, now))}<span class="motto" id="motto">${ui.motto || dailyMotto(today)}</span><button type="button" class="boost-btn" data-action="boost" aria-label="עוד משפט חיזוק">🥠 עוד חיזוק</button></span>`, trailing: html`<span class="desktop-only">${addMenuBtn}</span>` })}
+
+        ${semiTip(plan)}
 
         <div class="grid grid-4 keep">
-            ${statTile({ label: 'באיחור', value: plan.counts.overdue, sub: plan.counts.overdue ? 'מטלות שעבר מועדן' : 'אין — כל הכבוד', iconName: 'alert', color: plan.counts.overdue ? 'var(--red)' : 'var(--green)' })}
-            ${statTile({ label: 'להגשה השבוע', value: plan.counts.dueSoon, sub: plan.counts.dueSoon ? 'ב-7 הימים הקרובים' : 'שבוע רגוע', iconName: 'assignment', color: 'var(--orange)' })}
-            ${statTile({ label: 'בחינה קרובה', value: examDays === null ? '—' : examDays, unit: examDays === null ? '' : examDays === 1 ? 'יום' : 'ימים', sub: nextExam ? `${nextExam.emoji ? nextExam.emoji + ' ' : ''}${nextExam.courseName}` : 'לא הוגדרו בחינות', iconName: 'exam', color: 'var(--purple)' })}
-            ${statTile({ label: 'קצב למידה', value: lagCourses ? lagCourses : '✓', unit: lagCourses ? (lagCourses === 1 ? 'קורס בפיגור' : 'קורסים בפיגור') : '', sub: lagCourses ? `${plan.counts.lagging} יחידות להשלמה` : 'בקצב בכל הקורסים', iconName: 'target', color: lagCourses ? 'var(--red)' : 'var(--teal)' })}
+            ${statTile({ label: 'באיחור', value: plan.counts.overdue, sub: plan.counts.overdue ? 'מטלות שעבר מועדן' : 'אין, כל הכבוד!', emoji: plan.counts.overdue ? '⏰' : '😎', color: plan.counts.overdue ? 'var(--red)' : 'var(--green)' })}
+            ${statTile({ label: 'להגשה השבוע', value: plan.counts.dueSoon, sub: plan.counts.dueSoon ? 'ב-7 הימים הקרובים' : 'שבוע רגוע', emoji: plan.counts.dueSoon ? '📝' : '🏖️', color: 'var(--orange)' })}
+            ${statTile({ label: 'בחינה קרובה', value: examDays === null ? '—' : examDays, unit: examDays === null ? '' : examDays === 1 ? 'יום' : 'ימים', sub: nextExam ? `${nextExam.emoji ? nextExam.emoji + ' ' : ''}${nextExam.courseName}` : 'לא הוגדרו בחינות', emoji: '🎓', color: 'var(--purple)' })}
+            ${statTile({ label: 'קצב למידה', value: lagCourses ? lagCourses : '✓', unit: lagCourses ? (lagCourses === 1 ? 'קורס בפיגור' : 'קורסים בפיגור') : '', sub: lagCourses ? `${plan.counts.lagging} יחידות להשלמה` : 'בקצב בכל הקורסים', emoji: lagCourses ? '🐢' : '🚀', color: lagCourses ? 'var(--red)' : 'var(--teal)' })}
         </div>
 
         <div class="split mt-24">
             <div>
                 ${g.urgent.length ? html`<section class="section">
-                    ${sectionHead('דחוף', { count: g.urgent.length })}
+                    ${sectionHead('🔥 דחוף', { count: g.urgent.length })}
                     <div class="list with-checks">${rows(g.urgent)}</div>
                 </section>` : ''}
 
                 <section class="section">
-                    ${sectionHead('השבוע', { count: g.week.length || null })}
+                    ${sectionHead('📅 השבוע', { count: g.week.length || null })}
                     <div class="list with-checks">
-                        ${g.week.length ? rows(g.week) : html`<div class="empty">${icon('sparkles', 'icon-lg', 1.5)}<div class="empty-title">${g.urgent.length ? 'אין עוד משימות השבוע' : 'הכול מעודכן 🎉'}</div><p>אין הגשות או יחידות שמסתיימות ב-7 הימים הקרובים.</p></div>`}
+                        ${g.week.length ? rows(g.week) : html`<div class="empty">${g.urgent.length ? html`<div class="empty-emoji">👌</div>` : appMark('empty-semi')}<div class="empty-title">${g.urgent.length ? 'אין עוד משימות השבוע' : 'הכול מעודכן! 🎉'}</div><p>אין הגשות או יחידות שמסתיימות ב-7 הימים הקרובים. זמן מצוין ללמוד קדימה, או לנוח.</p></div>`}
                         <form class="row" data-submit="quick-task" autocomplete="off">
                             <span class="check" style="border-style:dashed" aria-hidden="true"></span>
-                            <input class="row-main" name="title" placeholder="משימה חדשה…" aria-label="הוספת משימה אישית" style="border:0;background:transparent;outline:none;font-size:15px;min-height:26px">
+                            <input class="row-main" name="title" placeholder="✏️ משימה חדשה…" aria-label="הוספת משימה אישית" style="border:0;background:transparent;outline:none;font-size:15px;min-height:26px">
                             <input type="date" name="date" class="input" style="width:auto;min-height:32px;padding:4px 8px;font-size:13px" value="${today}" aria-label="תאריך">
                             <button class="btn btn-tinted btn-sm" type="submit">הוסף</button>
                         </form>
@@ -98,13 +137,13 @@ export function render(app) {
                 </section>
 
                 ${g.lag.length ? html`<section class="section">
-                    ${sectionHead('השלמת פערים', { count: g.lag.length })}
+                    ${sectionHead('🧗 השלמת פערים', { count: g.lag.length })}
                     <div class="list with-checks">${rows(g.lag)}</div>
                     <div class="section-foot">יחידות שזמן הלימוד המומלץ שלהן כבר עבר. כדאי לשבץ אותן בימים הקרובים.</div>
                 </section>` : ''}
 
                 ${g.progress.length ? html`<section class="section">
-                    ${sectionHead('בהמשך', { count: g.progress.length })}
+                    ${sectionHead('🔭 בהמשך', { count: g.progress.length })}
                     <div class="list with-checks">${rows(g.progress)}</div>
                 </section>` : ''}
             </div>
@@ -117,6 +156,7 @@ export function render(app) {
                                 <div class="muted" style="font-size:13px;font-weight:600">${state.semester.name || 'הסמסטר שלי'}</div>
                                 <div style="font-size:26px;font-weight:800;margin-top:2px" class="rounded-nums">${s.phase === 'during' ? `שבוע ${s.week}` : s.phase === 'before' ? 'עוד לא התחיל' : 'הסתיים'}</div>
                                 <div class="muted" style="font-size:13px">${formatDate(state.semester.startDate, 'month')} – ${formatDate(state.semester.endDate, 'month')}</div>
+                                ${semesterMood(s.phase, s.progressPct) ? html`<div class="hero-mood">${semesterMood(s.phase, s.progressPct)}</div>` : ''}
                             </div>
                             ${ring(s.progressPct, { size: 64, stroke: 7, color: '#ffffff', label: html`<span style="color:#fff">${s.progressPct}%</span>` })}
                         </div>
@@ -128,7 +168,7 @@ export function render(app) {
                 </section>
 
                 <section class="section">
-                    ${sectionHead('שיעורים קרובים', { trailing: html`<a class="link-btn" href="#/week">לוח שבועי</a>` })}
+                    ${sectionHead('🎒 שיעורים קרובים', { trailing: html`<a class="link-btn" href="#/week">לוח שבועי</a>` })}
                     <div class="list with-checks">
                         ${meetingsByDay.size ? [...meetingsByDay.entries()].map(([date, ms]) => html`
                             <div class="section-label" style="padding-top:10px">${date === today ? 'היום' : relativeDays(diffDays(today, date)) === 'מחר' ? 'מחר' : formatDate(date, 'weekday')}</div>
@@ -145,16 +185,16 @@ export function render(app) {
                                         ${m.url ? html`<a href="${m.url}" target="_blank" rel="noopener" class="link-btn" style="font-size:12px">קישור</a>` : ''}
                                     </div>
                                 </div>`;
-                            })}`) : empty({ iconName: 'calendar', title: 'אין שיעורים בשבוע הקרוב' })}
+                            })}`) : empty({ emoji: '🌴', title: 'אין שיעורים בשבוע הקרוב' })}
                     </div>
                 </section>
 
                 <section class="section">
                     <div class="card">
                         <div class="hstack" style="align-items:flex-start;gap:12px">
-                            <div class="icon-badge" style="--c: var(--indigo)">${icon('sparkles')}</div>
+                            <div class="emoji-badge" aria-hidden="true">🤖</div>
                             <div style="flex:1">
-                                <div style="font-weight:700">תכנן את השבוע עם AI</div>
+                                <div style="font-weight:700">תכננו את השבוע עם AI ✨</div>
                                 <p class="muted" style="font-size:13px;margin-top:2px">מעתיק תמונת מצב מלאה והנחיה מוכנה. מדביקים ב-ChatGPT, Claude או Gemini ומקבלים תוכנית יומית.</p>
                                 <div class="hstack wrap mt-12">
                                     <button class="btn btn-filled btn-sm" data-action="ai-copy">${icon('copy', 'icon-sm')}העתק לסוכן AI</button>

@@ -41,7 +41,7 @@ export function buildAgentMarkdown(plan, { includePrompt = true } = {}) {
         : s.phase === 'before' ? 'הסמסטר עוד לא התחיל' : 'הסמסטר הסתיים';
     const by = b => plan.items.filter(i => i.bucket === b);
 
-    let md = `# תמונת מצב לימודית — Academic Dashboard\n\n`;
+    let md = `# תמונת מצב לימודית (מסמי 🎓)\n\n`;
     md += `- **היום:** ${formatDate(plan.today, 'weekday')} ${plan.today.slice(0, 4)} (${plan.today})\n`;
     md += `- **סמסטר:** ${formatDate(s.startDate, 'numeric')}–${formatDate(s.endDate, 'numeric')} · ${semLine}\n`;
     md += `- **טווח התכנון:** ${plan.today} עד ${plan.horizonEnd}\n`;
@@ -87,7 +87,7 @@ export function buildAgentJSON(plan, state) {
         $schema: AGENT_JSON_SCHEMA,
         kind: 'academic-dashboard/weekly-plan',
         version: 1,
-        app: 'Academic Dashboard',
+        app: 'Semi (סמי)',
         ...plan,
         notes: {
             buckets: {

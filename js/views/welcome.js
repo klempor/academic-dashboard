@@ -5,12 +5,12 @@ import { institutionOf } from '../services/catalog.js';
 import { ui } from '../ui/uistate.js';
 
 const FEATURES = [
-    { icon: 'target', color: 'var(--red)', title: 'קצב למידה חכם', text: 'יודעים בכל רגע איפה אתם ביחס לסילבוס, ומה צריך להשלים.' },
-    { icon: 'calendar', color: 'var(--blue)', title: 'לו״ז מאוחד', text: 'כל ההרצאות, התרגולים, ההגשות והבחינות במקום אחד, ומשם ליומן שלכם.' },
-    { icon: 'sparkles', color: 'var(--indigo)', title: 'מוכן לסוכני AI', text: 'בלחיצה אחת ChatGPT או Claude מקבלים את התמונה המלאה ובונים לכם תוכנית שבועית.' },
-    { icon: 'catalog', color: 'var(--green)', title: 'מאגר קהילתי', text: 'קורסים ותוכניות לימוד מוכנים, שסטודנטים מכל הארץ הזינו.' },
-    { icon: 'calc', color: 'var(--orange)', title: 'מחשבון ציונים', text: 'ממוצע משוקלל, וכמה צריך בבחינה כדי להגיע לציון היעד.' },
-    { icon: 'cloud', color: 'var(--teal)', title: 'פרטי ומקומי', text: 'בלי הרשמה. הנתונים נשמרים אצלכם, עם גיבויים אוטומטיים.' },
+    { emoji: '🎯', color: 'var(--red)', title: 'קצב למידה חכם', text: 'יודעים בכל רגע איפה אתם ביחס לסילבוס, ומה צריך להשלים.' },
+    { emoji: '📅', color: 'var(--blue)', title: 'לו״ז מאוחד', text: 'כל ההרצאות, התרגולים, ההגשות והבחינות במקום אחד, ומשם ליומן שלכם.' },
+    { emoji: '🤖', color: 'var(--indigo)', title: 'מוכן לסוכני AI', text: 'בלחיצה אחת ChatGPT או Claude מקבלים את התמונה המלאה ובונים לכם תוכנית שבועית.' },
+    { emoji: '🤝', color: 'var(--green)', title: 'מאגר קהילתי', text: 'קורסים ותוכניות לימוד מוכנים, שסטודנטים מכל הארץ הזינו.' },
+    { emoji: '💯', color: 'var(--orange)', title: 'מחשבון ציונים', text: 'ממוצע משוקלל, וכמה צריך בבחינה כדי להגיע לציון היעד.' },
+    { emoji: '🔒', color: 'var(--teal)', title: 'פרטי ומקומי', text: 'בלי הרשמה. הנתונים נשמרים אצלכם, עם גיבויים אוטומטיים.' },
 ];
 
 export function render(app) {
@@ -21,19 +21,19 @@ export function render(app) {
     return html`
         <div class="welcome">
             ${appMark('app-icon')}
-            <h1>הסמסטר שלך. מסודר.</h1>
-            <p class="lead">יחידות לימוד, הגשות, שיעורים ובחינות של כל הקורסים במקום אחד, עם תמונה ברורה של מה לעשות היום.</p>
+            <h1>היי, אני סמי 👋</h1>
+            <p class="lead">החבר שלך לסמסטר. אני מרכז את היחידות, ההגשות, השיעורים והבחינות של כל הקורסים, ואומר לך כל יום מה הכי חשוב לעשות.</p>
 
             <div class="welcome-options">
                 ${index ? html`
-                    <div class="section-label">באיזה מוסד אתם לומדים?</div>
+                    <div class="section-label">🏫 באיזה מוסד אתם לומדים?</div>
                     <div class="inst-chips" style="padding-inline:4px;margin-bottom:14px">
                         ${index.institutions.map(i => html`<button class="inst-chip" aria-pressed="${ui.catalogInstitution === i.id ? 'true' : 'false'}" data-action="welcome-inst" data-id="${i.id}">${i.name}</button>`)}
                         <button class="inst-chip" aria-pressed="false" data-action="welcome-inst" data-id="">אחר</button>
                     </div>` : ''}
 
                 ${programs.length ? html`
-                    <div class="section-label">התחלה מהירה: כל הקורסים של התואר</div>
+                    <div class="section-label">⚡ התחלה מהירה: כל הקורסים של התואר</div>
                     <div class="list with-icons">${programs.map(p => html`
                         <div class="row tappable" data-action="program-open" data-id="${p.id}" role="button" tabindex="0">
                             <div class="icon-badge" style="--c: var(--indigo)">${icon('exam')}</div>
@@ -70,7 +70,7 @@ export function render(app) {
 
             <div class="feature-grid">
                 ${FEATURES.map(f => html`<div class="card feature">
-                    <div class="icon-badge" style="--c: ${f.color}">${icon(f.icon)}</div>
+                    <div class="emoji-badge" style="--c: ${f.color}" aria-hidden="true">${f.emoji}</div>
                     <h3>${f.title}</h3>
                     <p>${f.text}</p>
                 </div>`)}

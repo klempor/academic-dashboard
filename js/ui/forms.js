@@ -6,8 +6,10 @@ import { formData } from './events.js';
 import { COURSE_COLORS, MEETING_TYPES, LINK_ICONS } from '../core/schema.js';
 import { addDays, todayISO, isValidISODate } from '../core/dates.js';
 import { toNumber } from '../core/util.js';
+import { courseEmoji } from '../core/emoji.js';
+import { confetti } from './fun.js';
 
-const EMOJIS = ['📘', '📐', '🧪', '🧬', '⚛️', '🧠', '💻', '📊', '🎲', '🌳', '🔬', '📈', '🏛️', '⚖️', '🎨', '🌍', '🩺', '🥗', '🤖', '📝'];
+const EMOJIS = ['📘', '📐', '🧮', '🧪', '🧬', '⚛️', '🔬', '🧠', '💻', '🤖', '🧩', '🌐', '🎲', '📊', '📈', '💼', '⚖️', '🏛️', '📖', '🎨', '🎵', '🌍', '🩺', '🥗', '🌱', '🚀', '🔥', '⭐', '🦄', '🐙', '🍕', '☕'];
 
 /** Wire [data-pick] buttons inside a sheet: they set a hidden input and toggle aria-pressed. */
 function bindPickers(root) {
@@ -48,10 +50,10 @@ export function courseSheet(app, courseId = null) {
                 <div class="swatches">${COURSE_COLORS.map(col => html`<button type="button" class="swatch" style="--c: ${col}" data-pick="color" data-value="${col}" aria-pressed="${col === color ? 'true' : 'false'}" aria-label="${col}"></button>`)}</div>
             </div>
             <div class="field">
-                <label>אייקון</label>
+                <label>אימוג׳י <span class="field-hint" style="display:inline">(✨ = אוטומטי לפי שם הקורס)</span></label>
                 <input type="hidden" name="emoji" value="${emoji}">
                 <div class="emoji-picks">
-                    <button type="button" class="emoji-pick" data-pick="emoji" data-value="" aria-pressed="${!emoji ? 'true' : 'false'}" aria-label="ללא" style="font-size:13px;color:var(--label-2)">אין</button>
+                    <button type="button" class="emoji-pick auto" data-pick="emoji" data-value="" aria-pressed="${!emoji ? 'true' : 'false'}" aria-label="בחירה אוטומטית לפי שם הקורס" title="אוטומטי לפי שם הקורס">✨</button>
                     ${EMOJIS.map(e => html`<button type="button" class="emoji-pick" data-pick="emoji" data-value="${e}" aria-pressed="${e === emoji ? 'true' : 'false'}">${e}</button>`)}
                 </div>
             </div>
@@ -83,6 +85,7 @@ export function courseSheet(app, courseId = null) {
                 toast('הקורס עודכן');
             } else {
                 const id = app.actions.addCourse(fields);
+                confetti(null, { count: 30, emoji: [courseEmoji(fields), '✨'] });
                 toast('הקורס נוצר. עכשיו מוסיפים יחידות, מטלות ומפגשים', { duration: 4000 });
                 app.navigate(`course/${id}/units`);
             }
@@ -189,7 +192,7 @@ export function taskSheet(app, taskId = null) {
             ${field('מה צריך לעשות?', html`<input class="input" name="title" required autofocus value="${t?.title || ''}" placeholder="לדוגמה: לקבוע מפגש עם קבוצת הלימוד">`)}
             <div class="form-grid">
                 ${field('תאריך יעד', html`<input class="input" type="date" name="date" value="${t ? t.date : todayISO(app.now())}">`)}
-                ${field('קורס', html`<select class="input" name="courseId"><option value="">כללי</option>${app.state.courses.map(c => html`<option value="${c.id}" ${t?.courseId === c.id ? 'selected' : ''}>${c.emoji ? c.emoji + ' ' : ''}${c.name}</option>`)}</select>`)}
+                ${field('קורס', html`<select class="input" name="courseId"><option value="">כללי</option>${app.state.courses.map(c => html`<option value="${c.id}" ${t?.courseId === c.id ? 'selected' : ''}>${courseEmoji(c)} ${c.name}</option>`)}</select>`)}
             </div>
         </form>`,
         onDone: () => {

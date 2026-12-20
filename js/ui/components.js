@@ -3,6 +3,7 @@ import { html, cls, colorVar } from './html.js';
 import { icon } from './icons.js';
 import { relativeDays, formatDate, pluralWeeks } from '../core/dates.js';
 import { ui } from './uistate.js';
+import { courseEmoji } from '../core/emoji.js';
 
 export function ring(pct, { size = 46, stroke = 5, color = '', label = null, title = '' } = {}) {
     const r = (size - stroke) / 2;
@@ -32,12 +33,13 @@ export function check({ done, action, data = {}, color = '', label = '' }) {
 }
 
 const PACE_CHIP = { LAG: 'red', ON_TRACK: 'green', AHEAD: 'indigo', DONE: 'teal', EMPTY: 'gray' };
+const PACE_EMOJI = { LAG: '🐢', ON_TRACK: '✅', AHEAD: '🚀', DONE: '🏆', EMPTY: '📭' };
 export function paceChip(pace) {
-    return html`<span class="${cls('chip', PACE_CHIP[pace.key])}">${pace.label}</span>`;
+    return html`<span class="${cls('chip', PACE_CHIP[pace.key])}">${PACE_EMOJI[pace.key] || ''} ${pace.label}</span>`;
 }
 
 export function avatar(course, size = '') {
-    const text = course.emoji || (course.name || '?').trim().charAt(0);
+    const text = courseEmoji(course);
     return html`<div class="${cls('avatar', size)}" style="${colorVar(course.color)}" aria-hidden="true">${text}</div>`;
 }
 
@@ -67,9 +69,9 @@ export function sectionHead(title, { count = null, trailing = '' } = {}) {
     </div>`;
 }
 
-export function empty({ iconName = 'inbox', title, text = '', action = '' }) {
+export function empty({ iconName = 'inbox', emoji = '', title, text = '', action = '' }) {
     return html`<div class="empty">
-        ${icon(iconName, 'icon-lg', 1.5)}
+        ${emoji ? html`<div class="empty-emoji" aria-hidden="true">${emoji}</div>` : icon(iconName, 'icon-lg', 1.5)}
         <div class="empty-title">${title}</div>
         ${text ? html`<p>${text}</p>` : ''}
         ${action ? html`<div class="mt-12">${action}</div>` : ''}
@@ -84,8 +86,8 @@ export function courseTag(item) {
 export function dueChip(daysLeft, { overdueWord = 'באיחור' } = {}) {
     if (daysLeft === null || daysLeft === undefined) return '';
     if (daysLeft < 0) return html`<span class="chip red">${overdueWord} ${-daysLeft === 1 ? 'יום' : -daysLeft === 2 ? 'יומיים' : -daysLeft + ' ימים'}</span>`;
-    if (daysLeft === 0) return html`<span class="chip orange">היום</span>`;
-    if (daysLeft === 1) return html`<span class="chip yellow">מחר</span>`;
+    if (daysLeft === 0) return html`<span class="chip orange">🔥 היום</span>`;
+    if (daysLeft === 1) return html`<span class="chip yellow">⚡ מחר</span>`;
     return html`<span class="chip gray">${relativeDays(daysLeft)}</span>`;
 }
 
@@ -97,7 +99,7 @@ export function planItemRow(item, { recentlyDone = false } = {}) {
     const done = recentlyDone;
     let leading;
     if (item.kind === 'exam') {
-        leading = html`<div class="icon-badge" style="--c: var(--red)">${icon('exam')}</div>`;
+        leading = html`<div class="emoji-badge sm" style="--c: var(--red)" aria-hidden="true">🎓</div>`;
     } else if (isTask) {
         leading = check({ done, action: 'task-toggle', data: { task: item.id }, color: item.color || '' });
     } else {
@@ -116,8 +118,8 @@ export function planItemRow(item, { recentlyDone = false } = {}) {
     if (item.kind === 'exam' && item.location) sub.push(html`<span>${item.location}</span>`);
 
     let trailing;
-    if (item.kind === 'unit' && item.lagWeeks) trailing = html`<span class="chip red">פיגור ${pluralWeeks(item.lagWeeks)}</span>`;
-    else if (item.kind === 'unit') trailing = html`<span class="chip ${item.bucket === 'thisWeek' ? 'blue' : 'gray'}">${item.bucket === 'thisWeek' ? 'לסיים השבוע' : 'בתהליך'}</span>`;
+    if (item.kind === 'unit' && item.lagWeeks) trailing = html`<span class="chip red">🐢 פיגור ${pluralWeeks(item.lagWeeks)}</span>`;
+    else if (item.kind === 'unit') trailing = html`<span class="chip ${item.bucket === 'thisWeek' ? 'blue' : 'gray'}">${item.bucket === 'thisWeek' ? '🎯 לסיים השבוע' : '⏳ בתהליך'}</span>`;
     else trailing = dueChip(item.daysLeft);
 
     const tab = { unit: 'units', assignment: 'assignments', exam: 'exams' }[item.kind];

@@ -12,7 +12,8 @@ export const ui = {
     catalogInstitution: persisted.catalogInstitution || '',
     recentlyDone: new Map(),      // key → plan item checked on this screen; stays visible until navigation
     meetingFilter: 'all',
-    refocus: null,                // selector to focus after the next render
+    refocus: null,
+    motto: '',                    // encouragement shown on Today (after asking for another)                // selector to focus after the next render
     popKey: null,                 // check that should animate on next render
     coursesView: persisted.coursesView || 'grid',
     targetGrade: persisted.targetGrade || 85,

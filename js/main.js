@@ -11,6 +11,8 @@ import { installEvents, registerActions, formData } from './ui/events.js';
 import { toast, openSheet } from './ui/overlay.js';
 import { courseSheet, itemSheet, taskSheet } from './ui/forms.js';
 import { ui, persistUI } from './ui/uistate.js';
+import { confetti, praise, setCelebrations, anotherBoost } from './ui/fun.js';
+import { computeStreak } from './core/streak.js';
 import { ACCENTS } from './core/schema.js';
 import { computeWeeklyPlan, isDone } from './core/planner.js';
 import { buildAgentJSON, buildAgentMarkdown } from './core/agent.js';
@@ -26,6 +28,7 @@ import * as courseView from './views/course.js';
 import * as catalogView from './views/catalog.js';
 import * as settingsView from './views/settings.js';
 import * as welcomeView from './views/welcome.js';
+import { courseEmoji } from './core/emoji.js';
 
 const VIEWS = { today: todayView, week: weekView, courses: coursesView, course: courseView, catalog: catalogView, settings: settingsView, welcome: welcomeView };
 const TITLES = { today: 'היום', week: 'השבוע', courses: 'קורסים', course: 'קורס', catalog: 'מאגר', settings: 'הגדרות', welcome: 'ברוכים הבאים' };
@@ -77,7 +80,8 @@ app.sync = createSync(store, { onChange: () => render() });
 
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
-    const { appearance, accent } = store.state.settings;
+    const { appearance, accent, celebrations } = store.state.settings;
+    setCelebrations(celebrations);
     const dark = appearance === 'dark' || (appearance === 'system' && darkQuery.matches);
     const root = document.documentElement;
     root.dataset.theme = dark ? 'dark' : 'light';
@@ -106,7 +110,7 @@ function renderSidebar(route) {
         <div class="brand">
             ${appMark()}
             <div style="min-width:0">
-                <div class="brand-name">Academic Dashboard</div>
+                <div class="brand-name">סמי</div>
                 <div class="brand-sub truncate">${s.semester.name || 'הסמסטר שלי'}</div>
             </div>
         </div>
@@ -121,7 +125,7 @@ function renderSidebar(route) {
         ${s.courses.length ? html`<div class="side-group">
             <div class="side-label"><span>הקורסים שלי</span><button class="btn-icon sm" data-action="add-course-menu" aria-label="הוספת קורס">${icon('plus', 'icon-sm')}</button></div>
             ${s.courses.map(c => html`<a class="side-item" href="#/course/${c.id}" aria-current="${route.name === 'course' && route.params[0] === c.id ? 'page' : 'false'}">
-                <span class="dot" style="${colorVar(c.color)}"></span><span class="truncate">${c.emoji ? c.emoji + ' ' : ''}${c.name}</span>
+                <span class="dot" style="${colorVar(c.color)}"></span><span class="truncate">${courseEmoji(c)} ${c.name}</span>
             </a>`)}
         </div>` : ''}
         <div class="side-footer">
@@ -189,7 +193,7 @@ function render({ navigated = false } = {}) {
     ui.popKey = null;
 
     const course = name === 'course' ? store.state.courses.find(c => c.id === route.params[0]) : null;
-    document.title = `${course ? course.name : TITLES[name]} · Academic Dashboard`;
+    document.title = `${course ? course.name : TITLES[name]} · סמי`;
     publishAgentState();
 }
 
@@ -218,6 +222,73 @@ window.academicDashboard = Object.freeze({
 
 // ------------------------------------------------------------------ actions
 
+// ------------------------------------------------------------------ celebrations
+
+function pointOf(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+function kindOf(courseId, itemId) {
+    const c = store.state.courses.find(x => x.id === courseId);
+    if (!c) return 'task';
+    if (c.units.some(i => i.id === itemId)) return 'unit';
+    if (c.assignments.some(i => i.id === itemId)) return 'assignment';
+    if (c.meetings.some(i => i.id === itemId)) return 'meeting';
+    return 'exam';
+}
+
+/** Things still to do this week: what "clearing the week" means. */
+function openWork() {
+    const plan = computeWeeklyPlan(store.state, app.now());
+    return plan.items.filter(i => ['overdue', 'dueSoon', 'thisWeek', 'lagging'].includes(i.bucket) || (i.kind === 'task' && i.daysLeft !== null && i.daysLeft <= 7)).length;
+}
+
+/** What we compare before/after a check to find milestones. */
+function snapshotFor(courseId) {
+    const c = store.state.courses.find(x => x.id === courseId);
+    const done = id => !!store.state.progress[courseId]?.[id]?.done;
+    return {
+        open: openWork(),
+        streak: computeStreak(store.state, app.now()),
+        unitsLeft: c ? c.units.filter(u => !done(u.id)).length : null,
+        points: c ? c.assignments.filter(a => done(a.id)).reduce((s, a) => s + (a.points || 0), 0) : 0,
+    };
+}
+
+function bigWin(message, emoji, icon = 'trophy') {
+    confetti(null, { big: true, emoji });
+    toast(message, { icon, color: 'var(--orange)', duration: 5000 });
+}
+
+function celebrate(kind, origin, before, courseId) {
+    if (store.state.settings.celebrations === false || !before) return;
+    const after = snapshotFor(courseId);
+    const c = store.state.courses.find(x => x.id === courseId);
+
+    // Milestones, biggest first.
+    if (before.open > 0 && after.open === 0) {
+        return bigWin('ניקית את כל השבוע! סמי גאה בך 🏆', ['🎉', '🏆', '⭐', '🥳']);
+    }
+    if (c && kind === 'unit' && before.unitsLeft > 0 && after.unitsLeft === 0) {
+        return bigWin(`סיימת את כל היחידות ב"${c.name}"! 🎓`, [courseEmoji(c), '🎓', '🏆']);
+    }
+    if (c && kind === 'assignment' && c.minRequiredPoints && before.points < c.minRequiredPoints && after.points >= c.minRequiredPoints) {
+        return bigWin(`צברת ${after.points} נקודות: יש זכאות לבחינה ב"${c.name}"! 🎯`, ['🎯', '✅', '🥳']);
+    }
+    if (!before.streak.activeToday && after.streak.activeToday && after.streak.days >= 2) {
+        confetti(origin, { count: 22, emoji: ['🔥'] });
+        toast(`🔥 ${after.streak.days} ימים ברצף! ממשיכים ככה`, { icon: 'bolt', color: 'var(--orange)', duration: 3500 });
+        return;
+    }
+    if (kind === 'meeting') {
+        confetti(origin, { count: 8 });
+        return;
+    }
+    confetti(origin, { count: kind === 'assignment' ? 26 : 16, emoji: kind === 'assignment' ? ['⭐', '✨'] : null });
+    toast(praise(kind), { icon: 'check', color: 'var(--green)', duration: 2200, action: { label: 'בטל', onClick: () => app.undo() } });
+}
+
 function rememberDone(key, item) {
     if (item) ui.recentlyDone.set(key, item);
 }
@@ -233,7 +304,10 @@ registerActions({
             ui.recentlyDone.delete(key);
         }
         ui.popKey = key;
+        const before = wasDone ? null : snapshotFor(course);
+        const origin = pointOf(el);
         app.actions.toggleDone(course, item);
+        if (!wasDone) celebrate(kindOf(course, item), origin, before, course);
     },
     'task-toggle'(el) {
         const id = el.dataset.task;
@@ -243,7 +317,29 @@ registerActions({
         if (!t.done && parseRoute().name === 'today') rememberDone(key, computeWeeklyPlan(store.state, app.now()).items.find(i => i.kind === 'task' && i.id === id));
         else ui.recentlyDone.delete(key);
         ui.popKey = id;
+        const before = t.done ? null : snapshotFor(t.courseId);
+        const origin = pointOf(el);
+        const wasDone = t.done;
         app.actions.toggleTask(id);
+        if (!wasDone) celebrate('task', origin, before, t.courseId);
+    },
+    'boost'(el) {
+        const motto = document.getElementById('motto');
+        if (!motto) return;
+        ui.motto = anotherBoost(motto.textContent);
+        motto.textContent = ui.motto;
+        motto.classList.remove('fresh');
+        void motto.offsetWidth;
+        motto.classList.add('fresh');
+        el.classList.remove('wiggle');
+        void el.offsetWidth;
+        el.classList.add('wiggle');
+        confetti(el, { count: 14, emoji: ['💖', '✨', '💪', '🌟', '🥳'] });
+    },
+    'toggle-celebrations'() {
+        const on = store.state.settings.celebrations === false;
+        app.actions.setSettings({ celebrations: on });
+        if (on) confetti(null, { big: true, emoji: ['🎉', '✨', '🥳'] });
     },
     'open-course'(el) { app.navigate(`course/${el.dataset.course}${el.dataset.tab ? '/' + el.dataset.tab : ''}`); },
     'course-tab'(el) { app.navigate(`course/${el.dataset.course}/${el.dataset.value}`); },
@@ -303,7 +399,13 @@ registerActions({
     // change
     'grade'(el) {
         const v = el.value.trim();
-        app.actions.setGrade(el.dataset.course, el.dataset.item, v === '' ? null : toNumber(v, null));
+        const grade = v === '' ? null : toNumber(v, null);
+        const origin = pointOf(el);
+        app.actions.setGrade(el.dataset.course, el.dataset.item, grade);
+        if (store.state.settings.celebrations !== false && grade !== null) {
+            if (grade >= 100) bigWin('💯 מאה! אין מילים', ['💯', '🤩', '🏆']);
+            else if (grade >= 90) { confetti(origin, { count: 24, emoji: ['💯', '⭐'] }); toast('איזה ציון! 🤩', { icon: 'star', color: 'var(--orange)' }); }
+        }
     },
     'exam-weight'(el) {
         app.actions.updateCourse(el.dataset.course, { grading: { examWeight: toNumber(el.value, null) } });

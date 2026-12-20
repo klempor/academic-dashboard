@@ -14,6 +14,8 @@ import { isObj } from './core/util.js';
 import { loadCatalog, fetchCatalogCourse, programById, courseById, institutionOf, semesterOf, findUpdates } from './services/catalog.js';
 import { APP_URL, REPO_URL } from './config.js';
 import { courseSheet, taskSheet, itemSheet } from './ui/forms.js';
+import { courseEmoji } from './core/emoji.js';
+import { confetti } from './ui/fun.js';
 
 // ------------------------------------------------------------------ helpers
 
@@ -123,7 +125,7 @@ export function createFlows(app) {
                 </form>`,
                 onDone: () => {
                     const d = formData(sheet.body.querySelector('form'));
-                    download(`academic-dashboard-${todayISO(app.now())}.ics`, buildICS(app.state, { ...d, now: app.now() }), 'text/calendar');
+                    download(`semi-${todayISO(app.now())}.ics`, buildICS(app.state, { ...d, now: app.now() }), 'text/calendar');
                     toast('קובץ היומן ירד', { icon: 'calendar' });
                 },
             });
@@ -131,7 +133,7 @@ export function createFlows(app) {
 
         // -------------------------------------------------------------- backup & import
         exportBackup() {
-            download(`academic-dashboard-backup-${todayISO(app.now())}.json`, JSON.stringify(app.state, null, 2));
+            download(`semi-backup-${todayISO(app.now())}.json`, JSON.stringify(app.state, null, 2));
             toast('קובץ הגיבוי ירד');
         },
 
@@ -196,7 +198,7 @@ export function createFlows(app) {
         // -------------------------------------------------------------- links
         async syncLink() {
             const url = `${appBaseUrl()}#${encodeSyncHash(app.state)}`;
-            const result = await shareOrCopy(url, 'Academic Dashboard: סנכרון');
+            const result = await shareOrCopy(url, 'סמי: סנכרון');
             if (result === 'copied') toast(`קישור הסנכרון הועתק (${sizeLabel(url.length)}). פתחו אותו במכשיר השני`, { icon: 'link', duration: 4500 });
         },
 
@@ -209,7 +211,7 @@ export function createFlows(app) {
                     <p class="muted" style="font-size:14px">הקישור כולל את הקורסים, המפגשים, היחידות והמטלות, אבל <strong>לא</strong> את הסימונים והציונים שלך. מושלם לקבוצת הוואטסאפ של המחזור.</p>
                     <div class="field"><label>שם (יופיע למי שפותח)</label><input class="input" name="name" value="${app.state.semester.name || ''}" placeholder="לדוגמה: מדעי המחשב, שנה ב׳, סמסטר א׳"></div>
                     <div class="list">${courses.map(c => html`<label class="row" style="cursor:pointer">
-                        <span class="dot" style="${colorVar(c.color)}"></span><span class="row-main">${c.emoji ? c.emoji + ' ' : ''}${c.name}</span>
+                        <span class="dot" style="${colorVar(c.color)}"></span><span class="row-main">${courseEmoji(c)} ${c.name}</span>
                         <input type="checkbox" name="courses" value="${c.id}" checked style="width:20px;height:20px;accent-color:var(--accent)">
                     </label>`)}</div>
                 </form>`,
@@ -218,7 +220,7 @@ export function createFlows(app) {
                     const ids = d.courses || [];
                     if (!ids.length) return false;
                     const url = `${appBaseUrl()}#${encodeTemplateHash(app.state, { name: d.name.trim(), courseIds: ids })}`;
-                    const r = await shareOrCopy(url, d.name || 'Academic Dashboard');
+                    const r = await shareOrCopy(url, d.name || 'סמי');
                     if (r === 'copied') toast(`הקישור הועתק (${sizeLabel(url.length)})`, { icon: 'link' });
                 },
             });
@@ -243,7 +245,7 @@ export function createFlows(app) {
                     <p class="muted" style="font-size:14px">מישהו שיתף איתך ${t.courses.length} קורסים מוכנים. בוחרים מה להוסיף:</p>
                     <div class="list">${t.courses.map(c => html`<label class="row" style="cursor:pointer">
                         <span class="dot" style="${colorVar(c.color)}"></span>
-                        <span class="row-main"><span class="row-title">${c.emoji ? c.emoji + ' ' : ''}${c.name}</span><span class="row-sub">${c.units.length} יחידות · ${c.assignments.length} מטלות · ${c.meetings.length} מפגשים</span></span>
+                        <span class="row-main"><span class="row-title">${courseEmoji(c)} ${c.name}</span><span class="row-sub">${c.units.length} יחידות · ${c.assignments.length} מטלות · ${c.meetings.length} מפגשים</span></span>
                         <input type="checkbox" name="courses" value="${c.id}" checked style="width:20px;height:20px;accent-color:var(--accent)">
                     </label>`)}</div>
                     <label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="setSemester" ${!app.state.courses.length || app.state.semester.startDate !== t.semester.startDate ? 'checked' : ''}> להגדיר תאריכי סמסטר ${formatDate(t.semester.startDate, 'short')}–${formatDate(t.semester.endDate, 'short')}</label>
@@ -275,7 +277,7 @@ export function createFlows(app) {
                 done: added ? false : 'הוספה',
                 body: html`<div class="vstack gap-16">
                     <div class="hstack gap-12">
-                        <div class="avatar lg" style="${colorVar(entry.color)}">${entry.emoji || entry.name.charAt(0)}</div>
+                        <div class="avatar lg" style="${colorVar(entry.color)}">${courseEmoji(entry)}</div>
                         <div>
                             <div style="font-size:20px;font-weight:700">${entry.name}</div>
                             <div class="muted">${[entry.code, entry.group].filter(Boolean).join(' · ')}</div>
@@ -309,6 +311,7 @@ export function createFlows(app) {
                 if (first && sem) actions.setSemester({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: entry.institution });
                 const raw = await fetchCatalogCourse(index, entry, app.state.semester.startDate);
                 const courseId = actions.addCourse(raw, { label: `הוספת "${entry.name}" מהמאגר` });
+                confetti(null, { count: 30, emoji: [courseEmoji(entry), '✨'] });
                 const today = todayISO(app.now());
                 const hasPast = [...(raw.meetings || []), ...(raw.assignments || [])].some(i => i.date && i.date < today);
                 if (!quiet) {
@@ -368,7 +371,7 @@ export function createFlows(app) {
                     </div>
                     <div class="section-label" style="padding-inline:4px">הקורסים בתוכנית</div>
                     <div class="list">${entries.map(e => html`<label class="row" style="cursor:pointer">
-                        <div class="avatar sm" style="${colorVar(e.color)}">${e.emoji || e.name.charAt(0)}</div>
+                        <div class="avatar sm" style="${colorVar(e.color)}">${courseEmoji(e)}</div>
                         <span class="row-main"><span class="row-title strong">${e.name}</span><span class="row-sub">${[e.code, e.group, e.instructor].filter(Boolean).join(' · ')}</span></span>
                         ${have.has(e.id) ? html`<span class="chip green">כבר אצלך</span>` : html`<input type="checkbox" name="courses" value="${e.id}" checked style="width:20px;height:20px;accent-color:var(--accent)">`}
                     </label>`)}</div>
@@ -402,6 +405,7 @@ export function createFlows(app) {
                         label: `טעינת "${program.name}"`,
                         pastDone: d.pastDone ? todayStr : null,
                     });
+                    if (added) confetti(null, { big: true, emoji: ['🎓', '📚', '✨', ...raws.map(r => courseEmoji(r))] });
                     toast(`נוספו ${added} קורסים. בהצלחה בסמסטר! 🎓`, { duration: 4500, action: { label: 'בטל', onClick: () => app.undo() } });
                     app.navigate('today');
                 },
@@ -410,7 +414,7 @@ export function createFlows(app) {
 
         async shareProgramLink(id) {
             const url = `${appBaseUrl()}?p=${encodeURIComponent(id)}`;
-            if ((await shareOrCopy(url, 'Academic Dashboard')) === 'copied') toast('הקישור לתוכנית הועתק', { icon: 'link' });
+            if ((await shareOrCopy(url, 'סמי')) === 'copied') toast('הקישור לתוכנית הועתק', { icon: 'link' });
         },
 
         // -------------------------------------------------------------- course menu
@@ -597,7 +601,7 @@ export function createFlows(app) {
                 done: false,
                 size: 'narrow',
                 body: html`<div class="list">${courses.map(c => html`<button class="row tappable" data-pick-course="${c.id}">
-                    <span class="dot" style="${colorVar(c.color)}"></span><span class="row-main">${c.emoji ? c.emoji + ' ' : ''}${c.name}</span>${icon('chevron-forward', 'chevron')}
+                    <span class="dot" style="${colorVar(c.color)}"></span><span class="row-main">${courseEmoji(c)} ${c.name}</span>${icon('chevron-forward', 'chevron')}
                 </button>`)}</div>`,
             });
             sheet.body.addEventListener('click', e => {

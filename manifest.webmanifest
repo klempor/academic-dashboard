@@ -1,6 +1,6 @@
 {
-  "name": "Academic Dashboard",
-  "short_name": "Dashboard",
+  "name": "סמי · החבר שלך לסמסטר",
+  "short_name": "סמי",
   "description": "ניהול הסמסטר: יחידות לימוד, מטלות, מפגשים ובחינות של כל הקורסים במקום אחד",
   "lang": "he",
   "dir": "rtl",

@@ -7,7 +7,7 @@
 // state = {
 //   schemaVersion: 3,
 //   semester:  { startDate, endDate, name, institution, updatedAt },
-//   settings:  { appearance: 'system'|'light'|'dark', accent, updatedAt },
+//   settings:  { appearance: 'system'|'light'|'dark', accent, celebrations, updatedAt },
 //   courses:   [Course],
 //   progress:  { [courseId]: { [itemId]: { done, grade, at } } },
 //   tasks:     [{ id, title, date, courseId, done, createdAt, updatedAt }],
@@ -68,7 +68,7 @@ export function createEmptyState(now = new Date()) {
     return {
         schemaVersion: SCHEMA_VERSION,
         semester: { ...DEFAULT_SEMESTER, updatedAt: stamp },
-        settings: { appearance: 'system', accent: 'blue', updatedAt: stamp },
+        settings: { appearance: 'system', accent: 'blue', celebrations: true, updatedAt: stamp },
         courses: [],
         progress: {},
         tasks: [],
@@ -312,6 +312,7 @@ function normSettings(s, fallback) {
     return {
         appearance: ['system', 'light', 'dark'].includes(s.appearance) ? s.appearance : 'system',
         accent: ACCENTS[s.accent] ? s.accent : 'blue',
+        celebrations: s.celebrations !== false,
         updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : fallback.updatedAt,
     };
 }
