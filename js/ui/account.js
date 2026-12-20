@@ -160,6 +160,7 @@ export async function agentSheet(app) {
         ${copyField(`claude mcp add --transport http semi ${base}/mcp --header "Authorization: Bearer ${t.token}"`, html`<strong>Claude Code</strong> (טרמינל)`)}
         ${copyField(`curl -H "Authorization: Bearer ${t.token}" ${base}/v1/agent/brief`, html`<strong>API</strong> לכל סוכן אחר (ChatGPT, n8n, סקריפטים)`)}
         ${copyField(t.token, 'הטוקן לבד')}
+        <div class="fine" style="text-align:start;margin:0">💡 סוכן שבונה את החיבור בעצמו (כמו MUSE) ומקבל <span class="ltr">403 · error code: 1010</span>? בקשו ממנו להוסיף כותרת <code class="ltr">User-Agent: semi-client/1.0</code>.</div>
     </div>`;
 
     const render = () => html`

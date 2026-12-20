@@ -119,6 +119,7 @@ CREATE TABLE agent_tokens (
 
 - CORS: only the app origin (`https://klempor.github.io`) and `http://localhost:*` for development.
 - Rate limit: 60 requests per minute per token (per IP without one), via the Workers rate-limit binding.
+- User-Agent: Cloudflare's edge blocks some default library agents (notably Python's `Python-urllib/*`) with `403` and the body `error code: 1010`, before the Worker runs. Clients should send their own `User-Agent` (any value, e.g. `semi-client/1.0`). A custom domain with Browser Integrity Check turned off would remove this; workers.dev does not allow changing it.
 - Time zone: dates in agent responses are computed in `Asia/Jerusalem` (`TIME_ZONE` var).
 - Sessions last 180 days. Up to 20 agent tokens per user.
 - Errors: `{ error: "<Hebrew message>", code: "<machine code>" }`.

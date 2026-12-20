@@ -1,6 +1,6 @@
 // Service worker: network-first for the app shell (always fresh when online), cache fallback offline.
 // Catalog data and course files are cached the same way so added courses keep working offline.
-const CACHE = 'academic-dashboard-v3.3.1';
+const CACHE = 'academic-dashboard-v3.3.2';
 const SHELL = [
     './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg',
     'js/main.js', 'js/store.js', 'js/actions.js', 'js/flows.js', 'js/demo.js', 'js/config.js',
