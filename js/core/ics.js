@@ -1,5 +1,6 @@
 // iCalendar (RFC 5545) export: meetings, assignment deadlines and exams.
-// Times are "floating" local times, which every calendar app shows in the device's time zone.
+// Times are Israel time (TZID=Asia/Jerusalem with its VTIMEZONE). Floating times would be
+// read as UTC by Google Calendar subscriptions, shifting every event by 2–3 hours.
 
 import { addDays, isValidTime } from './dates.js';
 import { MEETING_TYPES } from './schema.js';
@@ -33,6 +34,17 @@ function fold(line) {
 const d8 = iso => iso.replace(/-/g, '');
 const dt = (iso, time) => `${d8(iso)}T${time.replace(':', '')}00`;
 
+const TZID = 'Asia/Jerusalem';
+// Israel since 2013: DST from the Friday before the last Sunday of March, to the last Sunday of October, at 02:00.
+const VTIMEZONE = [
+    'BEGIN:VTIMEZONE', `TZID:${TZID}`, `X-LIC-LOCATION:${TZID}`,
+    'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0300', 'TZNAME:IDT', 'DTSTART:19700327T020000',
+    'RRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=23,24,25,26,27,28,29;BYDAY=FR', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0300', 'TZOFFSETTO:+0200', 'TZNAME:IST', 'DTSTART:19701025T020000',
+    'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+    'END:VTIMEZONE',
+];
+
 function stampUTC(now) {
     return now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 }
@@ -45,8 +57,8 @@ function addHour(time) {
 function event({ uid, date, time, endTime, summary, description, location, url, alarm }, now) {
     const lines = ['BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stampUTC(now)}`];
     if (isValidTime(time)) {
-        lines.push(`DTSTART:${dt(date, time)}`);
-        lines.push(`DTEND:${dt(date, isValidTime(endTime) && endTime > time ? endTime : addHour(time))}`);
+        lines.push(`DTSTART;TZID=${TZID}:${dt(date, time)}`);
+        lines.push(`DTEND;TZID=${TZID}:${dt(date, isValidTime(endTime) && endTime > time ? endTime : addHour(time))}`);
     } else {
         lines.push(`DTSTART;VALUE=DATE:${d8(date)}`);
         lines.push(`DTEND;VALUE=DATE:${d8(addDays(date, 1))}`);
@@ -74,6 +86,8 @@ export function buildICS(state, { meetings = true, assignments = true, exams = t
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
         'X-WR-CALNAME:סמי · הסמסטר שלי',
+        `X-WR-TIMEZONE:${TZID}`,
+        ...VTIMEZONE,
     ];
     for (const c of state.courses) {
         const name = `${courseEmoji(c)} ${c.name}`;

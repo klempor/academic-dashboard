@@ -198,7 +198,10 @@ test('ICS export', () => {
     const s = migrateV2(V2_STATE, NOW);
     const ics = buildICS(s, { now: NOW });
     assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
-    assert.match(ics, /DTSTART:20261222T164500/);
+    assert.match(ics, /DTSTART;TZID=Asia\/Jerusalem:20261222T164500/);
+    assert.match(ics, /X-WR-TIMEZONE:Asia\/Jerusalem/);
+    assert.match(ics, /BEGIN:VTIMEZONE\r\nTZID:Asia\/Jerusalem/);
+    assert.ok(!/DTSTART:20\d{6}T/.test(ics), "no floating event times");
     assert.match(ics, /DTSTART;VALUE=DATE:20261215/);
     assert.ok(ics.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75));
     assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 5);
