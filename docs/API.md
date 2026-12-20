@@ -1,0 +1,120 @@
+# Sync and agent API (contract)
+
+> Status: **designed, not yet deployed.** The client side is ready (`js/services/sync.js`) and turns on when `API_BASE` and `GOOGLE_CLIENT_ID` are set in `js/config.js`. The server is a Cloudflare Worker with a D1 database. It imports the same `js/core/*.js` modules as the app, so the weekly plan an agent receives is identical to what the student sees.
+
+## Principles
+
+- **Local-first.** The app works fully offline. The server stores one state document per user, and the client merges before every write (`js/core/merge.js`), so concurrent devices never lose data.
+- **Agents get least privilege.** Agents use separate tokens that the student creates and revokes. They are read-only by default and never the student's session token.
+- **No personal data the app does not need.** The server stores the Google `sub`, email and display name, plus the state document.
+
+## Authentication
+
+| Who | How | Header |
+|---|---|---|
+| App (student) | Sign in with Google (Google Identity Services ID token), exchanged for a session token | `Authorization: Bearer <session>` |
+| Agent | Personal agent token created in Settings → "גישה ישירה לסוכנים" | `Authorization: Bearer ad_<token>` |
+
+Tokens are random 32-byte values. The server stores only their SHA-256 hashes.
+
+## Endpoints
+
+### Session
+
+```
+POST /v1/auth/google        { credential: "<Google ID token>" }
+                            → 200 { token, user: { id, email, name } }
+POST /v1/auth/logout        → 204
+```
+
+The server verifies the ID token signature against Google's JWKS, and checks that `aud` equals the client id and that `exp` has not passed.
+
+### State (session token)
+
+```
+GET  /v1/state              → 200 { state, rev }            (state: schema v3, or null for a new user)
+PUT  /v1/state              { state, baseRev }
+                            → 200 { rev }                    (baseRev matched; stored)
+                            → 409 { state, rev }             (someone else wrote first: merge locally and retry)
+```
+
+`rev` is an integer that increases by one on every write. A write is accepted only when `baseRev` equals the stored `rev` (optimistic concurrency). The body is limited to 1 MB.
+
+### Agent tokens (session token)
+
+```
+GET    /v1/agent-tokens                 → [{ id, name, scope, createdAt, lastUsedAt }]
+POST   /v1/agent-tokens  { name, scope: "read" | "write" }
+                                        → 201 { id, token }   (token shown once)
+DELETE /v1/agent-tokens/:id             → 204
+```
+
+### Agent read API (agent token)
+
+```
+GET /v1/agent/weekly-plan?horizon=7     → weekly-plan JSON (docs/SCHEMA.md#weekly-plan)
+GET /v1/agent/brief?horizon=7           → text/markdown; the same brief as "copy for AI"
+GET /v1/agent/courses                   → [{ id, name, code, instructor, time, links, counts }]
+GET /v1/agent/courses/:id               → course + progress
+GET /v1/agent/calendar.ics              → iCalendar feed (subscribe from Google/Apple Calendar)
+```
+
+### Agent write API (agent token with `write` scope)
+
+```
+POST /v1/agent/progress  { courseId, itemId, done?: boolean, grade?: number }   → 200
+POST /v1/agent/tasks     { title, date?: "YYYY-MM-DD", courseId? }               → 201 { id }
+```
+
+Agent writes go through the same merge path. They appear on every device at the next sync, and the app shows them with an "added by agent" label.
+
+## MCP server
+
+`POST /mcp` (Streamable HTTP transport). Auth is an agent token in the `Authorization` header, or OAuth later.
+
+| Tool | Scope | Description |
+|---|---|---|
+| `get_weekly_plan` | read | `{ horizonDays?: number }` → weekly-plan JSON |
+| `get_brief` | read | Markdown brief with a planning prompt |
+| `list_courses` | read | courses with progress summary |
+| `get_course` | read | `{ courseId }` → full course and progress |
+| `mark_done` | write | `{ courseId, itemId, done }` |
+| `add_task` | write | `{ title, date?, courseId? }` |
+
+Connect from Claude: Settings → Connectors → Add custom connector → `https://<worker>.workers.dev/mcp`.
+
+## D1 schema
+
+```sql
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,              -- random
+  google_sub TEXT UNIQUE NOT NULL,
+  email TEXT, name TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE states (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  rev INTEGER NOT NULL,
+  state TEXT NOT NULL,              -- JSON, schema v3
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL, expires_at TEXT NOT NULL
+);
+CREATE TABLE agent_tokens (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL, scope TEXT NOT NULL CHECK (scope IN ('read','write')),
+  created_at TEXT NOT NULL, last_used_at TEXT
+);
+```
+
+## Limits and safety
+
+- CORS: only the app origin (`https://klempor.github.io`) and `http://localhost:*` for development.
+- Rate limit: 60 requests per minute per token.
+- Errors: `{ error: "<Hebrew message>", code: "<machine code>" }`.
+- Account deletion: `DELETE /v1/account` removes the user and all their rows.

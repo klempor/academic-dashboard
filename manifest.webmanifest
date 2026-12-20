@@ -1,0 +1,24 @@
+{
+  "name": "Academic Dashboard",
+  "short_name": "Dashboard",
+  "description": "ניהול הסמסטר: יחידות לימוד, מטלות, מפגשים ובחינות של כל הקורסים במקום אחד",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./#/today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "היום", "url": "./#/today" },
+    { "name": "השבוע", "url": "./#/week" },
+    { "name": "מאגר הקורסים", "url": "./#/catalog" }
+  ]
+}

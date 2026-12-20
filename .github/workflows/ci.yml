@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate course catalog
+        run: python3 tools/build_catalog.py --validate
+      - name: Regenerate catalog index
+        run: python3 tools/build_catalog.py
+      - name: Unit tests
+        run: node --test tests/
+      - name: Commit updated catalog index
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if ! git diff --quiet -- courses/index.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add courses/index.json
+            git commit -m "Catalog: regenerate index.json"
+            git push
+          fi

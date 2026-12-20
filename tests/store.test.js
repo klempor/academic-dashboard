@@ -1,0 +1,102 @@
+// Store + actions + catalog helpers (no DOM).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createStore } from '../js/store.js';
+import { createActions } from '../js/actions.js';
+import { toAppCourse, findUpdates, searchCatalog } from '../js/services/catalog.js';
+import { computeWeeklyPlan } from '../js/core/planner.js';
+
+const NOW = new Date('2026-12-20T10:00:00');
+
+function memoryStorage(initial = {}) {
+    const mem = new Map(Object.entries(initial));
+    return { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), mem };
+}
+
+function fresh(initial) {
+    const store = createStore({ storage: memoryStorage(initial), now: () => NOW, win: null });
+    store.load();
+    return { store, actions: createActions(store) };
+}
+
+const COURSE = {
+    name: 'מבחן', code: '1',
+    units: [{ title: 'u1', startWeek: 1, endWeek: 2 }, { title: 'u2', startWeek: 8, endWeek: 9 }, { title: 'u3', startWeek: 12, endWeek: 12 }],
+    meetings: [{ title: 'm1', date: '2026-10-20' }, { title: 'm2', date: '2026-12-25' }],
+    assignments: [{ title: 'a1', date: '2026-11-01', points: 5 }, { title: 'a2', date: '2026-12-22', points: 5 }],
+};
+
+test('v2 migration keeps progress and the legacy key', () => {
+    const legacy = JSON.stringify({ theme: 'emerald_mint', courses: [{ id: 'c1', name: 'x', units: [{ id: 'u1', title: 'a', startWeek: 1, endWeek: 1, completed: true }] }] });
+    const storage = memoryStorage({ academic_dashboard_state_v2: legacy });
+    const store = createStore({ storage, now: () => NOW, win: null });
+    store.load();
+    assert.equal(store.migratedFromV2, true);
+    assert.equal(store.state.settings.accent, 'green');
+    assert.equal(store.state.progress.c1.u1.done, true);
+    assert.equal(storage.mem.get('academic_dashboard_state_v2'), legacy);
+    assert.ok(store.listSnapshots().length >= 1);
+});
+
+test('addCoursesFrom with pastDone marks only what is behind us', () => {
+    const { store, actions } = fresh();
+    actions.setSemester({ startDate: '2026-10-25', endDate: '2027-01-31' });
+    const added = actions.addCoursesFrom({ schemaVersion: 3, courses: [{ ...COURSE, id: 'x' }] }, { pastDone: '2026-12-20' });
+    assert.equal(added, 1);
+    const c = store.state.courses[0];
+    const done = id => !!store.state.progress[c.id]?.[id]?.done;
+    const byTitle = t => [...c.units, ...c.meetings, ...c.assignments].find(i => i.title === t).id;
+    // Week 9 on 2026-12-20: u1 (ended week 2) is past; u2 (ends week 9) and u3 are not.
+    assert.deepEqual(['u1', 'u2', 'u3', 'm1', 'm2', 'a1', 'a2'].map(t => done(byTitle(t))), [true, false, false, true, false, true, false]);
+    const plan = computeWeeklyPlan(store.state, NOW);
+    assert.equal(plan.counts.overdue, 0);
+    // One undo removes the course and the marks together.
+    store.undo();
+    assert.equal(store.state.courses.length, 0);
+});
+
+test('markPastDone is one undoable step', () => {
+    const { store, actions } = fresh();
+    actions.setSemester({ startDate: '2026-10-25', endDate: '2027-01-31' });
+    const id = actions.addCourse(COURSE);
+    const n = actions.markPastDone([id], '2026-12-20');
+    assert.equal(n, 3);
+    assert.equal(actions.markPastDone([id], '2026-12-20'), 0);
+    store.undo();
+    store.undo();
+    assert.equal(Object.values(store.state.progress[id] || {}).filter(p => p.done).length, 0);
+});
+
+test('addItems creates weekly meetings with unique ids', () => {
+    const { store, actions } = fresh();
+    const id = actions.addCourse({ name: 'x' });
+    actions.addItems(id, 'meetings', [0, 1, 2].map(i => ({ title: `h${i}`, date: `2026-12-${21 + i * 7 > 31 ? '31' : 21 + i * 7}` })));
+    const m = store.state.courses[0].meetings;
+    assert.equal(m.length, 3);
+    assert.equal(new Set(m.map(x => x.id)).size, 3);
+});
+
+test('catalog: toAppCourse strips progress and anchors the semester', () => {
+    const index = JSON.parse(readFileSync('courses/index.json', 'utf8'));
+    const entry = index.courses.find(c => c.institution === 'huji');
+    const raw = { name: 'x', units: [{ title: 'u', startWeek: 1, endWeek: 1, completed: true }], meetings: [], assignments: [{ title: 'a', date: '2026-11-01', completed: true, grade: 90 }], exams: [] };
+    const c = toAppCourse(raw, entry, index, '2026-10-25');
+    assert.equal(c.id, entry.id);
+    assert.equal(c.semesterStart, '2026-10-11');
+    assert.equal(c.units[0].completed, undefined);
+    assert.equal(c.assignments[0].grade, undefined);
+    assert.deepEqual(c.source, { catalogId: entry.id, hash: entry.hash, path: entry.path });
+    assert.equal(toAppCourse(raw, entry, index, '2026-10-11').semesterStart, undefined);
+});
+
+test('catalog: findUpdates and search', () => {
+    const index = JSON.parse(readFileSync('courses/index.json', 'utf8'));
+    const e = index.courses[0];
+    const state = { courses: [{ id: 'a', source: { catalogId: e.id, hash: 'old' } }, { id: 'b', source: { catalogId: e.id, hash: e.hash } }, { id: 'c' }] };
+    assert.deepEqual(findUpdates(state, index).map(u => u.course.id), ['a']);
+    assert.ok(searchCatalog(index, { query: 'כימיה' }).length >= 2);
+    assert.ok(searchCatalog(index, { query: '20277' }).length === 1);
+    assert.equal(searchCatalog(index, { institution: 'openu' }).every(c => c.institution === 'openu'), true);
+    for (const p of index.programs) for (const id of p.courses) assert.ok(index.courses.some(c => c.id === id), id);
+});

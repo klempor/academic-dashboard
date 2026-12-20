@@ -1,0 +1,46 @@
+# Academic Dashboard
+
+> A free, open-source semester planner for students (Hebrew UI, RTL). It tracks every course's study units (by study week), meetings/lectures, assignments, exams and personal tasks, and computes what the student should do this week. Data lives in the student's browser (localStorage); an optional account sync server is planned.
+
+App: https://klempor.github.io/academic-dashboard/
+Source: https://github.com/klempor/academic-dashboard
+
+## For AI agents: getting the student's weekly plan
+
+The student is the source of truth. There are three ways to read their data, all read-only unless noted:
+
+1. **Pasted brief (most common).** The student presses "העתקת תמונת מצב לסוכן" (Copy snapshot for agent) and pastes a Markdown brief into your chat. It lists overdue items, exams, assignments due soon, study units behind schedule and this week's meetings, followed by a suggested prompt. Treat dates as Israel local time.
+2. **JSON file.** Settings → "הורדת התוכנית השבועית כ-JSON" downloads `weekly-plan-YYYY-MM-DD.json` (`kind: "academic-dashboard/weekly-plan"`, `version: 1`).
+3. **Browser agents** (on the app page itself):
+   - `JSON.parse(document.getElementById('dashboard-state').textContent)`: the same weekly-plan JSON, kept current.
+   - `window.academicDashboard.getWeeklyPlan({ horizonDays: 7 })`: plan object.
+   - `window.academicDashboard.getAgentBrief()`: the Markdown brief.
+   - `window.academicDashboard.getState()`: full state (schema v3).
+   - Write actions, only when the student asks: `markDone(courseId, itemId, done)`, `addTask(title, 'YYYY-MM-DD', courseId?)`.
+
+A server API with per-user tokens and an MCP endpoint is documented in docs/API.md (not yet deployed).
+
+## Weekly-plan JSON (summary)
+
+- `today`, `horizonEnd`: ISO dates. `semester`: `{startDate, endDate, name, phase: before|during|after|unset, week, totalWeeks, progressPct, daysLeft}`.
+- `counts`: `{overdue, lagging, dueSoon, thisWeek, exams, meetings, tasks}`.
+- `items[]`: pre-sorted by `priority` (0–100, higher is more urgent). Each item has `kind` (unit | assignment | exam | task), `bucket` (overdue | exam | dueSoon | lagging | thisWeek | inProgress | task), `id`, `title`, `courseId`, `courseName`, `dueDate`, plus kind-specific fields: `daysLeft`, `points`, `lagWeeks`, `weeks: [start, end]`, `moed`, `location`.
+- `meetings[]`: upcoming meetings in the horizon: `date`, `time`, `endTime`, `type` (lecture | tutorial | lab | meeting | other), `location`, `url`, `attended`.
+- `courses[]`: per-course summary: `pace` (`LAG | ON_TRACK | AHEAD | DONE | EMPTY`), `lagWeeks`, `studyWeek`, `unitsDone`/`unitsTotal`, `currentUnit`, `pointsDone`/`pointsRequired` (`minRequiredPoints`), `nextExam`, `grade` (current estimate or null).
+- `courseDetails[]`: name, code, instructor, time, links.
+
+Full field reference: docs/SCHEMA.md
+
+## How to help well
+
+- Build a day-by-day plan for the next 7 days: overdue and exam items first, then assignments by due date, then lagging units. Spread study units across free evenings, and avoid days that are already full of meetings.
+- "Units" are syllabus chapters with a recommended study window in study weeks (`weeks: [start, end]`, week 1 = semester start). `lagging` means the window has passed and the unit is not marked done.
+- `minRequiredPoints` (Open University "ממ"ן" system): the student must accumulate at least this many assignment points to sit the exam. Warn when the remaining assignments cannot cover the gap.
+- Answer in Hebrew unless the student writes in another language. Do not invent dates that are not in the data.
+
+## Docs
+
+- docs/SCHEMA.md: state schema v3, course file format, weekly-plan JSON
+- docs/API.md: sync server and agent API contract
+- courses/index.json: community catalog index (institutions, semesters, courses, degree programs)
+- USER_GUIDE.md: user guide (Hebrew)

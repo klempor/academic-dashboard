@@ -1,0 +1,275 @@
+{
+ "version": 1,
+ "institutions": [
+  {
+   "id": "huji",
+   "name": "האוניברסיטה העברית",
+   "short": "העברית",
+   "folder": "האוניברסיטה העברית",
+   "currentSemester": "2027a",
+   "semesters": [
+    {
+     "id": "2027a",
+     "name": "סמסטר א׳ תשפ״ז",
+     "startDate": "2026-10-11",
+     "endDate": "2027-01-22"
+    }
+   ]
+  },
+  {
+   "id": "openu",
+   "name": "האוניברסיטה הפתוחה",
+   "short": "הפתוחה",
+   "folder": "האוניברסיטה הפתוחה",
+   "currentSemester": "2027a",
+   "semesters": [
+    {
+     "id": "2027a",
+     "name": "סמסטר 2027א",
+     "startDate": "2026-10-25",
+     "endDate": "2027-01-31"
+    }
+   ]
+  }
+ ],
+ "courses": [
+  {
+   "id": "huji-65217-01",
+   "path": "האוניברסיטה העברית/65217 - מבוא לפסיכולוגיה/שיעור-01.json",
+   "institution": "huji",
+   "semester": "2027a",
+   "code": "65217",
+   "name": "מבוא לפסיכולוגיה",
+   "group": "שיעור-01",
+   "instructor": "ד\"ר שירלי הרשקו",
+   "time": "הרצאה: ד' 16:15-19:00",
+   "emoji": "🧠",
+   "color": "#c026d3",
+   "counts": {
+    "units": 12,
+    "meetings": 13,
+    "assignments": 4,
+    "exams": 0
+   },
+   "hash": "f731c934abd1"
+  },
+  {
+   "id": "huji-71054-01-01",
+   "path": "האוניברסיטה העברית/71054 - חדוא א (תזונה)/שיעור-01 תרגול-01.json",
+   "institution": "huji",
+   "semester": "2027a",
+   "code": "71054",
+   "name": "חדו\"א א' (תזונה)",
+   "group": "שיעור-01 תרגול-01",
+   "instructor": "יניב דביר, מיכל שפירטידה",
+   "time": "הרצאה: ה' 11:15-13:00 | תרגול: ה' 14:15-15:00",
+   "emoji": "📐",
+   "color": "#059669",
+   "counts": {
+    "units": 13,
+    "meetings": 26,
+    "assignments": 11,
+    "exams": 0
+   },
+   "hash": "a20fe0ab9ce3"
+  },
+  {
+   "id": "huji-71061-02-03",
+   "path": "האוניברסיטה העברית/71061 - פיסיקה למדעי החקלאות והתזונה/שיעור-02 תרגול-03.json",
+   "institution": "huji",
+   "semester": "2027a",
+   "code": "71061",
+   "name": "פיסיקה למדעי החקלאות והתזונה",
+   "group": "שיעור-02 תרגול-03",
+   "instructor": "ד\"ר איתי בר-אלי",
+   "time": "הרצאה: א' 11:15-13:00 | תרגול: ה' 13:15-14:00",
+   "emoji": "⚛️",
+   "color": "#d97706",
+   "counts": {
+    "units": 8,
+    "meetings": 26,
+    "assignments": 0,
+    "exams": 0
+   },
+   "hash": "3a804fa177fc"
+  },
+  {
+   "id": "huji-71073-02",
+   "path": "האוניברסיטה העברית/71073 - מעבדה בעקרונות הכימיה/מעבדה-02.json",
+   "institution": "huji",
+   "semester": "2027a",
+   "code": "71073",
+   "name": "מעבדה בעקרונות הכימיה",
+   "group": "מעבדה-02",
+   "instructor": "לירן (כוכבי) עזרא",
+   "time": "מעבדה: ד' 11:15-14:00 (קבוצה ב')",
+   "emoji": "🥽",
+   "color": "#0284c7",
+   "counts": {
+    "units": 9,
+    "meetings": 6,
+    "assignments": 6,
+    "exams": 0
+   },
+   "hash": "68f4f454bd2b"
+  },
+  {
+   "id": "huji-71074-02-08",
+   "path": "האוניברסיטה העברית/71074 - עקרונות הכימיה/שיעור-02 תרגול-08.json",
+   "institution": "huji",
+   "semester": "2027a",
+   "code": "71074",
+   "name": "עקרונות הכימיה",
+   "group": "שיעור-02 תרגול-08",
+   "instructor": "ד\"ר מרב סטי",
+   "time": "הרצאה: א' 13:15-15:00, ד' 08:15-11:00 | תרגול: ג' 11:15-13:00",
+   "emoji": "🧪",
+   "color": "#0ea5e9",
+   "counts": {
+    "units": 12,
+    "meetings": 39,
+    "assignments": 5,
+    "exams": 0
+   },
+   "hash": "70a7b019ae6e"
+  },
+  {
+   "id": "huji-71078-01-01",
+   "path": "האוניברסיטה העברית/71078 - ביולוגיה של התא/שיעור-01 תרגול-01.json",
+   "institution": "huji",
+   "semester": "2027a",
+   "code": "71078",
+   "name": "ביולוגיה של התא",
+   "group": "שיעור-01 תרגול-01",
+   "instructor": "פרופ' אסף מוסקונה, פרופ' מנחם מושליון",
+   "time": "הרצאה: ה' 09:15-11:00 | תרגול: ה' 08:15-09:00",
+   "emoji": "🧬",
+   "color": "#db2777",
+   "counts": {
+    "units": 14,
+    "meetings": 26,
+    "assignments": 14,
+    "exams": 0
+   },
+   "hash": "320a25f31ce9"
+  },
+  {
+   "id": "openu-20277-780-04",
+   "path": "האוניברסיטה הפתוחה/20277 - מערכות בסיסי נתונים/780-04.json",
+   "institution": "openu",
+   "semester": "2027a",
+   "code": "20277",
+   "name": "מערכות בסיסי נתונים",
+   "group": "780-04",
+   "instructor": "רועי רחמני",
+   "time": "ימי א', 15:00 – 18:00",
+   "emoji": "",
+   "color": "#10b981",
+   "counts": {
+    "units": 11,
+    "meetings": 7,
+    "assignments": 5,
+    "exams": 0
+   },
+   "hash": "aa9dfef9cdf6"
+  },
+  {
+   "id": "openu-20425-780-01",
+   "path": "האוניברסיטה הפתוחה/20425 - הסתברות ומבוא לסטטיסטיקה למדעי המחשב/780-01.json",
+   "institution": "openu",
+   "semester": "2027a",
+   "code": "20425",
+   "name": "הסתברות ומבוא לסטטיסטיקה למדעי המחשב",
+   "group": "780-01",
+   "instructor": "ד\"ר ענת קופזון",
+   "time": "ימי ד', 16:45 – 18:45",
+   "emoji": "",
+   "color": "#3b82f6",
+   "counts": {
+    "units": 9,
+    "meetings": 12,
+    "assignments": 7,
+    "exams": 0
+   },
+   "hash": "99fc4d5e014e"
+  },
+  {
+   "id": "openu-20551-780-01",
+   "path": "האוניברסיטה הפתוחה/20551 - מבוא לבינה מלאכותית/780-01.json",
+   "institution": "openu",
+   "semester": "2027a",
+   "code": "20551",
+   "name": "מבוא לבינה מלאכותית",
+   "group": "780-01",
+   "instructor": "חנה פלדמן",
+   "time": "ימי ג', 18:00 – 21:00",
+   "emoji": "",
+   "color": "#8b5cf6",
+   "counts": {
+    "units": 7,
+    "meetings": 7,
+    "assignments": 6,
+    "exams": 0
+   },
+   "hash": "86e04954d737"
+  },
+  {
+   "id": "openu-20944-780-01",
+   "path": "האוניברסיטה הפתוחה/20944 - רובוטיקה אלגוריתמית/780-01.json",
+   "institution": "openu",
+   "semester": "2027a",
+   "code": "20944",
+   "name": "רובוטיקה אלגוריתמית",
+   "group": "780-01",
+   "instructor": "זיו הופרט",
+   "time": "ימי ב', 19:00 – 21:00",
+   "emoji": "",
+   "color": "#f59e0b",
+   "counts": {
+    "units": 5,
+    "meetings": 8,
+    "assignments": 3,
+    "exams": 0
+   },
+   "hash": "500ed897bb38"
+  },
+  {
+   "id": "openu-20948-780-03",
+   "path": "האוניברסיטה הפתוחה/20948 - רשתות תקשורת מחשבים/780-03.json",
+   "institution": "openu",
+   "semester": "2027a",
+   "code": "20948",
+   "name": "רשתות תקשורת מחשבים",
+   "group": "780-03",
+   "instructor": "חובב גזית",
+   "time": "ימי ה', 18:00 – 21:00",
+   "emoji": "",
+   "color": "#8b5cf6",
+   "counts": {
+    "units": 7,
+    "meetings": 7,
+    "assignments": 5,
+    "exams": 0
+   },
+   "hash": "f2db498c9a2d"
+  }
+ ],
+ "programs": [
+  {
+   "id": "huji-nutrition-y1-a",
+   "name": "תזונה, שנה א׳, סמסטר א׳",
+   "description": "כל קורסי החובה של שנה א׳ במדעי התזונה (הפקולטה לחקלאות, רחובות).",
+   "institution": "huji",
+   "semester": "2027a",
+   "courses": [
+    "huji-65217-01",
+    "huji-71054-01-01",
+    "huji-71061-02-03",
+    "huji-71073-02",
+    "huji-71074-02-08",
+    "huji-71078-01-01"
+   ],
+   "path": "האוניברסיטה העברית/_programs/nutrition-y1-a.json"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+// First run: no courses yet.
+import { html } from '../ui/html.js';
+import { icon, appMark } from '../ui/icons.js';
+import { institutionOf } from '../services/catalog.js';
+import { ui } from '../ui/uistate.js';
+
+const FEATURES = [
+    { icon: 'target', color: 'var(--red)', title: 'קצב למידה חכם', text: 'יודעים בכל רגע איפה אתם ביחס לסילבוס, ומה צריך להשלים.' },
+    { icon: 'calendar', color: 'var(--blue)', title: 'לו״ז מאוחד', text: 'כל ההרצאות, התרגולים, ההגשות והבחינות במקום אחד, ומשם ליומן שלכם.' },
+    { icon: 'sparkles', color: 'var(--indigo)', title: 'מוכן לסוכני AI', text: 'בלחיצה אחת ChatGPT או Claude מקבלים את התמונה המלאה ובונים לכם תוכנית שבועית.' },
+    { icon: 'catalog', color: 'var(--green)', title: 'מאגר קהילתי', text: 'קורסים ותוכניות לימוד מוכנים, שסטודנטים מכל הארץ הזינו.' },
+    { icon: 'calc', color: 'var(--orange)', title: 'מחשבון ציונים', text: 'ממוצע משוקלל, וכמה צריך בבחינה כדי להגיע לציון היעד.' },
+    { icon: 'cloud', color: 'var(--teal)', title: 'פרטי ומקומי', text: 'בלי הרשמה. הנתונים נשמרים אצלכם, עם גיבויים אוטומטיים.' },
+];
+
+export function render(app) {
+    const index = app.catalog.index;
+    const inst = ui.catalogInstitution && index ? institutionOf(index, ui.catalogInstitution) : null;
+    const programs = index ? index.programs.filter(p => !inst || p.institution === inst.id) : [];
+
+    return html`
+        <div class="welcome">
+            ${appMark('app-icon')}
+            <h1>הסמסטר שלך. מסודר.</h1>
+            <p class="lead">יחידות לימוד, הגשות, שיעורים ובחינות של כל הקורסים במקום אחד, עם תמונה ברורה של מה לעשות היום.</p>
+
+            <div class="welcome-options">
+                ${index ? html`
+                    <div class="section-label">באיזה מוסד אתם לומדים?</div>
+                    <div class="inst-chips" style="padding-inline:4px;margin-bottom:14px">
+                        ${index.institutions.map(i => html`<button class="inst-chip" aria-pressed="${ui.catalogInstitution === i.id ? 'true' : 'false'}" data-action="welcome-inst" data-id="${i.id}">${i.name}</button>`)}
+                        <button class="inst-chip" aria-pressed="false" data-action="welcome-inst" data-id="">אחר</button>
+                    </div>` : ''}
+
+                ${programs.length ? html`
+                    <div class="section-label">התחלה מהירה: כל הקורסים של התואר</div>
+                    <div class="list with-icons">${programs.map(p => html`
+                        <div class="row tappable" data-action="program-open" data-id="${p.id}" role="button" tabindex="0">
+                            <div class="icon-badge" style="--c: var(--indigo)">${icon('exam')}</div>
+                            <div class="row-main"><div class="row-title strong">${p.name}</div><div class="row-sub">${institutionOf(index, p.institution)?.name || ''} · ${p.courses.length} קורסים</div></div>
+                            ${icon('chevron-forward', 'chevron')}
+                        </div>`)}
+                    </div>` : ''}
+
+                <div class="section-label" style="margin-top:18px">או בחרו דרך אחרת</div>
+                <div class="list with-icons">
+                    <a class="row tappable" href="#/catalog">
+                        <div class="icon-badge" style="--c: var(--green)">${icon('catalog')}</div>
+                        <div class="row-main"><div class="row-title strong">חיפוש קורס במאגר</div><div class="row-sub">${index ? `${index.courses.length} קורסים מוכנים, עם כל המפגשים, היחידות והמטלות` : 'קורסים מוכנים מהקהילה'}</div></div>
+                        ${icon('chevron-forward', 'chevron')}
+                    </a>
+                    <div class="row tappable" data-action="course-new" role="button" tabindex="0">
+                        <div class="icon-badge" style="--c: var(--blue)">${icon('plus')}</div>
+                        <div class="row-main"><div class="row-title strong">יצירת קורס בעצמי</div><div class="row-sub">שם, צבע, ואז יחידות, מטלות ומפגשים</div></div>
+                        ${icon('chevron-forward', 'chevron')}
+                    </div>
+                    <div class="row tappable" data-action="import-file" role="button" tabindex="0">
+                        <div class="icon-badge" style="--c: var(--gray)">${icon('upload')}</div>
+                        <div class="row-main"><div class="row-title strong">ייבוא מקובץ</div><div class="row-sub">קובץ קורס או גיבוי מלא</div></div>
+                        ${icon('chevron-forward', 'chevron')}
+                    </div>
+                    <div class="row tappable" data-action="load-demo" role="button" tabindex="0">
+                        <div class="icon-badge" style="--c: var(--orange)">${icon('sparkles')}</div>
+                        <div class="row-main"><div class="row-title strong">רק להתרשם</div><div class="row-sub">טעינת סמסטר לדוגמה (אפשר למחוק בכל רגע)</div></div>
+                        ${icon('chevron-forward', 'chevron')}
+                    </div>
+                </div>
+                <div class="section-foot">תאריכי הסמסטר: ${app.state.semester.startDate.split('-').reverse().join('/')} – ${app.state.semester.endDate.split('-').reverse().join('/')} · <a href="#/settings">שינוי</a></div>
+            </div>
+
+            <div class="feature-grid">
+                ${FEATURES.map(f => html`<div class="card feature">
+                    <div class="icon-badge" style="--c: ${f.color}">${icon(f.icon)}</div>
+                    <h3>${f.title}</h3>
+                    <p>${f.text}</p>
+                </div>`)}
+            </div>
+        </div>
+    `;
+}

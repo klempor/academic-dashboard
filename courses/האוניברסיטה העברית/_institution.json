@@ -1,0 +1,9 @@
+{
+  "id": "huji",
+  "name": "האוניברסיטה העברית",
+  "short": "העברית",
+  "currentSemester": "2027a",
+  "semesters": [
+    { "id": "2027a", "name": "סמסטר א׳ תשפ״ז", "startDate": "2026-10-11", "endDate": "2027-01-22" }
+  ]
+}
