@@ -40,12 +40,24 @@ async function route(request, env) {
     const now = new Date();
     const local = () => zonedNow(env.TIME_ZONE || 'Asia/Jerusalem', now);
 
-    // MCP: /mcp (token in header) or /mcp/ad_… (token in URL)
-    const mcp = /^\/mcp(?:\/(ad_[A-Za-z0-9_-]+))?$/.exec(path);
-    if (mcp) {
-        const token = mcp[1] || bearer(request);
+    // MCP: POST /mcp with `Authorization: Bearer ad_…`, or POST /mcp/ad_… (token in the URL).
+    // Lenient about how clients build the URL: encoded or quoted tokens, a trailing segment
+    // (/mcp/ad_…/mcp), or a "Bearer " prefix all work. Anything else gets an explanatory 401.
+    if (path === '/mcp' || path.startsWith('/mcp/')) {
+        let rest = path.slice(4);
+        try { rest = decodeURIComponent(rest); } catch { /* keep raw */ }
+        const fromPath = /ad_[A-Za-z0-9_-]{16,}/.exec(rest)?.[0] || '';
+        const token = fromPath || bearer(request);
         await rateLimit(request, env, token);
-        if (!token) return json({ error: 'חסר טוקן סוכן', code: 'unauthorized' }, 401, { 'www-authenticate': 'Bearer' });
+        if (!token) {
+            return json({
+                error: rest.replace(/\//g, '')
+                    ? 'הטוקן בכתובת לא זוהה. הכתובת צריכה להיות /mcp/ad_… (הטוקן המלא, שמתחיל ב-ad_)'
+                    : 'חסר טוקן סוכן',
+                code: 'unauthorized',
+                hint: 'Use POST /mcp with header "Authorization: Bearer ad_…", or POST /mcp/ad_… with the full token. Transport: Streamable HTTP, JSON-RPC 2.0, JSON responses (no SSE).',
+            }, 401, { 'www-authenticate': 'Bearer' });
+        }
         const agent = await requireAgent(env, token, now);
         return handleMcp(request, { env, agent });
     }

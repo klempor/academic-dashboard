@@ -189,3 +189,20 @@ test('zonedNow gives Israel wall time', async () => {
     assert.equal(d.getDate(), 21);
     assert.equal(d.getHours(), 0);
 });
+
+test('MCP path is lenient about how the token is put in the URL', async () => {
+    const { call } = setup();
+    const token = await signIn(call);
+    await call('PUT', '/v1/state', { token, body: { state: sample(), baseRev: 0 } });
+    const agent = (await call('POST', '/v1/agent-tokens', { token, body: { name: 'muse' } })).body.token;
+    const ping = p => call('POST', p, { body: { jsonrpc: '2.0', id: 7, method: 'ping' } });
+    for (const p of [`/mcp/${agent}`, `/mcp/${agent}/`, `/mcp/${encodeURIComponent('"' + agent + '"')}`, `/mcp/${agent}/mcp`, `/mcp/${encodeURIComponent('Bearer ' + agent)}`, `/mcp/${agent.replace(/_/g, '%5F')}`]) {
+        const r = await ping(p);
+        assert.equal(r.status, 200, p);
+        assert.equal(r.body.id, 7);
+    }
+    const bad = await ping('/mcp/not-a-token');
+    assert.equal(bad.status, 401);
+    assert.match(bad.body.hint, /Streamable HTTP/);
+    assert.equal((await call('GET', `/mcp/${agent}`)).status, 405);
+});

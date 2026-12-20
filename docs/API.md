@@ -73,6 +73,8 @@ Agent writes go through the same merge path. They appear on every device at the 
 
 `POST /mcp` (Streamable HTTP transport, JSON responses). Auth is an agent token in the `Authorization` header, or in the path, `POST /mcp/ad_…`, for clients that accept only a URL (Claude's custom connectors). Treat that URL like a password. Read-only tokens only see the read tools.
 
+Exact transport: **Streamable HTTP, stateless**. Every message is a `POST` with a JSON-RPC 2.0 body (`content-type: application/json`), and the reply is a plain JSON response, never SSE. No `Mcp-Session-Id` is needed. Notifications (`notifications/initialized`) get `202`. `GET` returns `405` (no server-initiated stream), which MCP clients treat as normal. The server is lenient about the token in the path (URL-encoded, quoted, a `Bearer ` prefix, or a trailing segment all work). Supported protocol versions: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05.
+
 | Tool | Scope | Description |
 |---|---|---|
 | `get_weekly_plan` | read | `{ horizonDays?: number }` → weekly-plan JSON |
