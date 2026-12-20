@@ -1,13 +1,15 @@
 # Semi (סמי), formerly Academic Dashboard
 
-> A free, open-source semester planner for students (Hebrew UI, RTL). It tracks every course's study units (by study week), meetings/lectures, assignments, exams and personal tasks, and computes what the student should do this week. Data lives in the student's browser (localStorage); an optional account sync server is planned.
+> A free, open-source semester planner for students (Hebrew UI, RTL). It tracks every course's study units (by study week), meetings/lectures, assignments, exams and personal tasks, and computes what the student should do this week. Data lives in the student's browser (localStorage) and, when the student signs in with Google, syncs through a small server (Cloudflare Worker) that also serves agents.
 
 App: https://klempor.github.io/academic-dashboard/
 Source: https://github.com/klempor/academic-dashboard
 
 ## For AI agents: getting the student's weekly plan
 
-The student is the source of truth. There are three ways to read their data, all read-only unless noted:
+The student is the source of truth. There are four ways to read their data, all read-only unless noted:
+
+0. **MCP / API (best).** If the student gave you a Semi agent token (`ad_…`), connect to the MCP server at `https://semi-api.semi-api.workers.dev/mcp` (header `Authorization: Bearer ad_…`) or `https://semi-api.semi-api.workers.dev/mcp/ad_…` (token in the URL, for clients that only take a URL). Tools: `get_weekly_plan`, `get_brief`, `list_courses`, `get_course`, and with write scope `mark_done`, `add_task`. The same data is available as REST under `/v1/agent/*` (see docs/API.md).
 
 1. **Pasted brief (most common).** The student presses "העתקת תמונת מצב לסוכן" (Copy snapshot for agent) and pastes a Markdown brief into your chat. It lists overdue items, exams, assignments due soon, study units behind schedule and this week's meetings, followed by a suggested prompt. Treat dates as Israel local time.
 2. **JSON file.** Settings → "הורדת התוכנית השבועית כ-JSON" downloads `weekly-plan-YYYY-MM-DD.json` (`kind: "academic-dashboard/weekly-plan"`, `version: 1`).
@@ -18,7 +20,6 @@ The student is the source of truth. There are three ways to read their data, all
    - `window.academicDashboard.getState()`: full state (schema v3).
    - Write actions, only when the student asks: `markDone(courseId, itemId, done)`, `addTask(title, 'YYYY-MM-DD', courseId?)`.
 
-A server API with per-user tokens and an MCP endpoint is documented in docs/API.md (not yet deployed).
 
 ## Weekly-plan JSON (summary)
 

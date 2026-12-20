@@ -102,12 +102,12 @@ export function createStore({ storage = globalThis.localStorage, now = () => new
     }
 
     /** Replace the whole state (import, sync link, restore). Always snapshotted, undoable. */
-    function replace(next, label) {
+    function replace(next, label, { snapshot: snap = true, undoable = true } = {}) {
         return commit(label, draft => {
             const normalized = normalizeState(next, now());
             Object.keys(draft).forEach(k => delete draft[k]);
             Object.assign(draft, normalized);
-        }, { snapshot: true });
+        }, { snapshot: snap, undoable });
     }
 
     // --- snapshots -------------------------------------------------------

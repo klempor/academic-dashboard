@@ -116,6 +116,7 @@ export function planItemRow(item, { recentlyDone = false } = {}) {
     if (item.kind === 'assignment' && item.points) sub.push(html`<span>${item.points} נק׳</span>`);
     if (item.kind === 'exam' && item.moed) sub.push(html`<span>מועד ${item.moed}</span>`);
     if (item.kind === 'exam' && item.location) sub.push(html`<span>${item.location}</span>`);
+    if (item.byAgent) sub.push(html`<span class="chip purple" title="נוסף על ידי סוכן AI">🤖 מהסוכן</span>`);
 
     let trailing;
     if (item.kind === 'unit' && item.lagWeeks) trailing = html`<span class="chip red">🐢 פיגור ${pluralWeeks(item.lagWeeks)}</span>`;

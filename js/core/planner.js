@@ -162,6 +162,7 @@ export function computeWeeklyPlan(state, now = new Date(), { horizonDays = 7, ex
             kind: 'task', id: t.id, title: t.title, bucket: t.date && t.date < today ? 'overdue' : 'task',
             courseId: course?.id || '', courseName: course?.name || '', courseCode: course?.code || '', color: course?.color || '', emoji: course ? courseEmoji(course) : '',
             dueDate: t.date || '', daysLeft: t.date ? diffDays(today, t.date) : null, priority: t.date ? (t.date <= today ? 85 : 60) : 45,
+            ...(t.source === 'agent' ? { byAgent: true } : {}),
         });
     }
 

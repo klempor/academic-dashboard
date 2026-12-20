@@ -1,6 +1,6 @@
 # Sync and agent API (contract)
 
-> Status: **designed, not yet deployed.** The client side is ready (`js/services/sync.js`) and turns on when `API_BASE` and `GOOGLE_CLIENT_ID` are set in `js/config.js`. The server is a Cloudflare Worker with a D1 database. It imports the same `js/core/*.js` modules as the app, so the weekly plan an agent receives is identical to what the student sees.
+> Status: **live** at `https://semi-api.semi-api.workers.dev`. The server is a Cloudflare Worker with a D1 database (code in [`server/`](../server), deploy notes in [`server/README.md`](../server/README.md)). It bundles the same `js/core/*.js` modules as the app, so the weekly plan an agent receives is identical to what the student sees. The app's client is `js/services/sync.js` (sync) and `js/ui/account.js` (sign-in, agent tokens, calendar feed).
 
 ## Principles
 
@@ -25,6 +25,7 @@ Tokens are random 32-byte values. The server stores only their SHA-256 hashes.
 POST /v1/auth/google        { credential: "<Google ID token>" }
                             → 200 { token, user: { id, email, name } }
 POST /v1/auth/logout        → 204
+GET  /v1/me                 → { id, email, name }
 ```
 
 The server verifies the ID token signature against Google's JWKS, and checks that `aud` equals the client id and that `exp` has not passed.
@@ -56,7 +57,7 @@ GET /v1/agent/weekly-plan?horizon=7     → weekly-plan JSON (docs/SCHEMA.md#wee
 GET /v1/agent/brief?horizon=7           → text/markdown; the same brief as "copy for AI"
 GET /v1/agent/courses                   → [{ id, name, code, instructor, time, links, counts }]
 GET /v1/agent/courses/:id               → course + progress
-GET /v1/agent/calendar.ics              → iCalendar feed (subscribe from Google/Apple Calendar)
+GET /v1/agent/calendar.ics?key=ad_…     → iCalendar feed (subscribe from Google/Apple Calendar; calendars cannot send headers, so the token goes in `key`)
 ```
 
 ### Agent write API (agent token with `write` scope)
@@ -70,7 +71,7 @@ Agent writes go through the same merge path. They appear on every device at the 
 
 ## MCP server
 
-`POST /mcp` (Streamable HTTP transport). Auth is an agent token in the `Authorization` header, or OAuth later.
+`POST /mcp` (Streamable HTTP transport, JSON responses). Auth is an agent token in the `Authorization` header, or in the path, `POST /mcp/ad_…`, for clients that accept only a URL (Claude's custom connectors). Treat that URL like a password. Read-only tokens only see the read tools.
 
 | Tool | Scope | Description |
 |---|---|---|
@@ -81,7 +82,9 @@ Agent writes go through the same merge path. They appear on every device at the 
 | `mark_done` | write | `{ courseId, itemId, done }` |
 | `add_task` | write | `{ title, date?, courseId? }` |
 
-Connect from Claude: Settings → Connectors → Add custom connector → `https://<worker>.workers.dev/mcp`.
+Connect from Claude: Settings → Connectors → Add custom connector → `https://semi-api.semi-api.workers.dev/mcp/ad_…` (the app shows this URL, ready to copy, when it creates a token).
+
+Claude Code: `claude mcp add --transport http semi https://semi-api.semi-api.workers.dev/mcp --header "Authorization: Bearer ad_…"`.
 
 ## D1 schema
 
@@ -115,6 +118,8 @@ CREATE TABLE agent_tokens (
 ## Limits and safety
 
 - CORS: only the app origin (`https://klempor.github.io`) and `http://localhost:*` for development.
-- Rate limit: 60 requests per minute per token.
+- Rate limit: 60 requests per minute per token (per IP without one), via the Workers rate-limit binding.
+- Time zone: dates in agent responses are computed in `Asia/Jerusalem` (`TIME_ZONE` var).
+- Sessions last 180 days. Up to 20 agent tokens per user.
 - Errors: `{ error: "<Hebrew message>", code: "<machine code>" }`.
 - Account deletion: `DELETE /v1/account` removes the user and all their rows.

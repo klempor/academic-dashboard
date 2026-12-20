@@ -13,6 +13,7 @@ import { courseSheet, itemSheet, taskSheet } from './ui/forms.js';
 import { ui, persistUI } from './ui/uistate.js';
 import { confetti, praise, setCelebrations, anotherBoost } from './ui/fun.js';
 import { computeStreak } from './core/streak.js';
+import { accountSheet, agentSheet, calendarFeedSheet } from './ui/account.js';
 import { ACCENTS } from './core/schema.js';
 import { computeWeeklyPlan, isDone } from './core/planner.js';
 import { buildAgentJSON, buildAgentMarkdown } from './core/agent.js';
@@ -392,8 +393,9 @@ registerActions({
     'reset-all'() { app.flows.resetAll(); },
     'set-appearance'(el) { app.actions.setSettings({ appearance: el.dataset.value }); },
     'set-accent'(el) { app.actions.setSettings({ accent: el.dataset.value }); },
-    'sync-account'() { toast('החיבור לשרת יופעל בקרוב', { icon: 'cloud' }); },
-    'agent-token'() { toast('בקרוב', { icon: 'bolt' }); },
+    'sync-account'() { accountSheet(app); },
+    'agent-token'() { agentSheet(app); },
+    'calendar-feed'() { calendarFeedSheet(app); },
     'task-new'() { taskSheet(app); },
 
     // change

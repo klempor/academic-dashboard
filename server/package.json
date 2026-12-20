@@ -1,0 +1,12 @@
+{
+  "name": "semi-api",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker for Semi: account sync and AI-agent access. No runtime dependencies.",
+  "scripts": {
+    "dev": "npx wrangler@4 dev",
+    "deploy": "npx wrangler@4 deploy",
+    "migrate": "npx wrangler@4 d1 migrations apply academic-dashboard --remote",
+    "migrate:local": "npx wrangler@4 d1 migrations apply academic-dashboard --local"
+  }
+}

@@ -133,3 +133,16 @@ test('streak counts consecutive active days', async () => {
     assert.deepEqual(computeStreak(state, NOW), { days: 3, activeToday: true });
     assert.deepEqual(computeStreak({ progress: {}, tasks: [] }, NOW), { days: 0, activeToday: false });
 });
+
+test('a fresh device never overrides the real semester when syncing', async () => {
+    const { mergeStates } = await import('../js/core/merge.js');
+    const { createEmptyState } = await import('../js/core/schema.js');
+    const real = createEmptyState(new Date('2026-11-01T10:00:00Z'));
+    real.semester = { startDate: '2026-11-10', endDate: '2027-01-22', name: 'סמסטר א׳', institution: 'huji', updatedAt: '2026-11-01T10:00:00.000Z' };
+    real.settings = { ...real.settings, accent: 'pink', updatedAt: '2026-11-01T10:00:00.000Z' };
+    const fresh = createEmptyState(new Date('2026-12-20T10:00:00Z')); // created later, never edited
+    const merged = mergeStates(fresh, real);
+    assert.equal(merged.semester.startDate, '2026-11-10');
+    assert.equal(merged.settings.accent, 'pink');
+    assert.equal(mergeStates(real, fresh).semester.name, 'סמסטר א׳');
+});

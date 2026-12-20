@@ -1187,3 +1187,31 @@ body::before {
 @keyframes semi-bob { 50% { transform: translateY(-3px) rotate(-3deg); } }
 @keyframes semi-wave { 15% { transform: rotate(-12deg); } 30% { transform: rotate(10deg); } 45% { transform: rotate(-8deg); } 60% { transform: rotate(4deg); } 75% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .semi-face, .empty-semi, .welcome .app-icon { animation: none; } }
+
+/* ------------------------------------------------------------------ account & agents */
+.account-hero { text-align: center; padding: 6px 6px 14px; }
+.account-hero h3 { margin: 10px 0 6px; font-size: 20px; font-weight: 800; }
+.account-hero p { margin: 0 auto; max-width: 420px; font-size: 14.5px; line-height: 1.5; }
+.account-hero.compact h3 { font-size: 18px; margin-top: 8px; }
+.account-semi { display: block; margin: 0 auto; width: 72px; height: 72px; border-radius: 20px; box-shadow: 0 10px 24px rgba(124, 92, 255, .32); animation: semi-bob 3.5s ease-in-out infinite; }
+.account-hero.compact .account-semi { width: 56px; height: 56px; border-radius: 16px; }
+.gsi-slot { display: flex; justify-content: center; align-items: center; min-height: 54px; margin: 6px 0 10px; }
+.fine { font-size: 12.5px; color: var(--label-3); text-align: center; margin: 12px 0 0; line-height: 1.5; }
+.stack-buttons { display: grid; gap: 8px; margin-top: 16px; }
+.agent-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-top: 14px; }
+@media (max-width: 640px) { .agent-form { grid-template-columns: 1fr; } }
+.token-reveal {
+    margin-top: 14px; padding: 14px; border-radius: var(--r-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+    background: color-mix(in srgb, var(--green) 9%, var(--bg-elevated));
+    border: 1px solid color-mix(in srgb, var(--green) 30%, transparent);
+    animation: pop .45s var(--spring);
+}
+.token-reveal-title { font-weight: 800; font-size: 14.5px; }
+.copy-label { font-size: 12.5px; color: var(--label-2); margin-bottom: 5px; }
+.copy-field { min-width: 0; }
+.copy-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.copy-row code {
+    flex: 1 1 0; min-width: 0; display: block; overflow-x: auto; white-space: nowrap; font-family: var(--font-mono); font-size: 12px;
+    padding: 8px 10px; border-radius: 10px; background: var(--fill); text-align: left; scrollbar-width: thin;
+}
+.copy-row .btn { flex: none; }

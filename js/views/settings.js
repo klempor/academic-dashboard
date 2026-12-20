@@ -75,7 +75,7 @@ export function render(app) {
             <div class="list with-icons">
                 ${navRow({ iconName: 'sparkles', color: 'var(--indigo)', title: 'העתקת תמונת מצב לסוכן', sub: 'Markdown והנחיה מוכנה ל-ChatGPT, Claude או Gemini', action: 'ai-copy' })}
                 ${navRow({ iconName: 'code', color: 'var(--gray)', title: 'הורדת התוכנית השבועית כ-JSON', sub: 'פורמט מובנה לסוכנים ולאוטומציות', action: 'ai-json' })}
-                ${navRow({ iconName: 'bolt', color: 'var(--orange)', title: 'גישה ישירה לסוכנים (API ו-MCP)', sub: server.configured ? 'יצירת טוקן גישה לקריאה בלבד' : 'יגיע עם חשבון הסנכרון', action: server.configured ? 'agent-token' : '', trailing: server.configured ? '' : html`<span class="chip gray">בקרוב</span>` })}
+                ${navRow({ iconName: 'bolt', color: 'var(--orange)', title: 'חיבור ישיר ל-Claude ולסוכנים (MCP ו-API)', sub: server.configured ? 'הסוכן רואה את השבוע שלך בעצמו, בלי להעתיק ולהדביק' : 'יגיע עם חשבון הסנכרון', action: server.configured ? 'agent-token' : '', trailing: server.configured ? html`<span class="chip purple">חדש ✨</span>` : html`<span class="chip gray">בקרוב</span>` })}
             </div>
             <div class="section-foot">גם סוכני דפדפן יכולים לקרוא את המצב ישירות מהדף: <code class="ltr">#dashboard-state</code> או <code class="ltr">window.academicDashboard</code>.</div>
         </section>
@@ -85,14 +85,15 @@ export function render(app) {
         <section class="section">
             <div class="section-label">📆 יומן</div>
             <div class="list with-icons">
-                ${navRow({ iconName: 'calendar-plus', color: 'var(--red)', title: 'ייצוא ליומן (‎.ics)', sub: 'Google Calendar, Apple Calendar, Outlook: מפגשים, הגשות ובחינות', action: 'export-ics' })}
+                ${server.configured ? navRow({ iconName: 'sync', color: 'var(--green)', title: 'יומן שמתעדכן לבד', sub: 'מנוי מ-Google Calendar או מהיומן של אפל: כל שינוי בסמי מופיע שם', action: 'calendar-feed', trailing: html`<span class="chip purple">חדש ✨</span>` }) : ''}
+                ${navRow({ iconName: 'calendar-plus', color: 'var(--red)', title: 'ייצוא ליומן (‎.ics)', sub: 'קובץ חד-פעמי: מפגשים, הגשות ובחינות', action: 'export-ics' })}
             </div>
         </section>
 
         <section class="section">
             <div class="section-label">🔄 סנכרון בין מכשירים</div>
             <div class="list with-icons">
-                ${navRow({ iconName: 'cloud', color: 'var(--blue)', title: server.signedIn ? `מחובר כ-${server.user}` : 'סנכרון אוטומטי עם חשבון', sub: server.configured ? (server.signedIn ? `סונכרן לאחרונה ${server.lastSync || '—'}` : 'התחברות עם Google, והנתונים מתעדכנים בכל המכשירים') : 'כל הטלפונים והמחשבים שלך מעודכנים תמיד', action: server.configured ? 'sync-account' : '', trailing: server.configured ? '' : html`<span class="chip gray">בקרוב</span>` })}
+                ${navRow({ iconName: 'cloud', color: 'var(--blue)', title: server.signedIn ? `מחובר כ-${server.user}` : 'סנכרון אוטומטי עם חשבון Google', sub: server.configured ? (server.signedIn ? (server.error ? `⚠️ ${server.error}` : server.busy ? 'מסנכרן…' : `סונכרן לאחרונה ${server.lastSync || '—'}`) : 'מתחברים פעם אחת, והנתונים מתעדכנים בכל המכשירים') : 'כל הטלפונים והמחשבים שלך מעודכנים תמיד', action: server.configured ? 'sync-account' : '', trailing: server.configured ? (server.signedIn ? html`<span class="chip green">☁️ פעיל</span>` : '') : html`<span class="chip gray">בקרוב</span>` })}
                 ${navRow({ iconName: 'link', color: 'var(--green)', title: 'קישור סנכרון חד-פעמי', sub: 'פותחים במכשיר השני ובוחרים מיזוג או החלפה', action: 'sync-link' })}
                 ${navRow({ iconName: 'share', color: 'var(--teal)', title: 'שיתוף הסמסטר כתבנית', sub: 'הקורסים בלי ההתקדמות שלך, לחברים מהמחזור', action: 'share-template' })}
             </div>

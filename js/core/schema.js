@@ -67,8 +67,9 @@ export function createEmptyState(now = new Date()) {
     const stamp = nowStamp(now);
     return {
         schemaVersion: SCHEMA_VERSION,
-        semester: { ...DEFAULT_SEMESTER, updatedAt: stamp },
-        settings: { appearance: 'system', accent: 'blue', celebrations: true, updatedAt: stamp },
+        // Untouched defaults carry no stamp, so any real value from another device wins a merge.
+        semester: { ...DEFAULT_SEMESTER, updatedAt: '' },
+        settings: { appearance: 'system', accent: 'blue', celebrations: true, updatedAt: '' },
         courses: [],
         progress: {},
         tasks: [],
@@ -246,6 +247,7 @@ function normTask(t) {
         date: isValidISODate(t.date) ? t.date : '',
         courseId: SAFE_ID_RE.test(String(t.courseId ?? '')) ? String(t.courseId) : '',
         done: !!t.done,
+        ...(t.source === 'agent' ? { source: 'agent' } : {}),
         createdAt: typeof t.createdAt === 'string' ? t.createdAt : stamp,
         updatedAt: typeof t.updatedAt === 'string' ? t.updatedAt : stamp,
     };
@@ -324,6 +326,8 @@ export function migrateV2(raw, now = new Date()) {
     if (isValidISODate(raw.semesterEndDate) && raw.semesterEndDate >= state.semester.startDate) {
         state.semester.endDate = raw.semesterEndDate;
     }
+    if (raw.semesterStartDate || raw.semesterEndDate) state.semester.updatedAt = nowStamp(now);
+    if (raw.theme) state.settings.updatedAt = nowStamp(now);
     if (raw.theme && LEGACY_THEME_ACCENT[raw.theme]) {
         // v2 was dark-only; keep returning users on dark with their accent.
         state.settings.appearance = 'dark';

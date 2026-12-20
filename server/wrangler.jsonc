@@ -1,0 +1,24 @@
+// Semi API: sync + agent access. Deploy: `npx wrangler deploy` from this folder.
+// Nothing here is secret: the D1 id and Google client id are public identifiers.
+{
+  "name": "semi-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "academic-dashboard",
+      "database_id": "de313ff5-d0b5-43f8-864e-67dadef2b6b7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "504751084848-bu8l4j0ebkk06pqsaqalhighjaujgraa.apps.googleusercontent.com",
+    "APP_ORIGIN": "https://klempor.github.io",
+    "TIME_ZONE": "Asia/Jerusalem"
+  },
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
