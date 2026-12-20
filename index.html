@@ -958,7 +958,7 @@
     <!-- JAVASCRIPT APPLICATION LOGIC -->
     <script>
         // --- SYSTEM VERSION ---
-        const APP_VERSION = "2.3.10"; // Format: major.minor.micro
+        const APP_VERSION = "2.3.11"; // Format: major.minor.micro
 
         // --- CONSTANTS & SEMESTER WEEKS ---
         const STORAGE_KEY = 'academic_dashboard_state_v2';
@@ -1165,7 +1165,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.courses)) {
-                        appState.courses = parsed.courses;
+                        appState.courses = normalizeCourses(parsed.courses);
                     }
                     if (parsed && parsed.semesterStartDate) {
                         appState.semesterStartDate = parsed.semesterStartDate;
@@ -1189,6 +1189,7 @@
 
         function saveState() {
             try {
+                appState.courses = normalizeCourses(appState.courses);
                 appState.courses.forEach(c => sortCourseItems(c));
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     courses: appState.courses,
@@ -1414,6 +1415,95 @@
             const start = unit.startWeek || 1;
             const end = unit.endWeek || start;
             return start === end ? `שבוע ${start}` : `שבועות ${start}-${end}`;
+        }
+
+        // --- SECURITY & DATA INTEGRITY ---
+        // Escape any user/imported text before it is placed inside innerHTML templates.
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        // Only allow http(s)/mailto links; bare domains get https:// prepended.
+        function safeUrl(url) {
+            const s = String(url ?? '').trim();
+            if (!s) return '#';
+            if (/^(https?:|mailto:)/i.test(s)) return s;
+            if (!/^[a-z][a-z0-9+.\-]*:/i.test(s)) return 'https://' + s.replace(/^\/+/, '');
+            return '#';
+        }
+
+        function safeColor(color) {
+            return /^#[0-9a-fA-F]{3,8}$/.test(String(color ?? '')) ? color : '#64748b';
+        }
+
+        function safeIcon(icon) {
+            return /^fa-[a-z0-9-]+$/.test(String(icon ?? '')) ? icon : 'fa-globe';
+        }
+
+        let idCounter = 0;
+        function genId(prefix) {
+            return `${prefix}_${Date.now().toString(36)}${(idCounter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+        }
+
+        const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+        // Give every element of `list` an id that is safe to embed in onclick handlers
+        // and unique within `taken`. Existing valid, unique ids are kept as-is.
+        function ensureUniqueIds(list, prefix, taken) {
+            list.forEach(item => {
+                const id = item.id === undefined || item.id === null ? '' : String(item.id);
+                if (SAFE_ID_RE.test(id) && !taken.has(id)) {
+                    item.id = id;
+                } else {
+                    let fresh;
+                    do { fresh = genId(prefix); } while (taken.has(fresh));
+                    item.id = fresh;
+                }
+                taken.add(item.id);
+            });
+        }
+
+        function toNumberOr(value, fallback) {
+            const n = typeof value === 'number' ? value : parseFloat(value);
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        // Repairs data from localStorage, sync links and JSON imports:
+        // unique ids (fixes cross-course/duplicate-import collisions) and numeric/boolean fields.
+        function normalizeCourses(courses) {
+            const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+            const clean = (Array.isArray(courses) ? courses : []).filter(isObj);
+            ensureUniqueIds(clean, 'c', new Set());
+
+            clean.forEach(course => {
+                ['units', 'assignments', 'meetings', 'links'].forEach(key => {
+                    course[key] = (Array.isArray(course[key]) ? course[key] : []).filter(isObj);
+                });
+                ensureUniqueIds(course.units, 'u', new Set());
+                ensureUniqueIds(course.assignments, 'a', new Set());
+                ensureUniqueIds(course.meetings, 'm', new Set());
+                ensureUniqueIds(course.links, 'l', new Set());
+
+                if (course.minRequiredPoints !== undefined) {
+                    course.minRequiredPoints = toNumberOr(course.minRequiredPoints, 15);
+                }
+                course.units.forEach(u => {
+                    u.completed = !!u.completed;
+                    u.startWeek = Math.max(1, Math.round(toNumberOr(u.startWeek, 1)));
+                    u.endWeek = Math.max(u.startWeek, Math.round(toNumberOr(u.endWeek, u.startWeek)));
+                });
+                course.assignments.forEach(a => {
+                    a.completed = !!a.completed;
+                    a.points = toNumberOr(a.points, 0);
+                    a.grade = (a.grade === null || a.grade === undefined || a.grade === '') ? null : toNumberOr(a.grade, null);
+                });
+                course.meetings.forEach(m => {
+                    m.completed = !!m.completed;
+                });
+            });
+            return clean;
         }
 
         function sortCourseItems(course) {
@@ -1673,7 +1763,7 @@
 
         function formatAssignmentDeadlineBadge(a) {
             const pointsPart = `${a.points || 0} נק'`;
-            const datePart = formatShortDate(a.date);
+            const datePart = esc(formatShortDate(a.date));
 
             if (a.isOverdue) {
                 const overdueDays = Math.abs(a.daysRemaining);
@@ -1768,8 +1858,8 @@
                         <div class="flex items-center gap-2.5 min-w-0">
                             <input type="checkbox" class="w-3.5 h-3.5 rounded text-rose-500 cursor-pointer shrink-0">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-bold block" style="color: ${u.color}">${u.courseName}</span>
-                                <span class="text-xs font-bold text-white truncate block">${u.title}</span>
+                                <span class="text-[10px] font-bold block" style="color: ${safeColor(u.color)}">${esc(u.courseName)}</span>
+                                <span class="text-xs font-bold text-white truncate block">${esc(u.title)}</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
@@ -1790,12 +1880,12 @@
                             ? 'bg-orange-500/25 text-orange-200 border border-orange-400/40'
                             : 'bg-amber-500/20 text-amber-300';
                     return `
-                        <div onclick="toggleAssignmentStatus('${a.id}')" class="p-2.5 rounded-xl ${a.isOverdue ? 'bg-rose-950/30 border-rose-800/50' : 'bg-amber-950/25 border-amber-800/40'} border hover:border-amber-400/70 flex items-center justify-between gap-2 cursor-pointer transition-all">
+                        <div onclick="toggleAssignmentStatus('${a.courseId}', '${a.id}')" class="p-2.5 rounded-xl ${a.isOverdue ? 'bg-rose-950/30 border-rose-800/50' : 'bg-amber-950/25 border-amber-800/40'} border hover:border-amber-400/70 flex items-center justify-between gap-2 cursor-pointer transition-all">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <input type="checkbox" class="w-3.5 h-3.5 rounded text-amber-500 cursor-pointer shrink-0">
                                 <div class="min-w-0">
-                                    <span class="text-[10px] font-bold block" style="color: ${a.color}">${a.courseName}</span>
-                                    <span class="text-xs font-bold text-white truncate block">${a.title}</span>
+                                    <span class="text-[10px] font-bold block" style="color: ${safeColor(a.color)}">${esc(a.courseName)}</span>
+                                    <span class="text-xs font-bold text-white truncate block">${esc(a.title)}</span>
                                 </div>
                             </div>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded ${badgeClass} shrink-0">
@@ -1813,8 +1903,8 @@
                         <div class="flex items-center gap-2.5 min-w-0">
                             <input type="checkbox" class="w-3.5 h-3.5 rounded text-brand-500 cursor-pointer shrink-0">
                             <div class="min-w-0">
-                                <span class="text-[10px] font-bold block" style="color: ${u.color}">${u.courseName}</span>
-                                <span class="text-xs font-bold text-white truncate block">${u.title}</span>
+                                <span class="text-[10px] font-bold block" style="color: ${safeColor(u.color)}">${esc(u.courseName)}</span>
+                                <span class="text-xs font-bold text-white truncate block">${esc(u.title)}</span>
                             </div>
                         </div>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 shrink-0">${getUnitWeekText(u)}</span>
@@ -1846,12 +1936,12 @@
                 appState.courses.forEach(course => {
                     (course.assignments || []).forEach(a => {
                         if (a.date === dateStr) {
-                            dayAssignments.push({ ...a, courseName: course.name, color: course.color });
+                            dayAssignments.push({ ...a, courseId: course.id, courseName: course.name, color: course.color });
                         }
                     });
                     (course.meetings || []).forEach(m => {
                         if (m.date === dateStr) {
-                            dayMeetings.push({ ...m, courseName: course.name, color: course.color });
+                            dayMeetings.push({ ...m, courseId: course.id, courseName: course.name, color: course.color });
                         }
                     });
                 });
@@ -1870,9 +1960,9 @@
                             <div class="h-[105px] overflow-y-auto space-y-1.5">
                                 <div class="text-[9px] font-bold text-rose-400/80 uppercase tracking-wider pb-0.5 border-b border-slate-800/60 sticky top-0 bg-slate-900/95 z-10">מטלות</div>
                                 ${dayAssignments.map(a => `
-                                    <div onclick="toggleAssignmentStatus('${a.id}')" class="p-1.5 rounded-lg ${a.completed ? 'bg-emerald-950/60 border-emerald-800/80 hover:border-emerald-500' : 'bg-rose-950/60 border-rose-800/80 hover:border-rose-500'} border text-right cursor-pointer transition-all">
-                                        <div class="text-[10px] font-bold truncate" style="color: ${a.color}">${a.courseName}</div>
-                                        <div class="text-[11px] font-bold ${a.completed ? 'line-through text-slate-400' : 'text-white'} truncate mt-0.5">${a.title}</div>
+                                    <div onclick="toggleAssignmentStatus('${a.courseId}', '${a.id}')" class="p-1.5 rounded-lg ${a.completed ? 'bg-emerald-950/60 border-emerald-800/80 hover:border-emerald-500' : 'bg-rose-950/60 border-rose-800/80 hover:border-rose-500'} border text-right cursor-pointer transition-all">
+                                        <div class="text-[10px] font-bold truncate" style="color: ${safeColor(a.color)}">${esc(a.courseName)}</div>
+                                        <div class="text-[11px] font-bold ${a.completed ? 'line-through text-slate-400' : 'text-white'} truncate mt-0.5">${esc(a.title)}</div>
                                         <div class="text-[9px] text-slate-400 mt-0.5">${a.points || 0} נק'</div>
                                     </div>
                                 `).join('')}
@@ -1898,17 +1988,17 @@
                                     }
 
                                     return `
-                                        <div onclick="toggleMeetingAttendance('${m.id}')" class="p-1.5 rounded-lg bg-slate-800/80 border border-slate-700/80 hover:border-slate-500 transition-all text-right cursor-pointer">
-                                            <div class="text-[10px] font-bold break-words leading-tight" style="color: ${m.color}">
-                                                ${m.courseName}
+                                        <div onclick="toggleMeetingAttendance('${m.courseId}', '${m.id}')" class="p-1.5 rounded-lg bg-slate-800/80 border border-slate-700/80 hover:border-slate-500 transition-all text-right cursor-pointer">
+                                            <div class="text-[10px] font-bold break-words leading-tight" style="color: ${safeColor(m.color)}">
+                                                ${esc(m.courseName)}
                                             </div>
                                             <div class="text-[11px] font-bold text-white mt-0.5 flex items-center justify-between gap-1">
-                                                <span class="${m.completed ? 'text-brand-400' : ''} break-words leading-tight">${m.title}</span>
+                                                <span class="${m.completed ? 'text-brand-400' : ''} break-words leading-tight">${esc(m.title)}</span>
                                                 ${statusIconHtml}
                                             </div>
                                             <div class="mt-1 flex items-center gap-1 text-[10px] font-mono text-amber-300">
                                                 <i class="fa-regular fa-clock text-[9px] text-amber-300"></i>
-                                                <span>${formatMeetingTime(m)}</span>
+                                                <span>${esc(formatMeetingTime(m))}</span>
                                             </div>
                                         </div>
                                     `;
@@ -1970,10 +2060,10 @@
                         <div>
                             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-3.5 h-8 rounded-full" style="background-color: ${course.color}"></div>
+                                    <div class="w-3.5 h-8 rounded-full" style="background-color: ${safeColor(course.color)}"></div>
                                     <div>
-                                        <h3 class="text-xs font-extrabold text-white leading-tight">${course.name}</h3>
-                                        <span class="text-[10px] text-slate-400">${course.code || 'קוד קורס'}</span>
+                                        <h3 class="text-xs font-extrabold text-white leading-tight">${esc(course.name)}</h3>
+                                        <span class="text-[10px] text-slate-400">${esc(course.code || 'קוד קורס')}</span>
                                     </div>
                                 </div>
                                 <span class="text-[9px] font-bold px-2 py-0.5 rounded border ${paceColorClass}">
@@ -2006,24 +2096,24 @@
                             <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 space-y-1.5 text-[10px]">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-slate-400 shrink-0"><i class="fa-solid fa-book-open text-brand-400 ml-1"></i>יחידת לימוד נוכחית:</span>
-                                    <span class="font-bold text-slate-200 truncate" title="${currentUnitText}">${currentUnitText}</span>
+                                    <span class="font-bold text-slate-200 truncate" title="${esc(currentUnitText)}">${esc(currentUnitText)}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-slate-400 shrink-0"><i class="fa-solid fa-clock text-amber-400 ml-1"></i>מפגש הבא:</span>
-                                    <span class="font-bold text-slate-200 truncate">${nextMeeting ? `${nextMeeting.title} (${formatShortDate(nextMeeting.date)})` : 'אין'}</span>
+                                    <span class="font-bold text-slate-200 truncate">${nextMeeting ? `${esc(nextMeeting.title)} (${esc(formatShortDate(nextMeeting.date))})` : 'אין'}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-slate-400 shrink-0"><i class="fa-solid fa-hourglass-half text-rose-400 ml-1"></i>מטלה הבאה:</span>
-                                    <span class="font-bold text-slate-200 truncate">${nextAssignment ? `${nextAssignment.title} (${formatShortDate(nextAssignment.date)})` : 'אין'}</span>
+                                    <span class="font-bold text-slate-200 truncate">${nextAssignment ? `${esc(nextAssignment.title)} (${esc(formatShortDate(nextAssignment.date))})` : 'אין'}</span>
                                 </div>
                             </div>
 
                             ${(course.links && course.links.length > 0) ? `
                                 <div class="flex items-center gap-1.5 flex-wrap mt-2.5 pt-2 border-t border-slate-800/80">
                                     ${course.links.map(l => `
-                                        <a href="${l.url}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-brand-400 hover:text-brand-300 text-[10px] font-semibold border border-slate-700 transition-colors truncate max-w-[130px]" title="${l.title}">
-                                            <i class="fa-solid ${l.icon || 'fa-globe'} text-[9px]"></i>
-                                            <span class="truncate">${l.title}</span>
+                                        <a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-brand-400 hover:text-brand-300 text-[10px] font-semibold border border-slate-700 transition-colors truncate max-w-[130px]" title="${esc(l.title)}">
+                                            <i class="fa-solid ${safeIcon(l.icon)} text-[9px]"></i>
+                                            <span class="truncate">${esc(l.title)}</span>
                                         </a>
                                     `).join('')}
                                 </div>
@@ -2058,8 +2148,8 @@
             if (!course) return;
 
             document.getElementById('cdashCourseName').textContent = course.name;
-            document.getElementById('cdashCourseInstructor').innerHTML = `<i class="fa-solid fa-user-tie ml-1"></i> ${course.instructor || 'לא צוין'}`;
-            document.getElementById('cdashCourseTime').innerHTML = `<i class="fa-regular fa-clock ml-1"></i> ${course.time || 'לא צוין'}`;
+            document.getElementById('cdashCourseInstructor').innerHTML = `<i class="fa-solid fa-user-tie ml-1"></i> ${esc(course.instructor || 'לא צוין')}`;
+            document.getElementById('cdashCourseTime').innerHTML = `<i class="fa-regular fa-clock ml-1"></i> ${esc(course.time || 'לא צוין')}`;
             document.getElementById('cdashCourseBadge').style.backgroundColor = course.color;
 
             const pace = getCourseLearningPace(course);
@@ -2176,8 +2266,8 @@
                             <div class="h-[90px] overflow-y-auto space-y-1">
                                 <div class="text-[8px] font-bold text-rose-400/80 uppercase tracking-wider pb-0.5 border-b border-slate-800/60 sticky top-0 bg-slate-900/90 z-10">מטלות</div>
                                 ${dayAssignments.map(a => `
-                                    <div onclick="toggleAssignmentStatus('${a.id}')" class="p-1 rounded ${a.completed ? 'bg-emerald-950/60 border-emerald-800/80 hover:border-emerald-500' : 'bg-rose-950/60 border-rose-800/80 hover:border-rose-500'} border text-[10px] text-right cursor-pointer">
-                                        <div class="font-bold ${a.completed ? 'text-emerald-300' : 'text-rose-300'} truncate ${a.completed ? 'line-through text-slate-400' : ''}">${a.title}</div>
+                                    <div onclick="toggleAssignmentStatus('${course.id}', '${a.id}')" class="p-1 rounded ${a.completed ? 'bg-emerald-950/60 border-emerald-800/80 hover:border-emerald-500' : 'bg-rose-950/60 border-rose-800/80 hover:border-rose-500'} border text-[10px] text-right cursor-pointer">
+                                        <div class="font-bold ${a.completed ? 'text-emerald-300' : 'text-rose-300'} truncate ${a.completed ? 'line-through text-slate-400' : ''}">${esc(a.title)}</div>
                                         <div class="text-[9px] text-slate-400">${a.points} נק'</div>
                                     </div>
                                 `).join('')}
@@ -2204,14 +2294,14 @@
 
                                     return `
                                         <div class="p-1.5 rounded bg-slate-800/80 border border-slate-700/80 text-[10px] text-right relative group">
-                                            <div onclick="toggleMeetingAttendance('${m.id}')" class="cursor-pointer">
+                                            <div onclick="toggleMeetingAttendance('${course.id}', '${m.id}')" class="cursor-pointer">
                                                 <div class="font-bold text-white truncate flex items-center justify-between gap-1">
-                                                    <span class="${m.completed ? 'text-brand-400' : ''} truncate">${m.title}</span>
+                                                    <span class="${m.completed ? 'text-brand-400' : ''} truncate">${esc(m.title)}</span>
                                                     ${statusIcon}
                                                 </div>
                                                 <div class="flex items-center gap-1 text-[9px] text-amber-300 font-mono mt-0.5">
                                                     <i class="fa-regular fa-clock text-[8px] text-amber-300"></i>
-                                                    <span>${formatMeetingTime(m)}</span>
+                                                    <span>${esc(formatMeetingTime(m))}</span>
                                                 </div>
                                             </div>
                                             <div class="flex items-center justify-end gap-1 mt-1 pt-0.5 border-t border-slate-700/40">
@@ -2262,7 +2352,7 @@
                         <div class="flex items-center gap-3 cursor-pointer" onclick="toggleUnitStatus('${course.id}', '${unit.id}')">
                             <input type="checkbox" ${unit.completed ? 'checked' : ''} class="w-4 h-4 rounded text-brand-600 focus:ring-0 cursor-pointer">
                             <div>
-                                <h4 class="text-xs font-bold ${unit.completed ? 'line-through text-slate-400' : 'text-white'}">${unit.title}</h4>
+                                <h4 class="text-xs font-bold ${unit.completed ? 'line-through text-slate-400' : 'text-white'}">${esc(unit.title)}</h4>
                                 <span class="text-[10px] text-slate-400">מומלץ: ${getUnitWeekText(unit)}</span>
                             </div>
                         </div>
@@ -2304,11 +2394,11 @@
 
                 return `
                     <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 cursor-pointer" onclick="toggleAssignmentStatus('${a.id}')">
+                        <div class="flex items-center gap-3 cursor-pointer" onclick="toggleAssignmentStatus('${course.id}', '${a.id}')">
                             <input type="checkbox" ${a.completed ? 'checked' : ''} class="w-4 h-4 rounded text-brand-600 cursor-pointer">
                             <div>
-                                <h4 class="text-xs font-bold ${a.completed ? 'line-through text-slate-400' : 'text-white'}">${a.title}</h4>
-                                <span class="text-[10px] text-slate-400">תאריך הגשה: ${formatDateHebrew(a.date)}</span>
+                                <h4 class="text-xs font-bold ${a.completed ? 'line-through text-slate-400' : 'text-white'}">${esc(a.title)}</h4>
+                                <span class="text-[10px] text-slate-400">תאריך הגשה: ${esc(formatDateHebrew(a.date))}</span>
                             </div>
                         </div>
 
@@ -2350,9 +2440,9 @@
 
             list.innerHTML = (course.links || []).map(link => `
                 <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
-                    <a href="${link.url}" target="_blank" class="flex items-center gap-2.5 text-xs font-bold text-brand-400 hover:text-brand-300 truncate">
-                        <i class="fa-solid ${link.icon || 'fa-globe'} text-sm"></i>
-                        <span class="truncate">${link.title}</span>
+                    <a href="${esc(safeUrl(link.url))}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 text-xs font-bold text-brand-400 hover:text-brand-300 truncate">
+                        <i class="fa-solid ${safeIcon(link.icon)} text-sm"></i>
+                        <span class="truncate">${esc(link.title)}</span>
                     </a>
                     <div class="flex items-center gap-1">
                         <button onclick="openLinkModal('${course.id}', '${link.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-bold border border-slate-700 flex items-center gap-1">
@@ -2470,10 +2560,10 @@
             container.innerHTML = appState.courses.map(course => `
                 <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-3 h-8 rounded-full shrink-0" style="background-color: ${course.color}"></div>
+                        <div class="w-3 h-8 rounded-full shrink-0" style="background-color: ${safeColor(course.color)}"></div>
                         <div class="min-w-0">
-                            <h4 class="text-xs font-bold text-white truncate">${course.name}</h4>
-                            <span class="text-[10px] text-slate-400 block truncate">${course.code || 'ללא קוד'}${course.instructor ? ' | ' + course.instructor : ''}</span>
+                            <h4 class="text-xs font-bold text-white truncate">${esc(course.name)}</h4>
+                            <span class="text-[10px] text-slate-400 block truncate">${esc(course.code || 'ללא קוד')}${course.instructor ? ' | ' + esc(course.instructor) : ''}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -2544,7 +2634,7 @@
                         showToast('הקורס עודכן בהצלחה');
                     }
                 } else {
-                    newCourseData.id = newCourseData.id || ('c_' + Date.now());
+                    newCourseData.id = newCourseData.id || genId('c');
                     sortCourseItems(newCourseData);
                     appState.courses.push(newCourseData);
                     showToast('הקורס הוסף בהצלחה');
@@ -2564,27 +2654,23 @@
             showToast('הקורס נמחק בהצלחה');
         }
 
-        function toggleAssignmentStatus(assignmentId) {
-            for (let course of appState.courses) {
-                const assignment = course.assignments.find(a => a.id === assignmentId);
-                if (assignment) {
-                    assignment.completed = !assignment.completed;
-                    saveState();
-                    showToast(assignment.completed ? 'המטלה סומנה כהושלמה' : 'סטטוס המטלה עודכן');
-                    return;
-                }
+        function toggleAssignmentStatus(courseId, assignmentId) {
+            const course = appState.courses.find(c => c.id === courseId);
+            const assignment = course ? course.assignments.find(a => a.id === assignmentId) : null;
+            if (assignment) {
+                assignment.completed = !assignment.completed;
+                saveState();
+                showToast(assignment.completed ? 'המטלה סומנה כהושלמה' : 'סטטוס המטלה עודכן');
             }
         }
 
-        function toggleMeetingAttendance(meetingId) {
-            for (let course of appState.courses) {
-                const meeting = course.meetings.find(m => m.id === meetingId);
-                if (meeting) {
-                    meeting.completed = !meeting.completed;
-                    saveState();
-                    showToast(meeting.completed ? 'סומנה נוכחות במפגש' : 'סטטוס נוכחות עודכן');
-                    return;
-                }
+        function toggleMeetingAttendance(courseId, meetingId) {
+            const course = appState.courses.find(c => c.id === courseId);
+            const meeting = course ? course.meetings.find(m => m.id === meetingId) : null;
+            if (meeting) {
+                meeting.completed = !meeting.completed;
+                saveState();
+                showToast(meeting.completed ? 'סומנה נוכחות במפגש' : 'סטטוס נוכחות עודכן');
             }
         }
 
@@ -2723,7 +2809,7 @@
                     }
                 } else {
                     course.meetings.push({
-                        id: 'm_' + Date.now(),
+                        id: genId('m'),
                         title,
                         date,
                         time,
@@ -2743,7 +2829,7 @@
                     }
                 } else {
                     course.units.push({
-                        id: 'u_' + Date.now(),
+                        id: genId('u'),
                         title,
                         startWeek,
                         endWeek,
@@ -2762,7 +2848,7 @@
                     }
                 } else {
                     course.assignments.push({
-                        id: 'a_' + Date.now(),
+                        id: genId('a'),
                         title,
                         date,
                         points,
@@ -2840,7 +2926,7 @@
                         link.icon = icon;
                     }
                 } else {
-                    course.links.push({ id: 'l_' + Date.now(), title, url, icon });
+                    course.links.push({ id: genId('l'), title, url, icon });
                 }
                 saveState();
                 closeLinkModal();
@@ -2917,7 +3003,7 @@
             }
 
             const newCourse = {
-                id: 'c_' + Date.now(),
+                id: genId('c'),
                 name,
                 code,
                 instructor,
