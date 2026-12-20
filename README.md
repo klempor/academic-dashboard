@@ -53,7 +53,7 @@
   ```
 
 - הרצה מקומית: `python3 -m http.server 8000`, ואז פותחים את `http://localhost:8000`. מודולים לא נטענים מ-`file://`.
-- בדיקות: `node --test tests/`.
+- בדיקות: `node --test tests/*.test.js`.
 - אימות המאגר: `python3 tools/build_catalog.py`. ה-CI מריץ את שניהם, ומעדכן את `courses/index.json` אוטומטית אחרי מיזוג ל-main.
 - מבני הנתונים: [docs/SCHEMA.md](docs/SCHEMA.md). חוזה השרת וה-API לסוכנים: [docs/API.md](docs/API.md).
 

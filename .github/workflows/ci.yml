@@ -24,7 +24,7 @@ jobs:
       - name: Regenerate catalog index
         run: python3 tools/build_catalog.py
       - name: Unit tests
-        run: node --test tests/
+        run: node --test tests/*.test.js
       - name: Commit updated catalog index
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

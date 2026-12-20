@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Academic Dashboard — no runtime dependencies; this file only defines scripts.",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "catalog": "python3 tools/build_catalog.py",
     "serve": "python3 -m http.server 8000"
   }
