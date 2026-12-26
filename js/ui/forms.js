@@ -6,7 +6,7 @@ import { formData } from './events.js';
 import { COURSE_COLORS, MEETING_TYPES, LINK_ICONS } from '../core/schema.js';
 import { addDays, todayISO, isValidISODate } from '../core/dates.js';
 import { toNumber } from '../core/util.js';
-import { courseEmoji } from '../core/emoji.js';
+import { courseEmoji, guessEmoji } from '../core/emoji.js';
 import { confetti } from './fun.js';
 
 const EMOJIS = ['📘', '📐', '🧮', '🧪', '🧬', '⚛️', '🔬', '🧠', '💻', '🤖', '🧩', '🌐', '🎲', '📊', '📈', '💼', '⚖️', '🏛️', '📖', '🎨', '🎵', '🌍', '🩺', '🥗', '🌱', '🚀', '🔥', '⭐', '🦄', '🐙', '🍕', '☕'];
@@ -50,10 +50,10 @@ export function courseSheet(app, courseId = null) {
                 <div class="swatches">${COURSE_COLORS.map(col => html`<button type="button" class="swatch" style="--c: ${col}" data-pick="color" data-value="${col}" aria-pressed="${col === color ? 'true' : 'false'}" aria-label="${col}"></button>`)}</div>
             </div>
             <div class="field">
-                <label>אימוג׳י <span class="field-hint" style="display:inline">(✨ = אוטומטי לפי שם הקורס)</span></label>
+                <label>אימוג׳י <span class="field-hint" style="display:inline">(הראשון נבחר אוטומטית לפי שם הקורס)</span></label>
                 <input type="hidden" name="emoji" value="${emoji}">
                 <div class="emoji-picks">
-                    <button type="button" class="emoji-pick auto" data-pick="emoji" data-value="" aria-pressed="${!emoji ? 'true' : 'false'}" aria-label="בחירה אוטומטית לפי שם הקורס" title="אוטומטי לפי שם הקורס">✨</button>
+                    <button type="button" class="emoji-pick auto" data-pick="emoji" data-value="" aria-pressed="${!emoji ? 'true' : 'false'}" aria-label="בחירה אוטומטית לפי שם הקורס" title="אוטומטי לפי שם הקורס">${c ? guessEmoji(c.name, c.units) : '✨'}</button>
                     ${EMOJIS.map(e => html`<button type="button" class="emoji-pick" data-pick="emoji" data-value="${e}" aria-pressed="${e === emoji ? 'true' : 'false'}">${e}</button>`)}
                 </div>
             </div>
@@ -92,6 +92,10 @@ export function courseSheet(app, courseId = null) {
         },
     });
     bindPickers(sheet.body);
+    // The automatic emoji follows the name as it is typed.
+    sheet.body.querySelector('input[name="name"]').addEventListener('input', e => {
+        sheet.body.querySelector('.emoji-pick.auto').textContent = e.target.value.trim() ? guessEmoji(e.target.value.trim(), c?.units) : '✨';
+    });
     return sheet;
 }
 

@@ -108,6 +108,16 @@ test('every course gets an emoji', async () => {
     assert.equal(guessEmoji('מבוא לפסיכולוגיה'), '🧠');
     assert.equal(guessEmoji('מערכות בסיסי נתונים'), '🗄️');
     assert.equal(guessEmoji('מבוא לבינה מלאכותית'), '🤖');
+    const wanted = {
+        'מודלים חישוביים': '⚙️', 'מערכות הפעלה': '⚙️', 'אלגברה לינארית 1': '🔢', 'מתמטיקה בדידה': '🧮', 'תורת הקבוצות': '🧮', 'חשבון אינפיניטסימלי 2': '📐',
+        'לוגיקה למדעי המחשב': '🧮', 'מבוא למדעי המחשב ושפת Java': '💻', 'הסתברות ומבוא לסטטיסטיקה למדעי המחשב': '🎲', 'פיסיקה למדעי החקלאות והתזונה': '⚛️',
+        'אנטומיה לתלמידי רפואת שיניים': '🦴', 'מבוא למשפט': '⚖️', 'יסודות המימון': '📈', 'תולדות ימי הביניים': '🏛️', 'מבוא למחשבת ישראל': '🧭',
+        'עיצוב מידע מורכב': '🎨', 'אמריקה הלטינית במאה ה-20': '🌍', 'אנגלית מתקדמים ב - פיזיותרפיה': '🗣️', 'Introduction to Machine Learning': '🤖', 'Smart collaboration': guessEmoji('Smart collaboration'),
+    };
+    for (const [name, emoji] of Object.entries(wanted)) assert.equal(guessEmoji(name), emoji, name);
+    // A name that says nothing: the study units decide, then the kind of course.
+    assert.equal(courseEmoji({ name: 'קורס 12345', units: [{ title: 'מבוא' }, { title: 'חומצות ובסיסים בכימיה' }, { title: 'כימיה אורגנית' }] }), '🧪');
+    assert.equal(guessEmoji('סמינר מחלקתי'), '🔎');
     assert.equal(guessEmoji('קורס כלשהו'), guessEmoji('קורס כלשהו'));
     assert.ok(guessEmoji('קורס כלשהו'));
     assert.equal(courseEmoji({ name: 'כימיה', emoji: '🦄' }), '🦄');
