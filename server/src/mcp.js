@@ -3,11 +3,11 @@
 // for clients that only accept a URL, such as Claude's custom connectors.
 
 import { json, empty, HttpError } from './http.js';
-import { loadState, mutateState, weeklyPlan, brief, listCourses, getCourse, applyProgress, applyTask, zonedNow } from './state.js';
+import { loadState, mutateState, weeklyPlan, brief, listCourses, getCourse, applyProgress, applyTask, applyCourse, zonedNow } from './state.js';
 
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
-const INSTRUCTIONS = `Semi (סמי) is a student's semester planner. Use get_weekly_plan or get_brief to see what the student should do this week (overdue items, exams, assignments due, study units), list_courses / get_course for details. Write tools (mark_done, add_task) exist only if the student granted write access. Dates are YYYY-MM-DD in the student's time zone; answer the student in Hebrew unless they write in another language.`;
+const INSTRUCTIONS = `Semi (סמי) is a student's semester planner. Use get_weekly_plan or get_brief to see what the student should do this week (overdue items, exams, assignments due, study units), list_courses / get_course for details. Write tools (mark_done, add_task, add_course) exist only if the student granted write access. Dates are YYYY-MM-DD in the student's time zone; answer the student in Hebrew unless they write in another language.`;
 
 export const TOOLS = [
     {
@@ -54,6 +54,25 @@ export const TOOLS = [
         },
         annotations: { readOnlyHint: false, destructiveHint: false },
     },
+    {
+        name: 'add_course', scope: 'write',
+        description: 'Add a whole course to the planner, for example after reading a syllabus the student sent you. Include only facts from the source; never guess dates. Weeks are counted from the start of the semester. Fails if a course with the same code already exists.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                name: { type: 'string' }, code: { type: 'string' }, instructor: { type: 'string' },
+                time: { type: 'string', description: 'Weekly schedule as free text' }, credits: { type: 'number' },
+                examWeight: { type: 'number', minimum: 0, maximum: 100, description: 'Final exam percentage of the grade' },
+                units: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, startWeek: { type: 'integer' }, endWeek: { type: 'integer' } }, required: ['title', 'startWeek'] } },
+                meetings: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, date: { type: 'string' }, time: { type: 'string' }, endTime: { type: 'string' }, type: { type: 'string', enum: ['lecture', 'tutorial', 'lab', 'meeting', 'other'] }, location: { type: 'string' } }, required: ['title', 'date'] } },
+                assignments: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, date: { type: 'string' }, time: { type: 'string' }, points: { type: 'number' }, mandatory: { type: 'boolean' } }, required: ['title'] } },
+                exams: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, date: { type: 'string' }, time: { type: 'string' }, endTime: { type: 'string' }, moed: { type: 'string', enum: ['א', 'ב', 'ג', 'מיוחד'] }, location: { type: 'string' } }, required: ['title'] } },
+                links: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' } }, required: ['url'] } },
+            },
+            required: ['name'],
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false },
+    },
 ];
 
 async function callTool(name, args, ctx) {
@@ -80,6 +99,9 @@ async function callTool(name, args, ctx) {
         }, stamp), now));
         case 'add_task': return toolJSON(await mutateState(env.DB, agent.userId, (d, stamp) => applyTask(d, {
             title: args.title, date: args.date ? String(args.date) : '', courseId: args.courseId ? String(args.courseId) : '',
+        }, stamp), now));
+        case 'add_course': return toolJSON(await mutateState(env.DB, agent.userId, (d, stamp) => applyCourse(d, {
+            ...args, grading: { examWeight: args.examWeight },
         }, stamp), now));
     }
 }

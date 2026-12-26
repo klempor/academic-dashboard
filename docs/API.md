@@ -50,6 +50,27 @@ POST   /v1/agent-tokens  { name, scope: "read" | "write" }
 DELETE /v1/agent-tokens/:id             → 204
 ```
 
+### Course import
+
+University lookups are public course data: no token, their own limit of 60 requests per minute per IP, cached for an hour. `year` is the end year of the academic year (2027 = תשפ״ז). Only these paths are proxied, and bodies are passed through as the university sends them; `js/core/lookup.js` interprets them. Tel Aviv University and the Technion have open CORS, so the app reads them directly.
+
+```
+GET /v1/uni/huji/search?q=&year=            → course list (Hebrew University catalog)
+GET /v1/uni/huji/course?code=&year=         → { course, groups, assignments, syllabus }
+GET /v1/uni/huji/degrees?q=&year=           → degree programs
+GET /v1/uni/huji/degree?id=&year=           → the degree's courses by year
+GET /v1/uni/openu/course?code=&year=        → HTML (windows-1255 or UTF-8)
+GET /v1/uni/openu/groups?code=|q=&year=&term=a|b|c → HTML
+```
+
+Syllabus reading (session token):
+
+```
+POST /v1/import/syllabus { text, semesterStart? } → { drafts: [Draft], truncated, left }
+```
+
+The app extracts the text on the device, so files never reach the server, and the text is not stored. Workers AI (`gemma-4-26b-a4b-it`) turns it into course JSON; any date that does not appear in the text, or is far from the semester, is dropped and reported in the draft's `notes`. Limits: 15 documents per user per day and 120 for the whole service, which keeps it inside Cloudflare's free daily allowance. Error codes: `no_text`, `nothing_found`, `user_quota`, `ai_quota`, `ai_failed`. `Draft` is described at the top of `js/core/lookup.js`.
+
 ### Agent read API (agent token)
 
 ```
@@ -65,6 +86,7 @@ GET /v1/agent/calendar.ics?key=ad_…     → iCalendar feed (subscribe from Goo
 ```
 POST /v1/agent/progress  { courseId, itemId, done?: boolean, grade?: number }   → 200
 POST /v1/agent/tasks     { title, date?: "YYYY-MM-DD", courseId? }               → 201 { id }
+POST /v1/agent/courses   { name, code?, units?, meetings?, assignments?, exams?, … } → 201 { id, … } (409 if the code exists)
 ```
 
 Agent writes go through the same merge path. They appear on every device at the next sync, and the app shows them with an "added by agent" label.
@@ -83,6 +105,7 @@ Exact transport: **Streamable HTTP, stateless**. Every message is a `POST` with 
 | `get_course` | read | `{ courseId }` → full course and progress |
 | `mark_done` | write | `{ courseId, itemId, done }` |
 | `add_task` | write | `{ title, date?, courseId? }` |
+| `add_course` | write | a whole course (docs/SCHEMA.md#course) → counts; refuses an existing course number |
 
 Connect from Claude: Settings → Connectors → Add custom connector → `https://semi-api.semi-api.workers.dev/mcp/ad_…` (the app shows this URL, ready to copy, when it creates a token).
 
@@ -114,6 +137,11 @@ CREATE TABLE agent_tokens (
   token_hash TEXT UNIQUE NOT NULL,
   name TEXT NOT NULL, scope TEXT NOT NULL CHECK (scope IN ('read','write')),
   created_at TEXT NOT NULL, last_used_at TEXT
+);
+CREATE TABLE ai_usage (             -- daily counters; user_id '*' = whole service
+  user_id TEXT NOT NULL, day TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
 );
 ```
 

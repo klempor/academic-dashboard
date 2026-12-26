@@ -32,6 +32,19 @@ export function render(app) {
                         <button class="inst-chip" aria-pressed="false" data-action="welcome-inst" data-id="">אחר</button>
                     </div>` : ''}
 
+                <div class="list with-icons" style="margin-bottom:18px">
+                    <div class="row tappable" data-action="course-import" data-tab="uni" role="button" tabindex="0">
+                        <div class="icon-badge" style="--c: var(--accent)">${icon('search')}</div>
+                        <div class="row-main"><div class="row-title strong">סמי, תביא לי את הקורסים 🪄</div><div class="row-sub">ישר מהאוניברסיטה: שעות, מפגשים, בחינות ונושאים</div></div>
+                        ${icon('chevron-forward', 'chevron')}
+                    </div>
+                    <div class="row tappable" data-action="course-import" data-tab="file" role="button" tabindex="0">
+                        <div class="icon-badge" style="--c: var(--purple)">${icon('sparkles')}</div>
+                        <div class="row-main"><div class="row-title strong">יש לי סילבוס או צילום 📄</div><div class="row-sub">סמי קורא PDF, Word או תמונה וממלא הכול לבד</div></div>
+                        ${icon('chevron-forward', 'chevron')}
+                    </div>
+                </div>
+
                 ${programs.length ? html`
                     <div class="section-label">⚡ התחלה מהירה: כל הקורסים של התואר</div>
                     <div class="list with-icons">${programs.map(p => html`

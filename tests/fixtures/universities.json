@@ -1,0 +1,2893 @@
+{
+"huji": {
+"course": [
+{
+"id": 347394,
+"name": {
+"he": "עקרונות הכימיה"
+},
+"code": "71074",
+"academicPoints": 7,
+"coursePeriod": 1,
+"coursePeriodName": {
+"he": "סמסטר א"
+}
+}
+],
+"groups": {
+"347394": [
+{
+"id": 72753,
+"code": "1-01",
+"period": 1,
+"studySessionTypeName": {
+"he": "שעור",
+"en": "Lesson"
+},
+"studySessions": [
+{
+"period": 1,
+"dayOfWeek": 0,
+"startTime": 40500000,
+"endTime": 46800000,
+"teachers": [
+{
+"name": {
+"he": "מרצה 1"
+},
+"title": {
+"he": "ד\"ר",
+"en": "Dr."
+}
+}
+],
+"room": {
+"id": 359,
+"name": {
+"he": "אולם 11",
+"en": "Hall 11"
+},
+"userCode": "705",
+"building": {
+"id": 120,
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+},
+"code": "20",
+"campus": {
+"id": 5,
+"code": "3",
+"name": {
+"he": "רחובות",
+"en": "Rehovot"
+}
+}
+}
+},
+"studySessionSchedules": [
+{
+"date": "2026-10-11T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-10-18T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-10-25T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-01T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-08T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-15T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-22T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-29T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-13T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-20T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-27T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-03T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-10T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+}
+]
+},
+{
+"period": 1,
+"dayOfWeek": 2,
+"startTime": 29700000,
+"endTime": 39600000,
+"teachers": [
+{
+"name": {
+"he": "מרצה 1"
+},
+"title": {
+"he": "ד\"ר",
+"en": "Dr."
+}
+}
+],
+"room": {
+"id": 359,
+"name": {
+"he": "אולם 11",
+"en": "Hall 11"
+},
+"userCode": "705",
+"building": {
+"id": 120,
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+},
+"code": "20",
+"campus": {
+"id": 5,
+"code": "3",
+"name": {
+"he": "רחובות",
+"en": "Rehovot"
+}
+}
+}
+},
+"studySessionSchedules": [
+{
+"date": "2026-10-13T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-10-20T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-03T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-10T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-17T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-24T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-01T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-15T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-22T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-29T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-05T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-12T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+}
+]
+}
+]
+},
+{
+"id": 72755,
+"code": "2-01",
+"period": 1,
+"studySessionTypeName": {
+"he": "תרגיל",
+"en": "Exercise"
+},
+"studySessions": [
+{
+"period": 1,
+"dayOfWeek": 4,
+"startTime": 40500000,
+"endTime": 46800000,
+"teachers": [
+{
+"name": {
+"he": "מרצה 2"
+},
+"title": {
+"he": null,
+"en": ""
+}
+}
+],
+"room": {
+"id": 580,
+"name": {
+"he": "חדר 104",
+"en": "Classroom 104"
+},
+"userCode": "726",
+"building": {
+"id": 112,
+"name": {
+"he": "הספרייה",
+"en": "Library"
+},
+"code": "21",
+"campus": {
+"id": 5,
+"code": "3",
+"name": {
+"he": "רחובות",
+"en": "Rehovot"
+}
+}
+}
+},
+"studySessionSchedules": [
+{
+"date": "2026-10-15T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-10-22T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-10-29T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-05T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-12T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-19T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-26T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-03T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-17T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-24T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-31T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-07T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-14T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+}
+]
+}
+]
+},
+{
+"id": 72763,
+"code": "2-06",
+"period": 1,
+"studySessionTypeName": {
+"he": "תרגיל",
+"en": "Exercise"
+},
+"studySessions": [
+{
+"period": 1,
+"dayOfWeek": 2,
+"startTime": 40500000,
+"endTime": 46800000,
+"teachers": [
+{
+"name": {
+"he": "מרצה 3"
+},
+"title": {
+"he": "גב",
+"en": "Ms."
+}
+}
+],
+"room": {
+"id": 577,
+"name": {
+"he": "חדר 101",
+"en": "Classroom 101"
+},
+"userCode": "730",
+"building": {
+"id": 112,
+"name": {
+"he": "הספרייה",
+"en": "Library"
+},
+"code": "21",
+"campus": {
+"id": 5,
+"code": "3",
+"name": {
+"he": "רחובות",
+"en": "Rehovot"
+}
+}
+}
+},
+"studySessionSchedules": [
+{
+"date": "2026-10-13T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-10-20T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-03T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-10T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-17T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-11-24T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-01T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-15T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-22T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2026-12-29T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-05T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+},
+{
+"date": "2027-01-12T00:00:00",
+"startTime": null,
+"endTime": null,
+"isOnline": false,
+"room": null
+}
+]
+}
+]
+}
+]
+},
+"assignments": [
+{
+"weight": 4,
+"period": 1,
+"assignmentDefinition": {
+"name": {
+"he": "בונוס",
+"en": "Bonus"
+},
+"assignmentType": {
+"code": "12",
+"name": {
+"he": "חובות אחרים",
+"en": "Other Requirements"
+}
+}
+},
+"schedules": []
+},
+{
+"weight": 70,
+"period": 1,
+"assignmentDefinition": {
+"name": {
+"he": "מבחן בכתב",
+"en": "Written Exam"
+},
+"assignmentType": {
+"code": "0",
+"name": {
+"he": "מבחן",
+"en": "Exam"
+}
+}
+},
+"schedules": [
+{
+"startTime": "2027-01-28T09:00:00",
+"endTime": "2027-01-28T11:00:00",
+"moed": 1,
+"period": 1,
+"rooms": [
+{
+"name": {
+"he": "אולם 11",
+"en": "Hall 11"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "אולם אריוביץ 20",
+"en": "Hall 20"
+},
+"building": {
+"name": {
+"he": "אריוביץ ב'",
+"en": "Ariowitsch Building B"
+}
+}
+},
+{
+"name": {
+"he": "אולם זימן",
+"en": "Ziman Hall"
+},
+"building": {
+"name": {
+"he": "מדעי הצמח",
+"en": "Plant Sciences and Genetics in Agriculture"
+}
+}
+},
+{
+"name": {
+"he": "חדר 10",
+"en": "Classroom 10"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "חדר 8",
+"en": "Classroom 8"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "חדר 9",
+"en": "Classroom 9"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "מע' 210",
+"en": "Laboratory 210"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "מע' 3",
+"en": "Laboratory 3"
+},
+"building": {
+"name": {
+"he": "אריוביץ ב'",
+"en": "Ariowitsch Building B"
+}
+}
+},
+{
+"name": {
+"he": "אולם 15",
+"en": "Hall 15"
+},
+"building": {
+"name": {
+"he": "פרנקלין",
+"en": "Franklin"
+}
+}
+},
+{
+"name": {
+"he": "חדר 1",
+"en": "Classroom 1"
+},
+"building": {
+"name": {
+"he": "פרנקלין",
+"en": "Franklin"
+}
+}
+},
+{
+"name": {
+"he": "חדר 104",
+"en": "Classroom 104"
+},
+"building": {
+"name": {
+"he": "הספרייה",
+"en": "Library"
+}
+}
+},
+{
+"name": {
+"he": "חדר 109",
+"en": "Classroom 109"
+},
+"building": {
+"name": {
+"he": "הספרייה",
+"en": "Library"
+}
+}
+},
+{
+"name": {
+"he": "חדר 2",
+"en": "Classroom 2"
+},
+"building": {
+"name": {
+"he": "פרנקלין",
+"en": "Franklin"
+}
+}
+},
+{
+"name": {
+"he": "חדר 3114",
+"en": "Classroom 3114"
+},
+"building": {
+"name": {
+"he": "מדעי הצמח",
+"en": "Plant Sciences and Genetics in Agriculture"
+}
+}
+}
+]
+},
+{
+"startTime": "2027-02-18T09:00:00",
+"endTime": "2027-02-18T11:00:00",
+"moed": 2,
+"period": 1,
+"rooms": []
+}
+]
+},
+{
+"weight": 30,
+"period": 1,
+"assignmentDefinition": {
+"name": {
+"he": "מבחני אמצע",
+"en": "Mid-term exams"
+},
+"assignmentType": {
+"code": "1",
+"name": {
+"he": "בוחן",
+"en": "Quiz"
+}
+}
+},
+"schedules": [
+{
+"startTime": "2026-11-27T08:30:00",
+"endTime": "2026-11-27T10:30:00",
+"moed": 1,
+"period": 1,
+"rooms": [
+{
+"name": {
+"he": "אולם 11",
+"en": "Hall 11"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "אולם 15",
+"en": "Hall 15"
+},
+"building": {
+"name": {
+"he": "פרנקלין",
+"en": "Franklin"
+}
+}
+},
+{
+"name": {
+"he": "אולם אריוביץ 20",
+"en": "Hall 20"
+},
+"building": {
+"name": {
+"he": "אריוביץ ב'",
+"en": "Ariowitsch Building B"
+}
+}
+},
+{
+"name": {
+"he": "אולם זימן",
+"en": "Ziman Hall"
+},
+"building": {
+"name": {
+"he": "מדעי הצמח",
+"en": "Plant Sciences and Genetics in Agriculture"
+}
+}
+},
+{
+"name": {
+"he": "חדר 10",
+"en": "Classroom 10"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "חדר 104",
+"en": "Classroom 104"
+},
+"building": {
+"name": {
+"he": "הספרייה",
+"en": "Library"
+}
+}
+},
+{
+"name": {
+"he": "חדר 108",
+"en": "Classroom 108"
+},
+"building": {
+"name": {
+"he": "הספרייה",
+"en": "Library"
+}
+}
+},
+{
+"name": {
+"he": "חדר 109",
+"en": "Classroom 109"
+},
+"building": {
+"name": {
+"he": "הספרייה",
+"en": "Library"
+}
+}
+},
+{
+"name": {
+"he": "חדר 2",
+"en": "Classroom 2"
+},
+"building": {
+"name": {
+"he": "פרנקלין",
+"en": "Franklin"
+}
+}
+},
+{
+"name": {
+"he": "חדר 8",
+"en": "Classroom 8"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "חדר 9",
+"en": "Classroom 9"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "מע' 101",
+"en": "Laboratory 101"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "מע' 210",
+"en": "Laboratory 210"
+},
+"building": {
+"name": {
+"he": "קנדי לי",
+"en": "Kennedy Leigh [building A]"
+}
+}
+},
+{
+"name": {
+"he": "מע' 3",
+"en": "Laboratory 3"
+},
+"building": {
+"name": {
+"he": "אריוביץ ב'",
+"en": "Ariowitsch Building B"
+}
+}
+},
+{
+"name": {
+"he": "מרכז למידה",
+"en": "Learning Center"
+},
+"building": {
+"name": {
+"he": "לא מוגדר (רחובות)",
+"en": "Not Defined (Rehovot)"
+}
+}
+},
+{
+"name": {
+"he": "מרכז תמיכה",
+"en": "support Center"
+},
+"building": {
+"name": {
+"he": "לא מוגדר (רחובות)",
+"en": "Not Defined (Rehovot)"
+}
+}
+}
+]
+}
+]
+}
+],
+"syllabus": {
+"courseContent": {
+"he": "שבוע 1 : מושגי יסוד בכימיה המשוואה הכימית וחישובים סטויכיומטרים\r\nמבוא: פרוטונים, נויטרונים ואלקטרונים. מבנה כללי של המערכה המחזורית.   מסה אטומית ממוצעת. עקרון פעולה של ספקטרוגרף המסות. \r\nהמול - כמות של 6.02x1023 ידוע גם כמספר אבוגדרו.  שקילה לצורך מניה. נוסחה אמפירית, הרכב לפי אחוזים. יחסי מול מסה (סטויכיומטריה).  הניסוח הכימי ועקרונות איזון משואות כימיות פשוטות. המגיב המגביל. יונים - אניונים וקטיונים. \r\nאזכור ראשוני של מושג הקשר הכימי (מאטומים למולקולות). \r\nשבוע  2 : תורת הגזים - גזים אידיאלים. התיאוריה הקינטית של הגזים\r\nהאטמוספירה (האטמ') וחוקי הגזים האידיאליים. היוצרות האטמ' הנוכחית, מבנה והרכב כימי, האטמ' כשכבת מגן. הגז - אחד ממצבי הצבירה. מושג הלחץ ולחץ בגזים. משפיעים טמפ', לחץ ונפח על התנהגות הגז.  השערת אבוגדרו. המושג קבוע פרופורציה (R) משוואת המצב של הגזים האידיאליים: PV = nRT. לחץ חלקי, לחץ מוקטן, חוק דלתון וואקום.  לחץ אדים, רתיחה ורתיחה בלחץ מוקטן. טמפרטורה וחום, טמפרטורה ותנועה. \r\nטמפרטורה בגזים ומושג התפלגות המהירויות. תיאור מקרוסקופי של גז (באמצעות לחץ, טמפ' ונפח) ותיאור מיקרוסקופי (באמצעות התורה הקינטית של הגזים). תנאים סטנדרטיים בגזים. שימושים: מדידת נפח לצורך ספירה של חלקיקי הגז, מציאת משקל מולקולרי של חומרים נדיפים ועוד. \r\n\r\nשבוע 3 : תרמודינמיקה (תרמוכימיה) \r\n מושגי יסוד בתרמודינמיקה: למה תרמודינמיקה? התייחסות מאקרוסקופית לתגובות ותופעות. נעזר בשני עקרונות של הטבע: \r\n1.שאיפה למינימום באנרגיה 2. שאיפה למקסימום באנטרופיה (אי סדר). \r\nנהוג לחלק את לימודי התרמודינמיקה לשלושה חלקים: תרמוכימיה, אנתרופיה ואנרגיה חופשית. \r\nתרמוכימיה - מושגים והגדרות: טמפרטורה, טמפרטורה ותנועה, קיבול חום, התפלגות מהירויות. אנרגיה ויחידות אנרגיה, ג'ול (ג'אול) וקלוריה. סוגי אנרגיה: קינטית ופוטנציאלית. קשר כימי - סוג של אנרגיה פוטנציאלית. חום ועבודה. מערכת וסביבה.  מצב ופונקצית מצב (T, P, V, n, d, ....). מאפינים של פונקצית מצב, מה לא פונקצית מצב? הקשר בין עבודה W וחום q. מושג העבודה באמצעות בוכנה W = PΔV.  החוק הראשון של התרמודינמיקה - חוק שימור של אנרגיה, קשר בין עבודה חום ואנרגיה. הגדרה של פונקציה חדשה - אנטלפיה (H = E + PV) ושינויי אנטלפיה ΔH מה פירוש ΔH = qp. שינויי אנתלפיה: במעברי פאזה, בשבירה ויצירה של קשרים כימיים, סטנדרטיים, בתגובות כימיות (שריפה למשל) והיווצרות. תהליכים אקסותרמיים ואנדותרמיים. חוק הס (Hess)  חישובים באמצעות נתוני אנתלפיה מספר הנתונים. תלות האנתלפיה בטמפרטורה. \r\n\r\nשבוע 4 : תרמודינמיקה (אנתרופיה ואנרגיה חופשית) \r\nאנטרופיה S. סדר ואי סדר - אנטרופיה. שינויי אנטרופיה ΔS. ספונטניות והפיכות, מה פירוש ולשם מה? מאפיינים לשינוי ספונטני. שינוי אנטרופיה   ΔS של מערכת ושל סביבה. החוק השני של התרמודינמיקה: תהליך יהיה ספונטני כאשר עבורו: 0 < ΔS (כללי) . כיצד מסבירים באמצעות התרמודינמיקה שחום אינו זורם באופן ספונטני מגוף קר לחם. חישוב שינויי אנטרופיה בתהליכים ותגובות שונות ובתגובות סטנדרטיות. כיצד מסבירים באמצעות התרמודינמיקה שמים בטמפ' של אפס מעלות צלזיוס קופאים לקרח? האם תהליך אנדותרמי יכול להיות ספונטני? אנרגיה חופשית של גיבס - G. שינויי אנרגיה חופשית ΔG.  הגדרת הפונקציה: ΔG = ΔH -T ΔS. שינויי אנרגיה חופשית: סטנדרטית, של תגובה והיווצרות. אנרגיה חופשית וספונטניות. כיצד משפיע טמפ' על ספונטיות של תגובה? שימוש בטבלאות של אנרגיה חופשית. \r\nהחוק השלישי של התרמודינמיקה מגדיר את סולם הטמפרטורה המוחלטת. \r\n\r\nשבוע  5 שיווי-משקל כימי.\r\nשווי משקל כימי דוגמא לשווי משקל דינמי במערכות סגורות. התייחסות מאקרוסקופית באמצעות התרמודינמיקה והסברים ברמה המיקרוסקופית. האם בתגובות כל המגיבים הופכים לתוצרים? מושג קבוע שווי המשקל - הסבר וטיפול מתמטי. Kp ,Kc. הגדרת הפרמטר מנת הריאקציה  Q והשימוש בו. כיצד משפיעים, ריכוז, לחץ, טמפרטורה וקטליזטור על קבוע שווי המשקל. עקרון לה-שטליה. ,Keq קבוע שווי משקל תרמודינמי והקשר לאנרגיה החופשית של גיבס.  השפעת והטמפרטורה על Keq. סינתזה של אמוניה  תהליך האבר. \r\n\r\nשבועות 6, 7 מבוא לתורת האור, המודל גלי והמודל החלקיקי של האור, התפתחות מודל האטום כולל מכניקת הקוונטים. אטומים רב אלקטרונים, חוקי איכלוס ומבנה הטבלה המחזורית, תכונות מחזוריות. הקשר הכימי (יוני וקוולנטי). \r\nחזרה על מבנה האטום: רציפות ואי רציפות. עקרונות של מכניקת הקוונטים ומשוואת שרדינגר. רמות אנרגיה באטומים. אנרגיה וקרינה אלקטרומגנטית. פוטון ואנרגיה. ארגון האלקטרונים ברמות האנרגיה השונות. המערכה המחזורית. תכונות מחזוריות: רדיוס אטומי ורדיוס יוני, אנרגית יינון ואלקטרון אפיניות, אלקטרו-שליליות וסולם פאולינג. עקרונות של קישור כימי וארגון האלקטרונים במרחב. אורביטלים אטומיים. קשר יוני וקשר קוולנטי. פולריות וקשר קוולנטי פולרי. \r\nקשרים בין מולקולריים - קשרי ואן דר ולס וקשרי מימן. קשרים קואורדינטיביים. זוגות אלקטרונים קושרים והמושג הזוג הבודד. ארגון האלקטרונים במולקולות לפי שיטת לואיס. הארגון המרחבי של אטומים במולקולות לפי שיטת:\r\nValence Shell Electron Pair Repultion\r\nבוחן חצי סמסטר: 9/2/2024\r\nשבוע 9,8  כוחות בין מולקולאריים מעברים בין מצבי צבירה , תמיסות\r\nכוחות בין מולקולריים ואן דר ואלס , קשרי מימן . מוצקים אמורפיים וגבישיים (מוצקים יונים ,קוולנטים ,מולקולרים,מתכתיים ) מעברים בין מצבי צבירה –דיאגראמת הפאזות. \r\nמה נמס במה ומדוע. מושג הריכוז ,ריכוז מולרי, ריכוז מוללי ,שבר מולי . תמיסה אידאלית ,תמיסה לא אידאלית ,עקרונות מיהול תמיסות. \r\nתכונות קוליגטיביות: הורדת נקודת קיפאון, העלאת נקודת רתיחה, אוסמוזה, לחץ אוסמוטי ואוסמוזה הפוכה. \r\nשבועות10 חומצות ובסיסים. הידרוליזה, בופר טיטרציות חומצה- בסיס                                           \r\nשווי משקל בחומצות ובסיסים. פרוטון ויון ההידרוניום. יון ההידרוכסיל. חומצות ובסיסים על פי בראונשטד-לורי. פירוק עצמי של המים וקבוע הפירוק של המים (Kw). ריכוז יוני הידרוניום בסקלה לוגריתמית, מושג ה- pH. כיצד מחשבים ומודדים pH.   אינדיקטורים. אלקטרוליטים חלשים וחזקים. חומצות חזקות וחלשות. בסיסים חזקים וחלשים. תגובות סתירה (טיטרציות) בין חומצות ובסיסים. קבוע שווי משקל של חומצה חלשה (Ka) ושל בסיס חלש (Kb). חומצה ובסיס צמודים. קשר בין מבנה החומצה וחוזק החומצה. חומצה חזקה וחומצה מרוכזת. עקומות טיטרציה וחקר מפורט של מהלך הטיטרציה. זיהוי נקודות סיום הטיטרציה בחומצות חזקות וחלשות. הידרוליזה - תגובה של יון של מלח עם מולקולת מים. מלחים חומציים ובסיסיים. חומצות פוליפרוטיות. מיון חומצות חלשות, חומצות מסוג מימן הלוגנים וחומצות עם חמצן. \r\nתמיסות מגן (בופרים). עקרון הפעולה של תמיסת מגן. זיהוי תחום הפעולה היעיל של בופרים מעקומת טיטרציה. קיבול תמיסות מגן. כיצד מכינים תמיסות מגן מתמיסות של חומצות בסיסים ומלחים. \r\nלימוד עצמי: שווי משקל בתמיסות של מלחים קשה תמס  \r\nשבוע 11 חמצון חיזור ואלקטרוכימיה\r\nחמצון חיזור ואלקטרוכימיה, תגובות שיש בהם מעבר אלקטרון. מספר חמצון והמערכה המחזורית, תגובות חמצון וחיזור. תגובות חצי תא. אנרגיה חופשית ותגובות חמצון חיזור. תאים אלקטרוכימיים."
+},
+"grades": [
+{
+"code": "10",
+"name": {
+"he": "מבחן בכתב",
+"en": "Written Exam"
+},
+"groupUniqueName": "final_exam",
+"groupName": {
+"he": "מבחן סופי",
+"en": "Final exam"
+},
+"weight": 70,
+"assWithFeedback": null,
+"assWithoutFeedback": null
+},
+{
+"code": "88",
+"name": {
+"he": "מבחני אמצע",
+"en": "Mid-term Exams"
+},
+"groupUniqueName": "mid_terms",
+"groupName": {
+"he": "מבחני/בחני אמצע",
+"en": "Mid-Terms"
+},
+"weight": 30,
+"assWithFeedback": null,
+"assWithoutFeedback": null
+},
+{
+"code": "94",
+"name": {
+"he": "בונוס - מעבר לסיכום של 100%",
+"en": "Bonus"
+},
+"groupUniqueName": "bonus",
+"groupName": {
+"he": "אחוזי בונוס",
+"en": "Bonus"
+},
+"weight": 4,
+"assWithFeedback": null,
+"assWithoutFeedback": null
+}
+]
+}
+},
+"hujiDegree": [
+{
+"fromToAcademicYear": [
+4
+],
+"subChapter": {
+"he": "חובה",
+"en": "Mandatory"
+},
+"isMandatory": true,
+"notIncludeInShnaton": false,
+"courses": [
+{
+"code": "71479",
+"name": {
+"he": "אופקים חדשניים במחקר מזון ותזונה",
+"en": "NEW HORIZONS IN FOOD AND NUTRITION RESEARCH"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71050",
+"name": {
+"he": "בטיחות",
+"en": "SAFETY REGULATION"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65226",
+"name": {
+"he": "הכשרה קלינית - מרפאות",
+"en": "Practical training - clinics"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65227",
+"name": {
+"he": "קורס מלווה הכשרה במרפאות",
+"en": "Accompanying course for practical training - clinics"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65230",
+"name": {
+"he": "הכשרה קלינית- בתי חולים",
+"en": "Practical training – hospitals"
+},
+"coursePeriod": null,
+"academicPoints": 0,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": null
+},
+{
+"code": "65231",
+"name": {
+"he": "קורס מלווה הכשרה בבתי חולים",
+"en": "Accompanying course for practical training- hospitals"
+},
+"coursePeriod": null,
+"academicPoints": 0,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": null
+}
+]
+},
+{
+"fromToAcademicYear": [
+3
+],
+"subChapter": {
+"he": "חובה",
+"en": "Mandatory"
+},
+"isMandatory": true,
+"notIncludeInShnaton": false,
+"courses": [
+{
+"code": "71811",
+"name": {
+"he": "אימונולוגיה כללית",
+"en": "GENERAL IMMUNOLOGY"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי בעלי החיים",
+"en": "Animal Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71050",
+"name": {
+"he": "בטיחות",
+"en": "SAFETY REGULATION"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65618",
+"name": {
+"he": "בריאות הציבור וקידום תזונה בקהילה",
+"en": "PUBLIC HEALTH & NUTRITION PROMOTION"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65320",
+"name": {
+"he": "דיאטטיקה א'",
+"en": "DIETETICS (A)"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71436",
+"name": {
+"he": "פרוסמינר במזון ותזונה  ",
+"en": "PROSEMINAR (FOOD)"
+},
+"coursePeriod": 1,
+"academicPoints": 1,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65307",
+"name": {
+"he": "פתולוגיה וקליניקה של מחלות א'",
+"en": "DISEASE: PATHOLOGY & CLINICAL MANIFESTATIONS (A)"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65300",
+"name": {
+"he": "תורת הראיון",
+"en": "PRINCIPLES OF INTERVIEWING"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65321",
+"name": {
+"he": "תרגיל בדיאטטיקה א'",
+"en": "EXERCISE IN DIETETICS (A)"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65638",
+"name": {
+"he": "גדילה והתבגרות",
+"en": "growth and development"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65322",
+"name": {
+"he": "דיאטטיקה ב'",
+"en": "DIETETICS (B)"
+},
+"coursePeriod": 2,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65228",
+"name": {
+"he": "הכשרה קלינית - בריאות הציבור",
+"en": "Practical training - public health"
+},
+"coursePeriod": 2,
+"academicPoints": 0,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71478",
+"name": {
+"he": "יסודות בטוקסיקולוגיה ופרמקולוגיה",
+"en": "Principles in toxicology and pharmacology"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71413",
+"name": {
+"he": "מיקרוביולוגיה וסניטציה של מזון",
+"en": "FOOD MICROBIOLOGY AND HYGIENE"
+},
+"coursePeriod": 2,
+"academicPoints": 3,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65324",
+"name": {
+"he": "נוירואנדוקרינולוגיה של תזונת האדם",
+"en": "NEUROENDOCRINOLOGY OF HUMAN NUTRITION"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+}
+]
+},
+{
+"fromToAcademicYear": [
+2
+],
+"subChapter": {
+"he": "חובה",
+"en": "Mandatory"
+},
+"isMandatory": true,
+"notIncludeInShnaton": false,
+"courses": [
+{
+"code": "65131",
+"name": {
+"he": "אנטומיה ופיזיולוגיה של האדם- חלק ב'",
+"en": "HUMAN ANATOMY AND PHYSIOLOGY- PART II"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71050",
+"name": {
+"he": "בטיחות",
+"en": "SAFETY REGULATION"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71080",
+"name": {
+"he": "ביוכימיה",
+"en": "BIOCHEMISTRY"
+},
+"coursePeriod": 1,
+"academicPoints": 5,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71012",
+"name": {
+"he": "יסודות הגנטיקה",
+"en": "FUNDAMENTAL GENETICS"
+},
+"coursePeriod": 1,
+"academicPoints": 5,
+"departmentName": {
+"he": "מדעי הצמח בחקלאות",
+"en": "Plant Science in Agriculture"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65313",
+"name": {
+"he": "מבוא לאפידמיולוגיה",
+"en": "INTRODUCTION TO EPIDEMIOLOGY"
+},
+"coursePeriod": 1,
+"academicPoints": 4,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71065",
+"name": {
+"he": "מבוא לביולוגיה מולקולרית",
+"en": "INTRODUCTION TO MOLECULAR BIOLOGY"
+},
+"coursePeriod": 1,
+"academicPoints": 4,
+"departmentName": {
+"he": "מדעי הצמח בחקלאות",
+"en": "Plant Science in Agriculture"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71081",
+"name": {
+"he": "מעבדה בביוכימיה",
+"en": "BIOCHEMISTRY - LAB. COURSE"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65125",
+"name": {
+"he": "אנדוקרינולוגיה של האדם",
+"en": "HUMAN ENDOCRINOLOGY"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65127",
+"name": {
+"he": "הכנת המזון",
+"en": "FOOD PREPARATION"
+},
+"coursePeriod": 2,
+"academicPoints": 4,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71057",
+"name": {
+"he": "מיקרוביולוגיה",
+"en": "MICROBIOLOGY"
+},
+"coursePeriod": 2,
+"academicPoints": 4,
+"departmentName": {
+"he": "אגרואקולוגיה ובריאות הצמח",
+"en": "Agroecology & Plant Health"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65219",
+"name": {
+"he": "מעבדה באנטומיה ופיזיולוגיה של האדם",
+"en": "HUMAN ANATOMY & PHYSIOLOGY - LAB"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71086",
+"name": {
+"he": "מעבדה במיקרוביולוגיה",
+"en": "Laboratory in Microbiology"
+},
+"coursePeriod": 2,
+"academicPoints": 0,
+"departmentName": {
+"he": "אגרואקולוגיה ובריאות הצמח",
+"en": "Agroecology & Plant Health"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65213",
+"name": {
+"he": "מעבדה בתזונת האדם",
+"en": "HUMAN NUTRITION - LAB"
+},
+"coursePeriod": 2,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65214",
+"name": {
+"he": "תזונת האדם",
+"en": "HUMAN NUTRITION"
+},
+"coursePeriod": 2,
+"academicPoints": 4,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+}
+]
+},
+{
+"fromToAcademicYear": [
+2,
+3
+],
+"subChapter": {
+"he": "חובת בחירה",
+"en": "Required Electives"
+},
+"isMandatory": false,
+"notIncludeInShnaton": false,
+"courses": [
+{
+"code": "71483",
+"name": {
+"he": "אובדן ובזבוז מזון",
+"en": "Food Loss and Food Waste"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71428",
+"name": {
+"he": "אנליזה של מזון",
+"en": "FOOD ANALYSIS"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65641",
+"name": {
+"he": "התעללות והזנחה בילדים – היבטים תזונתיים",
+"en": "CHILD MALTREATMENT: NUTRITIONAL ASPECTS"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71472",
+"name": {
+"he": "חקיקה ותקינה למזון",
+"en": "FOOD LEGISLATION AND STANDARDIZATION"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71451",
+"name": {
+"he": "מתודולוגיה של חישת מזון",
+"en": "METHODOLOGY OF SENSORY EVALUATION OF FOOD"
+},
+"coursePeriod": 1,
+"academicPoints": 1,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71447",
+"name": {
+"he": "סוגיות נבחרות בניהול פרוייקטים בתעשיית המזון",
+"en": "CENTRAL TOPICS IN PROJECTS MANAGEMENT"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65223",
+"name": {
+"he": "תזונה במאמץ גופני וספורט",
+"en": "NUTRITION IN EXERCISE AND SPORT"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71260",
+"name": {
+"he": "תרגיל מחקר",
+"en": "RESEARCH EXERCISE"
+},
+"coursePeriod": 5,
+"academicPoints": 8,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "שנתי",
+"en": "Yearly"
+}
+},
+{
+"code": "71034",
+"name": {
+"he": "גנטיקה מולקולרית",
+"en": "MOLECULAR GENETICS"
+},
+"coursePeriod": 2,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי הצמח בחקלאות",
+"en": "Plant Science in Agriculture"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65224",
+"name": {
+"he": "טיפול קבוצתי בתזונה",
+"en": "Experiencing Group - Therapy in a Clinical Nutrition Course "
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71445",
+"name": {
+"he": "מבוא למדעי המזון - עקרונות ותהליכים",
+"en": "INT. TO FOOD SCIENCE - PRINCIPLES & PROCESSES"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65124",
+"name": {
+"he": "תזונה קלינית - הזנות מיוחדות",
+"en": "CLINICAL NUTRITION SPECIAL FEEDING METHODS"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71448",
+"name": {
+"he": "תרגיל בניהול מיזם בתעשיית המזון",
+"en": "PROJECT MANAGEMENT IN THE INDUSTRY EXERCISE "
+},
+"coursePeriod": 2,
+"academicPoints": 4,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "65644",
+"name": {
+"he": "צמחי מרפא ברפואה ובבריאות האדם",
+"en": "NATURAL MATS. FROM PLANTS IN HUMAN NUT. & HEALTH"
+},
+"coursePeriod": null,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": null
+}
+]
+},
+{
+"fromToAcademicYear": [
+1
+],
+"subChapter": {
+"he": "חובה",
+"en": "Mandatory"
+},
+"isMandatory": true,
+"notIncludeInShnaton": false,
+"courses": [
+{
+"code": "71050",
+"name": {
+"he": "בטיחות",
+"en": "SAFETY REGULATION"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71078",
+"name": {
+"he": "ביולוגיה של התא ",
+"en": "CELL BIOLOGY"
+},
+"coursePeriod": 1,
+"academicPoints": 3.5,
+"departmentName": {
+"he": "מדעי הצמח בחקלאות",
+"en": "Plant Science in Agriculture"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65101",
+"name": {
+"he": "הכרות עם עבודת התזונאי/דיאטן",
+"en": "INTRO TO PROFESSION OF DIETICIAN/NUTRITIONIST"
+},
+"coursePeriod": 1,
+"academicPoints": 1,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65028",
+"name": {
+"he": "השלמה באלגברה ובטריגונומטריה",
+"en": "COMPLEMENTARY SUBJECTS IN ALGEBRA & TRIGNOMETRY"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "כלכלת סביבה וניהול",
+"en": "Environmental Economics & Management"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71054",
+"name": {
+"he": "חשבון דיפרנציאלי ואינטגרלי א'",
+"en": "CALCULUS (A)"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "כלכלת סביבה וניהול",
+"en": "Environmental Economics & Management"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65217",
+"name": {
+"he": "מבוא לפסיכולוגיה",
+"en": "INTRODUCTION TO PSYCHOLOGY"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71073",
+"name": {
+"he": "מעבדה בעקרונות הכימיה",
+"en": "CHEMICAL PRINCIPLES - LAB"
+},
+"coursePeriod": 1,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71074",
+"name": {
+"he": "עקרונות הכימיה",
+"en": "CHEMICAL PRINCIPLES"
+},
+"coursePeriod": 1,
+"academicPoints": 7,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71061",
+"name": {
+"he": "פיזיקה למדעי החקלאות א'",
+"en": "PHYSICS FOR AGRONOMY MAJORS A"
+},
+"coursePeriod": 1,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי הקרקע והמים",
+"en": "Soil and Water Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "65225",
+"name": {
+"he": "תצפיות בטיפול תזונתי",
+"en": "Observations Of Nutritional Treatment "
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+},
+{
+"code": "71066",
+"name": {
+"he": "עקרונות בכימיה אורגנית א",
+"en": "PRINCIPLES IN ORGANIC CHEMISTRY "
+},
+"coursePeriod": 5,
+"academicPoints": 2,
+"departmentName": {
+"he": "ביוכימיה ומדעי המזון",
+"en": "Biochemistry & Food Sciences"
+},
+"coursePeriodName": {
+"he": "שנתי",
+"en": "Yearly"
+}
+},
+{
+"code": "65130",
+"name": {
+"he": "אנטומיה ופיזיולוגיה של האדם- חלק א'",
+"en": "HUMAN ANATOMY AND PHYSIOLOGY- PART I"
+},
+"coursePeriod": 2,
+"academicPoints": 3,
+"departmentName": {
+"he": "מדעי התזונה",
+"en": "Nutrition Sciences"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71044",
+"name": {
+"he": "ביולוגיה של הצמח",
+"en": "PLANT BIOLOGY"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "מדעי הצמח בחקלאות",
+"en": "Plant Science in Agriculture"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+},
+{
+"code": "71251",
+"name": {
+"he": "מבוא להיסטוריה ולפילוסופיה של המדע",
+"en": "INTRO. TO HISTORY AND PHILOSOPHY OF SCIENCE"
+},
+"coursePeriod": 2,
+"academicPoints": 2,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "סמסטר ב",
+"en": "Semester B"
+}
+}
+]
+},
+{
+"fromToAcademicYear": [
+1
+],
+"subChapter": {
+"he": "ספרייה - חובה",
+"en": "Library"
+},
+"isMandatory": false,
+"notIncludeInShnaton": false,
+"courses": [
+{
+"code": "71258",
+"name": {
+"he": "הדרכה ותרגיל הספרייה ",
+"en": "Introduction to the library - first year"
+},
+"coursePeriod": 1,
+"academicPoints": 0,
+"departmentName": {
+"he": "חקלאות - תכנית מיוחדת",
+"en": "Agricultural - Special Program"
+},
+"coursePeriodName": {
+"he": "סמסטר א",
+"en": "Semester A"
+}
+}
+]
+}
+],
+"technion": [
+{
+"general": {
+"מספר מקצוע": "00140003",
+"שם מקצוע": "סטטיסטיקה",
+"סילבוס": "יסודות תורת ההסתברות: מרחב מדגם ומאורעות, חישוב הסתברויות במרחב סימטרי, הסתברות מותנית ואי-תלות- נוסחת ההסתברות השלימה ונוסחת בייס,אי-תלות של מאורעות. משתנה מקרי בדיד ורציף: משתנים מקריים והתפלגותיהם, תוחלת ושונות של משתנה מקרי, התפלגויות מיוחדות. משתנה מקרי דו-מימדי. משפט הגבול המרכזי. הסקה סטטיסטית: סטטיסטיקה תאורית. אמידה נקודתית. אמידה מרווחית: רווחי סמך. רווח סמך לתוחלת (כאשר השונות ידועה ואינה ידועה), רווח סמך לשונות. בדיקת השערות: רמת מובהקות ועוצמה המבחן. הסקה על תוחלת, שונות ופרופורציה. השוואת שתי אוכלוסיות: מבחן T לשני מדגמים בלתי תלויים ומדגמים מזווגים, השוואת שתי פרופורציות. מבחן חי-בריבוע לטיב התאמה. ניתוח שונות, רגרסיה.",
+"פקולטה": "הפקולטה להנדסה אזרחית וסביבתית",
+"מסגרת לימודים": "לימודי הסמכה",
+"מקצועות קדם": "01040044 או 01040022 או 01040004",
+"מקצועות ללא זיכוי נוסף": "00340058 00940480 00940481",
+"נקודות": "3",
+"אחראים": "מרצה א",
+"הערות": "יש להגיע לתרגול המשויך לקבוצת הרישום אליה נרשמים",
+"מועד א": "05-02-2027",
+"מועד ב": "05-03-2027"
+},
+"schedule": [
+{
+"קבוצה": 11,
+"סוג": "תרגול",
+"יום": "ראשון",
+"שעה": "11:30 - 13:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 508,
+"מרצה/מתרגל": "מתרגל 11",
+"מס.": 11
+},
+{
+"קבוצה": 11,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "10:30 - 12:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 206,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 12,
+"סוג": "תרגול",
+"יום": "ראשון",
+"שעה": "13:30 - 15:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 508,
+"מרצה/מתרגל": "מתרגל 12",
+"מס.": 12
+},
+{
+"קבוצה": 12,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "10:30 - 12:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 206,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 13,
+"סוג": "תרגול",
+"יום": "ראשון",
+"שעה": "16:30 - 18:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 509,
+"מרצה/מתרגל": "מתרגל 13",
+"מס.": 13
+},
+{
+"קבוצה": 13,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "10:30 - 12:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 206,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 14,
+"סוג": "תרגול",
+"יום": "שלישי",
+"שעה": "16:30 - 18:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 501,
+"מרצה/מתרגל": "מתרגל 14",
+"מס.": 14
+},
+{
+"קבוצה": 14,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "10:30 - 12:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 206,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 15,
+"סוג": "תרגול",
+"יום": "רביעי",
+"שעה": "08:30 - 10:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 501,
+"מרצה/מתרגל": "מתרגל 15",
+"מס.": 15
+},
+{
+"קבוצה": 15,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "10:30 - 12:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 206,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 16,
+"סוג": "תרגול",
+"יום": "רביעי",
+"שעה": "08:30 - 10:30",
+"בניין": "",
+"חדר": 0,
+"מרצה/מתרגל": "מתרגל 16",
+"מס.": 16
+},
+{
+"קבוצה": 16,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "10:30 - 12:30",
+"בניין": "הנדסה אזרחית רבין",
+"חדר": 206,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 70,
+"סוג": "הרצאה",
+"יום": "שישי",
+"שעה": "11:00 - 14:00",
+"בניין": "",
+"חדר": 0,
+"מרצה/מתרגל": "מתרגל 70",
+"מס.": 70
+},
+{
+"קבוצה": 95,
+"סוג": "הרצאה",
+"יום": "שישי",
+"שעה": "11:00 - 14:00",
+"בניין": "",
+"חדר": 0,
+"מרצה/מתרגל": "מתרגל 95",
+"מס.": 95
+}
+]
+},
+{
+"general": {
+"מספר מקצוע": "00940424",
+"שם מקצוע": "סטטיסטיקה 1",
+"סילבוס": "סטטיסטיקה תיאורית ושיטות גרפיות. אמידה נקודתית, רווחי סמך ובדיקת השערות. מבחן חי בקיבוע לבדיקת טיב התאמה ואי תלות. רגרסיה לינארית פשוטה. ניתוח סטטיסטי באמצעות R או פיתון.",
+"פקולטה": "הפקולטה למדעי הנתונים וההחלטות",
+"מסגרת לימודים": "לימודי הסמכה",
+"מקצועות קדם": "00940411 או 01040222 או 00940412",
+"מקצועות ללא זיכוי נוסף": "00940423 00940481",
+"מקצועות ללא זיכוי נוסף (מכילים)": "00460010",
+"נקודות": "3.5",
+"אחראים": "מרצה א",
+"הערות": "",
+"מועד א": "07-02-2027",
+"מועד ב": "05-03-2027",
+"בוחן מועד א": "28-12-2026 17:00 - 19:00"
+},
+"schedule": [
+{
+"קבוצה": 11,
+"סוג": "תרגול",
+"יום": "שני",
+"שעה": "15:30 - 16:30",
+"בניין": "קופר- מדעי הנתונים",
+"חדר": 216,
+"מרצה/מתרגל": "מתרגל 11",
+"מס.": 11
+},
+{
+"קבוצה": 11,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "09:30 - 11:30",
+"בניין": "קופר- מדעי הנתונים",
+"חדר": 216,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 11,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "14:30 - 15:30",
+"בניין": "קופר- מדעי הנתונים",
+"חדר": 216,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 12,
+"סוג": "תרגול",
+"יום": "רביעי",
+"שעה": "09:30 - 10:30",
+"בניין": "בלומפילד - מדעי הנתונים",
+"חדר": 424,
+"מרצה/מתרגל": "מתרגל 12",
+"מס.": 12
+},
+{
+"קבוצה": 12,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "09:30 - 11:30",
+"בניין": "קופר- מדעי הנתונים",
+"חדר": 216,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 12,
+"סוג": "הרצאה",
+"יום": "שני",
+"שעה": "14:30 - 15:30",
+"בניין": "קופר- מדעי הנתונים",
+"חדר": 216,
+"מרצה/מתרגל": "מתרגל 10",
+"מס.": 10
+},
+{
+"קבוצה": 21,
+"סוג": "תרגול",
+"יום": "שלישי",
+"שעה": "12:30 - 13:30",
+"בניין": "בלומפילד - מדעי הנתונים",
+"חדר": 153,
+"מרצה/מתרגל": "מתרגל 21",
+"מס.": 21
+},
+{
+"קבוצה": 21,
+"סוג": "הרצאה",
+"יום": "ראשון",
+"שעה": "09:30 - 12:30",
+"בניין": "בלומפילד - מדעי הנתונים",
+"חדר": 100,
+"מרצה/מתרגל": "מתרגל 21",
+"מס.": 21
+}
+]
+}
+],
+"tau": {
+"03661111": {
+"name": "אלגברה לינארית 1א",
+"faculty": "מדעים מדויקים/מתמטיקה",
+"exams": [
+{
+"moed": "א",
+"date": "07/02/2027",
+"hour": "09:00",
+"type": "בחינה סופית"
+},
+{
+"moed": "ב",
+"date": "03/03/2027",
+"hour": "09:00",
+"type": "בחינה סופית"
+}
+],
+"groups": [
+{
+"group": "01",
+"lecturer": "מרצה 01",
+"lessons": [
+{
+"day": "ב",
+"time": "08:00-10:00",
+"building": "צ'ק פוינט",
+"room": "001",
+"type": "שיעור"
+},
+{
+"day": "ד",
+"time": "08:00-10:00",
+"building": "צ'ק פוינט",
+"room": "001",
+"type": "שיעור"
+}
+]
+},
+{
+"group": "02",
+"lecturer": "מרצה 02",
+"lessons": [
+{
+"day": "ג",
+"time": "17:00-19:00",
+"building": "פיזיקה-שנקר",
+"room": "104",
+"type": "תרגיל"
+},
+{
+"day": "ה",
+"time": "15:00-16:00",
+"building": "צ'ק פוינט",
+"room": "002",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "03",
+"lecturer": "מרצה 03",
+"lessons": [
+{
+"day": "ב",
+"time": "12:00-14:00",
+"building": "קפלון",
+"room": "118",
+"type": "תרגיל"
+},
+{
+"day": "ד",
+"time": "18:00-19:00",
+"building": "קפלון",
+"room": "118",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "04",
+"lecturer": "מרצה 04",
+"lessons": [
+{
+"day": "ג",
+"time": "15:00-17:00",
+"building": "כיתות דן דוד",
+"room": "003",
+"type": "שיעור"
+},
+{
+"day": "ה",
+"time": "15:00-17:00",
+"building": "צ'ק פוינט",
+"room": "001",
+"type": "שיעור"
+}
+]
+},
+{
+"group": "05",
+"lecturer": "מרצה 05",
+"lessons": [
+{
+"day": "ג",
+"time": "14:00-15:00",
+"building": "פיזיקה-שנקר",
+"room": "204",
+"type": "תרגיל"
+},
+{
+"day": "ג",
+"time": "17:00-19:00",
+"building": "אודיטו. מלמד",
+"room": "006",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "06",
+"lecturer": "מרצה 06",
+"lessons": [
+{
+"day": "ג",
+"time": "17:00-20:00",
+"building": "אודיטור' לב",
+"room": "009",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "07",
+"lecturer": "מרצה 07",
+"lessons": [
+{
+"day": "ג",
+"time": "17:00-19:00",
+"building": "פיזיקה-שנקר",
+"room": "204",
+"type": "תרגיל"
+},
+{
+"day": "ג",
+"time": "19:00-20:00",
+"building": "פיזיקה-שנקר",
+"room": "204",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "10",
+"lecturer": "מרצה 10",
+"lessons": [
+{
+"day": "ב",
+"time": "10:00-12:00",
+"building": "פיזיקה-שנקר",
+"room": "204",
+"type": "תרגיל"
+},
+{
+"day": "ד",
+"time": "18:00-19:00",
+"building": "שרייבר מתמטיקה",
+"room": "006",
+"type": "תרגיל"
+}
+]
+}
+],
+"prerequisites": null
+},
+"03661101": {
+"name": "חשבון דיפרנציאלי ואינטגרלי 1א",
+"faculty": "מדעים מדויקים/מתמטיקה",
+"exams": [
+{
+"moed": "א",
+"date": "12/02/2027",
+"hour": "09:00",
+"type": "בחינה סופית"
+},
+{
+"moed": "א",
+"date": "",
+"hour": "",
+"type": "בחינת ביניים"
+},
+{
+"moed": "ב",
+"date": "08/03/2027",
+"hour": "09:00",
+"type": "בחינה סופית"
+}
+],
+"groups": [
+{
+"group": "01",
+"lecturer": "מרצה 01",
+"lessons": [
+{
+"day": "ג",
+"time": "12:00-14:00",
+"building": "אודיטור' דאך",
+"room": "005",
+"type": "שיעור"
+},
+{
+"day": "ה",
+"time": "13:00-15:00",
+"building": "צ'ק פוינט",
+"room": "001",
+"type": "שיעור"
+}
+]
+},
+{
+"group": "02",
+"lecturer": "מרצה 02",
+"lessons": [
+{
+"day": "א",
+"time": "15:00-16:00",
+"building": "פיזיקה-שנקר",
+"room": "222",
+"type": "תרגיל"
+},
+{
+"day": "ב",
+"time": "14:00-16:00",
+"building": "פיזיקה-שנקר",
+"room": "204",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "03",
+"lecturer": "מרצה 03",
+"lessons": [
+{
+"day": "ה",
+"time": "17:00-20:00",
+"building": "קפלון",
+"room": "118",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "04",
+"lecturer": "מרצה 04",
+"lessons": [
+{
+"day": "ד",
+"time": "14:00-16:00",
+"building": "כיתות דן דוד",
+"room": "110",
+"type": "תרגיל"
+},
+{
+"day": "ה",
+"time": "10:00-11:00",
+"building": "פיזיקה-שנקר",
+"room": "222",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "06",
+"lecturer": "מרצה 06",
+"lessons": [
+{
+"day": "ג",
+"time": "10:00-12:00",
+"building": "צ'ק פוינט",
+"room": "001",
+"type": "שיעור"
+},
+{
+"day": "ה",
+"time": "11:00-13:00",
+"building": "צ'ק פוינט",
+"room": "001",
+"type": "שיעור"
+}
+]
+},
+{
+"group": "07",
+"lecturer": "מרצה 07",
+"lessons": [
+{
+"day": "א",
+"time": "10:00-12:00",
+"building": "אודי.הולצבלט",
+"room": "007",
+"type": "תרגיל"
+},
+{
+"day": "ה",
+"time": "14:00-15:00",
+"building": "שרייבר מתמטיקה",
+"room": "006",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "08",
+"lecturer": "מרצה 08",
+"lessons": [
+{
+"day": "ב",
+"time": "16:00-17:00",
+"building": "קפלון",
+"room": "118",
+"type": "תרגיל"
+},
+{
+"day": "ד",
+"time": "16:00-18:00",
+"building": "קפלון",
+"room": "118",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "09",
+"lecturer": "מרצה 09",
+"lessons": [
+{
+"day": "א",
+"time": "10:00-12:00",
+"building": "פיזיקה-שנקר",
+"room": "104",
+"type": "תרגיל"
+},
+{
+"day": "ד",
+"time": "13:00-14:00",
+"building": "כיתות דן דוד",
+"room": "111",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "10",
+"lecturer": "מרצה 10",
+"lessons": [
+{
+"day": "ב",
+"time": "15:00-16:00",
+"building": "רב-תחומי הנד",
+"room": "315",
+"type": "תרגיל"
+},
+{
+"day": "ד",
+"time": "12:00-14:00",
+"building": "כיתות דן דוד",
+"room": "110",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "90",
+"lecturer": "מרצה 90",
+"lessons": [
+{
+"day": "א",
+"time": "15:00-19:00",
+"building": "צ'ק פוינט",
+"room": "002",
+"type": "שיעור"
+}
+]
+},
+{
+"group": "91",
+"lecturer": "מרצה 91",
+"lessons": [
+{
+"day": "ד",
+"time": "15:00-18:00",
+"building": "כיתות דן דוד",
+"room": "104",
+"type": "תרגיל"
+}
+]
+},
+{
+"group": "92",
+"lecturer": "מרצה 92",
+"lessons": [
+{
+"day": "ד",
+"time": "15:00-18:00",
+"building": "כיתות דן דוד",
+"room": "204",
+"type": "תרגיל"
+}
+]
+}
+],
+"prerequisites": null
+}
+},
+"openu": {
+"rows": "<table><tr CourseID='20425' class='even' Ind_shibutz='מ' ind_DmeyMichlala='N' ind_shibutz='מ'\n                        safa='ע' semester='2027ב' SemesterForPrint='ב2027' CourseType='' InstructorID='0' IND_Pirsum='כ'>\n                        <td style=\"width: 53px;\">\n                            \n                            \n                        </td>\n                        <td>\n                            <input TabIndex=\"5\" title='מספר קורס - 20425 שם קורס - הסתברות ומבוא לסטטיסטיקה למדעי המחשב מרכז לימוד - הנחיה מקוונת הנחיה - רגילה שעות הנחיה - 18:45-16:45'\n                                aria-label='לחץ כאן בכדי להוסיף קבוצת לימוד זו לסל הקורסים שלי, קורס 20425 הסתברות ומבוא לסטטיסטיקה למדעי המחשב במרכז לימוד הנחיה מקוונת הנחיה רגילה שעות הנחיה 18:45-16:45'\n                                type=\"checkbox\" ID='20425||2027ב||01||780' \n                                 class=\"InBasketCheckbox\" />\n                        </td>\n                        <td aria-hidden=\"true\">\n                            <a class=\"mainTblLinks\"  target=\"_blank\" href='https://www.openu.ac.il/courses/20425.htm'>20425</a>\n                        </td>\n                        <td aria-hidden=\"true\" style=\"width: 145px; text-align:right; padding-right:1em;\">\n                            <a class=\"mainTblLinks\" target=\"_blank\" href='https://www.openu.ac.il/courses/20425.htm'>הסתברות ומבוא לסטטיסטיקה למדעי המחשב</a>\n                        </td>\n                        <td  aria-hidden=\"true\">\n                            780\n                        </td>\n                        <td aria-hidden=\"true\" style=\"width: 145px; text-align:right; padding-right:1em;\">\n                            <a class=\"mainTblLinks\" target=\"_blank\" href='https://www.openu.ac.il/shoham/onlinesessions'>הנחיה מקוונת</a>\n                        </td>\n                        <td aria-hidden=\"true\">\n                            01\n                        </td>\n                        <td aria-hidden=\"true\">\n                            רגילה\n                        </td>\n                        <td aria-hidden=\"true\">\n                            <span alt='טכנולוגיות' class='TTV BroadcastingSource' title='מפגש הנחיה שמועבר באמצעות רשת האינטרנט בשידור חי לכל סוגי המחשבים (כולל טאבלט וטלפון חכם). הסטודנטים והמנחה רואים ושומעים אלה את אלה. הסטודנטים מתבקשים להצטייד במצלמה ובמיקרופון.'>זום</span>\n                        </td>\n                        <td aria-hidden=\"true\">\n                            ד\n                        </td>\n                        <td aria-hidden=\"true\" style=\"white-space:nowrap;\">\n                            18:45-16:45\n                        </td>\n                         <td aria-hidden=\"true\" style=\"white-space:nowrap;\">\n                            2027ב\n                        </td>\n                        <td aria-hidden=\"true\">\n                            <img src=\"../images/lupa_plus.png\" alt=\"פרטים\" width=\"27\" height=\"27\" border=\"0\"\n                                class=\"ResultstblIMG\" />\n                        </td>\n                    </tr><tr CourseID='20425' class='odd' Ind_shibutz='מ' ind_DmeyMichlala='N' ind_shibutz='מ'\n                        safa='ע' semester='2027ב' SemesterForPrint='ב2027' CourseType='' InstructorID='0' IND_Pirsum='כ'>\n                        <td style=\"width: 53px;\">\n                            \n                            \n                        </td>\n                        <td>\n                            <input TabIndex=\"5\" title='מספר קורס - 20425 שם קורס - הסתברות ומבוא לסטטיסטיקה למדעי המחשב מרכז לימוד - הנחיה מקוונת הנחיה - רגילה שעות הנחיה - 20:00-18:00'\n                                aria-label='לחץ כאן בכדי להוסיף קבוצת לימוד זו לסל הקורסים שלי, קורס 20425 הסתברות ומבוא לסטטיסטיקה למדעי המחשב במרכז לימוד הנחיה מקוונת הנחיה רגילה שעות הנחיה 20:00-18:00'\n                                type=\"checkbox\" ID='20425||2027ב||02||780' \n                                 class=\"InBasketCheckbox\" />\n                        </td>\n                        <td aria-hidden=\"true\">\n                            <a class=\"mainTblLinks\"  target=\"_blank\" href='https://www.openu.ac.il/courses/20425.htm'>20425</a>\n                        </td>\n                        <td aria-hidden=\"true\" style=\"width: 145px; text-align:right; padding-right:1em;\">\n                            <a class=\"mainTblLinks\" target=\"_blank\" href='https://www.openu.ac.il/courses/20425.htm'>הסתברות ומבוא לסטטיסטיקה למדעי המחשב</a>\n                        </td>\n                        <td  aria-hidden=\"true\">\n                            780\n                        </td>\n                        <td aria-hidden=\"true\" style=\"width: 145px; text-align:right; padding-right:1em;\">\n                            <a class=\"mainTblLinks\" target=\"_blank\" href='https://www.openu.ac.il/shoham/onlinesessions'>הנחיה מקוונת</a>\n                        </td>\n                        <td aria-hidden=\"true\">\n                            02\n                        </td>\n                        <td aria-hidden=\"true\">\n                            רגילה\n                        </td>\n                        <td aria-hidden=\"true\">\n                            <span alt='טכנולוגיות' class='TTV BroadcastingSource' title='מפגש הנחיה שמועבר באמצעות רשת האינטרנט בשידור חי לכל סוגי המחשבים (כולל טאבלט וטלפון חכם). הסטודנטים והמנחה רואים ושומעים אלה את אלה. הסטודנטים מתבקשים להצטייד במצלמה ובמיקרופון.'>זום</span>\n                        </td>\n                        <td aria-hidden=\"true\">\n                            ג\n                        </td>\n                        <td aria-hidden=\"true\" style=\"white-space:nowrap;\">\n                            20:00-18:00\n                        </td>\n                         <td aria-hidden=\"true\" style=\"white-space:nowrap;\">\n                            2027ב\n                        </td>\n                        <td aria-hidden=\"true\">\n                            <img src=\"../images/lupa_plus.png\" alt=\"פרטים\" width=\"27\" height=\"27\" border=\"0\"\n                                class=\"ResultstblIMG\" />\n                        </td>\n                    </tr></table>",
+"oldPage": "<h1 id=\"course_title\">20425 הסתברות ומבוא לסטטיסטיקה למדעי המחשב‏<span class=\"heara\">1</span></h1>\n          <p><strong>5 נקודות זכות ברמה רגילה </strong></p>\n          <p><strong>שיוך: </strong>מדעים / מתמטיקה</p>\n          <p><img src=\"gifs/triangle.jpg\" width=\"5\" height=\"10\" alt=\"\" border=\"0\"> ידע קודם דרוש: צמד הקורסים <a href=\"http://www.openu.ac.il/courses/20474.htm\" target=\"_blank\">חשבון אינפיניטסימלי 1</a> (‏&#xFEFF;20474‎)‏ + <a href=\"http://www.openu.ac.il/courses/20475.htm\" target=\"_b<h2>פרקי הספר</h2>\n          <table dir=\"rtl\" class=\"t2c\">\n            <col class=\"column1\">\n            <col class=\"column2\">\n            <tr>\n              <td>\n                <p>פרק 1</p>\n              </td>\n              <td>\n                <p>קומבינטוריקה</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 2</p>\n              </td>\n              <td>\n                <p>אקסיומות ההסתברות</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 3</p>\n              </td>\n              <td>\n                <p>הסתברות מותנית ואי-תלות</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 4</p>\n              </td>\n              <td>\n                <p>משתנים מקריים</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 5</p>\n              </td>\n              <td>\n                <p>משתנים מקריים רציפים (‏&#xFEFF;‏&#xFEFF;משתנה מקרי רציף כללי, נורמלי, מעריכי ואחיד‎‎)‏‏</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 6</p>\n              </td>\n              <td>\n                <p>התפלגות משותפת של משתנים מקריים (‏&#xFEFF;‏&#xFEFF;בדידה‎‎)‏‏</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 7</p>\n              </td>\n              <td>\n                <p>תכונות של תוחלת</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 8</p>\n              </td>\n              <td>\n                <p>משפטי גבול</p>\n              </td>\n            </tr>\n            <tr>\n              <td>\n                <p>פרק 9</p>\n              </td>\n              <td>\n                <p>סטטיסטיקה</p>\n              </td>\n            </tr>\n          </table>\n          <hr align=",
+"newPage": "<h2>20474 חשבון אינפיניטסימלי 1</h2>\n\n    <h6>7 נקודות זכות ברמה רגילה</h6>\n    \n    <p><b>שיוך: </b>תואר ראשון / מדעים / מתמטיקה</p> \n    \n    <p><b></p><h3>  נושאי הלימוד</h3>\n<p><ul><li><span lang=\"he\" dir=\"rtl\">אקסיומות המספרים הממשיים</span></li><li><span lang=\"he\" dir=\"rtl\">גבולות של סדרות</span></li><li><span lang=\"he\" dir=\"rtl\">חסמים של קבוצות</span></li><li><span lang=\"he\" dir=\"rtl\">גבולות חלקיים</span></li><li><span lang=\"he\" dir=\"rtl\">גבולות של פונקציות</span></li><li><span lang=\"he\" dir=\"rtl\">פונקציות רציפות ותכונותיהן</span></li><li><span lang=\"he\" dir=\"rtl\">פונקציות מעריכיות ולוגריתמיות</span></li><li><span lang=\"he\" dir=\"rtl\">הנגזרת ושימושיה</span></li></ul></p>\n\n<p><p>_____________________________________________________________________________</p><p>להשלכות על צבירת נ\"ז בשל חפיפה עם קורס(ים) אחר(ים) <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www3.openu.ac.il/ouweb/owal/chofef.list?kurs_p=20474&amp;machlaka_akademit_p=000&amp;daf_p=0&amp;sug_p=I\"><strong>ראו פירוט החפיפה</strong></a></p></p>\n\n\n    </div>\n\n<script>\n    $(document).ready(function () {\n\n        if ($(\".wp-VideoStreepResponsive\").length) {\n            $(\".wp-VideoStreepResponsive\").attr(\"style\", \"display:none;\");//<< hide the web part on load, ne"
+}
+}

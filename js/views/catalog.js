@@ -53,6 +53,16 @@ export function render(app) {
     const programs = index.programs.filter(p => !ui.catalogInstitution || p.institution === ui.catalogInstitution);
 
     return html`${head}
+        <div class="list with-icons" style="margin-bottom:16px">
+            <div class="row tappable" data-action="course-import" data-tab="uni" role="button" tabindex="0">
+                <div class="icon-badge" style="--c: var(--accent)">${icon('search')}</div>
+                <div class="row-main"><div class="row-title strong">כל קורס, ישר מהאוניברסיטה 🪄</div><div class="row-sub">העברית, תל אביב, הטכניון והפתוחה</div></div>${icon('chevron-forward', 'chevron')}
+            </div>
+            <div class="row tappable" data-action="course-import" data-tab="file" role="button" tabindex="0">
+                <div class="icon-badge" style="--c: var(--purple)">${icon('sparkles')}</div>
+                <div class="row-main"><div class="row-title strong">מסילבוס או צילום 📄</div><div class="row-sub">מכל מוסד, בכמה שניות</div></div>${icon('chevron-forward', 'chevron')}
+            </div>
+        </div>
         <div class="search" style="margin-bottom:12px">
             ${icon('search', 'icon-sm')}
             <input type="search" id="catalog-search" placeholder="חיפוש לפי שם, קוד קורס או מרצה" value="${ui.catalogQuery}" data-input="catalog-search" aria-label="חיפוש במאגר" autocomplete="off">

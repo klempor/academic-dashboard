@@ -138,6 +138,7 @@ export function createSync(store, { onChange = () => {} } = {}) {
             await api('/v1/account', { method: 'DELETE' });
             forget();
         },
+        readSyllabus: async (text, semesterStart) => (await api('/v1/import/syllabus', { method: 'POST', body: JSON.stringify({ text, semesterStart }) })).body,
         listAgentTokens: async () => (await api('/v1/agent-tokens')).body,
         createAgentToken: async (name, scope) => (await api('/v1/agent-tokens', { method: 'POST', body: JSON.stringify({ name, scope }) })).body,
         deleteAgentToken: async id => { await api(`/v1/agent-tokens/${encodeURIComponent(id)}`, { method: 'DELETE' }); },

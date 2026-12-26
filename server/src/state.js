@@ -2,11 +2,12 @@
 // operations agents can run on it. Uses the app's own core modules, so what an
 // agent sees and writes is exactly what the student sees in the app.
 
-import { normalizeState, findItem, TRACKED } from '../../js/core/schema.js';
+import { normalizeState, normalizeCourse, findItem, TRACKED, COURSE_COLORS } from '../../js/core/schema.js';
 import { computeWeeklyPlan } from '../../js/core/planner.js';
 import { buildAgentJSON, buildAgentMarkdown } from '../../js/core/agent.js';
 import { buildICS } from '../../js/core/ics.js';
 import { isValidISODate } from '../../js/core/dates.js';
+import { sameCode } from '../../js/core/lookup.js';
 import { fail, MAX_BODY } from './http.js';
 import { randomId } from './auth.js';
 
@@ -134,4 +135,20 @@ export function applyTask(draft, { title, date = '', courseId = '' }, stamp) {
     const task = { id: randomId('t_'), title: t, date: date || '', courseId: courseId || '', done: false, source: 'agent', createdAt: stamp, updatedAt: stamp };
     draft.tasks.push(task);
     return task;
+}
+
+/** An agent adds a whole course (js/core/schema.js format). Refuses a course number the student already has. */
+export function applyCourse(draft, raw, stamp) {
+    const name = String(raw?.name || '').trim();
+    if (!name) fail(400, 'no_name', 'לקורס צריך שם');
+    const same = raw.code && draft.courses.find(c => sameCode(c.code, raw.code));
+    if (same) fail(409, 'exists', `הקורס כבר קיים: ${same.name} (${same.id})`);
+    for (const kind of ['meetings', 'assignments', 'exams']) {
+        const bad = (Array.isArray(raw[kind]) ? raw[kind] : []).find(i => i?.date && !isValidISODate(i.date));
+        if (bad) fail(400, 'bad_date', `תאריך לא תקין ב-${kind}: ${String(bad.date).slice(0, 20)}. הפורמט הוא YYYY-MM-DD`);
+    }
+    const { course } = normalizeCourse({ ...raw, id: undefined, source: null, updatedAt: stamp }, new Set(draft.courses.map(c => c.id)));
+    if (!raw.color) course.color = COURSE_COLORS[draft.courses.length % COURSE_COLORS.length];
+    draft.courses.push(course);
+    return { id: course.id, name: course.name, units: course.units.length, meetings: course.meetings.length, assignments: course.assignments.length, exams: course.exams.length };
 }

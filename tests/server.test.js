@@ -3,7 +3,7 @@
 process.env.TZ = 'UTC';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../server/src/index.js';
 import { normalizeState } from '../js/core/schema.js';
@@ -11,7 +11,8 @@ import { normalizeState } from '../js/core/schema.js';
 // ---- minimal D1 shim
 function d1() {
     const db = new DatabaseSync(':memory:');
-    db.exec(readFileSync(new URL('../server/migrations/0001_init.sql', import.meta.url), 'utf8'));
+    const dir = new URL('../server/migrations/', import.meta.url);
+    for (const f of readdirSync(dir).sort()) db.exec(readFileSync(new URL(f, dir), 'utf8'));
     const stmt = (sql, args = []) => ({
         bind: (...a) => stmt(sql, a),
         first: async () => db.prepare(sql).get(...args) ?? null,
@@ -152,7 +153,7 @@ test('MCP: initialize, list tools by scope, call tools, token in URL', async () 
 
     const readTools = (await rpc(read, 'tools/list', {})).body.result.tools.map(t => t.name);
     assert.deepEqual(readTools, ['get_weekly_plan', 'get_brief', 'list_courses', 'get_course']);
-    assert.equal((await rpc(write, 'tools/list', {})).body.result.tools.length, 6);
+    assert.equal((await rpc(write, 'tools/list', {})).body.result.tools.length, 7);
 
     const plan = await rpc(read, 'tools/call', { name: 'get_weekly_plan', arguments: { horizonDays: 14 } }, true);
     assert.equal(plan.body.result.structuredContent.kind, 'academic-dashboard/weekly-plan');
@@ -205,4 +206,85 @@ test('MCP path is lenient about how the token is put in the URL', async () => {
     assert.equal(bad.status, 401);
     assert.match(bad.body.hint, /Streamable HTTP/);
     assert.equal((await call('GET', `/mcp/${agent}`)).status, 405);
+});
+
+// ---------------------------------------------------------------- course import
+
+const SYLLABUS = 'סילבוס כימיה 71074. תרגיל 1 להגשה עד 1.11.2026. בחינה סופית 28.1.2027 בשעה 9:00, 70% מהציון.';
+const AI_REPLY = JSON.stringify({ courses: [{ name: 'כימיה', code: '71074', examWeight: 70, assignments: [{ title: 'תרגיל 1', date: '2026-11-01' }, { title: 'מומצא', date: '2026-12-12' }], exams: [{ title: 'סופית', date: '2027-01-28', time: '09:00', moed: 'א' }] }] });
+
+test('syllabus reading: needs sign-in, checks dates against the text, counts and refunds quota', async () => {
+    const { env, call } = setup();
+    let mode = 'ok';
+    const seen = [];
+    env.AI = { run: async (model, input) => {
+        seen.push(input);
+        if (mode === 'quota') throw new Error('4006: you have used up your daily free allocation of 10,000 neurons');
+        return { choices: [{ message: { content: mode === 'empty' ? '{"courses":[]}' : AI_REPLY } }] };
+    } };
+    assert.equal((await call('POST', '/v1/import/syllabus', { body: { text: SYLLABUS } })).status, 401);
+    const token = await signIn(call);
+    const post = body => call('POST', '/v1/import/syllabus', { token, body });
+    assert.equal((await post({ text: 'קצר' })).status, 400);
+
+    const ok = await post({ text: SYLLABUS, semesterStart: '2026-10-11' });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.left, 14);
+    assert.deepEqual(ok.body.drafts[0].assignments.map(a => a.date), ['2026-11-01', '']);
+    assert.equal(ok.body.drafts[0].exams[0].date, '2027-01-28');
+    assert.match(seen[0].messages[1].content, /2026-10-11/);
+
+    mode = 'empty';
+    assert.equal((await post({ text: SYLLABUS })).body.code, 'nothing_found');
+    mode = 'quota';
+    assert.equal((await post({ text: SYLLABUS })).body.code, 'ai_quota');
+    mode = 'ok';
+    assert.equal((await post({ text: SYLLABUS })).body.left, 12); // the failed call was refunded
+    for (let i = 0; i < 12; i++) assert.equal((await post({ text: SYLLABUS })).status, 200);
+    assert.equal((await post({ text: SYLLABUS })).body.code, 'user_quota');
+
+    await env.DB.prepare("UPDATE ai_usage SET n = 120 WHERE user_id = '*'").run();
+    const other = await signIn(call, 'g-2');
+    assert.equal((await call('POST', '/v1/import/syllabus', { token: other, body: { text: SYLLABUS } })).body.code, 'ai_quota');
+});
+
+test('university proxy: only known endpoints and valid parameters reach the university', async t => {
+    const { call } = setup();
+    const urls = [];
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+        urls.push([String(url), init?.body]);
+        if (/courses\/code\/99999/.test(url)) return new Response('', { status: 404 });
+        if (/syllabus/.test(url)) return new Response('', { status: 500 });
+        if (/courses\/code/.test(url)) return Response.json([{ id: 5, code: '71074' }]);
+        return Response.json([]);
+    });
+    const c = await call('GET', '/v1/uni/huji/course?code=71074&year=2027', { origin: 'https://klempor.github.io' });
+    assert.equal(c.status, 200);
+    assert.deepEqual(c.body, { course: [{ id: 5, code: '71074' }], groups: [], assignments: [], syllabus: null });
+    assert.equal(c.headers.get('access-control-allow-origin'), 'https://klempor.github.io');
+    assert.ok(urls.every(([u]) => u.startsWith('https://shnaton.huji.ac.il/api/')));
+    assert.equal((await call('GET', '/v1/uni/huji/course?code=99999&year=2027')).status, 404);
+    assert.equal((await call('GET', '/v1/uni/huji/search?q=%D7%9B%D7%99%D7%9E%D7%99%D7%94&year=2027')).status, 200);
+    assert.deepEqual(JSON.parse(urls.at(-1)[1]), { year: 2027, q: 'כימיה' });
+    const n = urls.length;
+    for (const bad of ['/huji/course?code=../x&year=2027', '/huji/course?code=71074&year=1', '/huji/degree?id=1%2F..&year=2027', '/huji/search?q=a&year=2027', '/evil?year=2027', '/openu/course?code=http://x&year=2027']) {
+        assert.ok((await call('GET', `/v1/uni${bad}`)).status >= 400, bad);
+    }
+    assert.equal(urls.length, n);
+});
+
+test('agents can add a course; duplicates and bad dates are refused', async () => {
+    const { call } = setup();
+    const token = await signIn(call);
+    await call('PUT', '/v1/state', { token, body: { baseRev: 0, state: sample() } });
+    const agent = (await call('POST', '/v1/agent-tokens', { token, body: { name: 'x', scope: 'write' } })).body.token;
+    const rpc = args => call('POST', '/mcp', { token: agent, body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'add_course', arguments: args } } });
+    const r = (await rpc({ name: 'פיזיקה', code: '71061', examWeight: 80, exams: [{ title: 'סופית', date: '2027-02-01' }] })).body.result;
+    assert.equal(r.structuredContent.exams, 1);
+    const state = (await call('GET', '/v1/state', { token })).body.state;
+    assert.equal(state.courses.length, 2);
+    assert.equal(state.courses[1].grading.examWeight, 80);
+    assert.equal((await rpc({ name: 'שוב', code: '071061' })).body.result.isError, true);
+    assert.equal((await rpc({ name: 'תאריך', exams: [{ title: 'x', date: '1.2.2027' }] })).body.result.isError, true);
+    assert.equal((await call('POST', '/v1/agent/courses', { token: agent, body: { name: 'ביולוגיה' } })).status, 201);
 });

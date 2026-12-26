@@ -16,6 +16,7 @@ import { APP_URL, REPO_URL } from './config.js';
 import { courseSheet, taskSheet, itemSheet } from './ui/forms.js';
 import { courseEmoji } from './core/emoji.js';
 import { confetti } from './ui/fun.js';
+import { importSheet } from './ui/import.js';
 
 // ------------------------------------------------------------------ helpers
 
@@ -424,6 +425,7 @@ export function createFlows(app) {
             const idx = app.state.courses.indexOf(c);
             openMenu(anchor, [
                 { label: 'עריכת פרטי הקורס', icon: 'pencil', onSelect: () => courseSheet(app, courseId) },
+                { label: 'השלמה מסילבוס או צילום', icon: 'sparkles', onSelect: () => importSheet(app, { tab: 'file', courseId }) },
                 { label: 'הוספת משימה לקורס', icon: 'task', onSelect: () => { const s = taskSheet(app); s.body.querySelector('select[name=courseId]').value = courseId; } },
                 '-',
                 { label: 'שיתוף כקישור (בלי ההתקדמות)', icon: 'share', onSelect: async () => {
@@ -580,14 +582,16 @@ export function createFlows(app) {
                     { label: 'בחינה', icon: 'exam', onSelect: () => flows.pickCourseThen('exams') },
                 ] : []),
                 '-',
-                { label: 'קורס מהמאגר', icon: 'catalog', onSelect: () => app.navigate('catalog') },
-                { label: 'קורס חדש', icon: 'plus', onSelect: () => courseSheet(app) },
+                { label: 'קורס', icon: 'plus', onSelect: () => importSheet(app) },
             ]);
         },
 
         addCourseMenu(anchor) {
             openMenu(anchor, [
+                { label: 'חיפוש באוניברסיטה', icon: 'search', onSelect: () => importSheet(app) },
+                { label: 'מסילבוס או צילום', icon: 'sparkles', onSelect: () => importSheet(app, { tab: 'file' }) },
                 { label: 'מהמאגר', icon: 'catalog', onSelect: () => app.navigate('catalog') },
+                '-',
                 { label: 'קורס חדש', icon: 'pencil', onSelect: () => courseSheet(app) },
                 { label: 'ייבוא מקובץ', icon: 'upload', onSelect: () => flows.importFile() },
             ]);

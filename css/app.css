@@ -1215,3 +1215,47 @@ body::before {
     padding: 8px 10px; border-radius: 10px; background: var(--fill); text-align: left; scrollbar-width: thin;
 }
 .copy-row .btn { flex: none; }
+
+/* ------------------------------------------------------ add-courses sheet */
+
+button.row { width: 100%; text-align: start; background: none; border: 0; }
+.import-sheet .search { margin: 0; }
+.import-sheet button.row[disabled] { opacity: 0.6; cursor: default; }
+.btn-block { width: 100%; min-height: 46px; justify-content: center; }
+.imp-degree { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: start; border: 0; }
+.imp-degree .row-main, .import-sheet .row .row-main { display: block; }
+.imp-degree .row-title, .import-sheet .row-title { display: block; }
+.imp-degree .chevron { width: 14px; height: 14px; color: var(--label-3); flex: none; }
+.imp-check { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); flex: none; transition: transform 0.2s, background 0.2s; }
+.imp-check.on { background: var(--green); color: #fff; transform: scale(1.1); }
+.imp-foot { position: sticky; bottom: -8px; display: flex; flex-direction: column; gap: 10px; }
+.imp-foot:empty { display: none; }
+.imp-foot .btn { box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.imp-wait { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 22px; color: var(--label-2); }
+.imp-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--fill); border-top-color: var(--accent); animation: imp-spin 0.8s linear infinite; }
+@keyframes imp-spin { to { transform: rotate(360deg); } }
+.imp-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 18px; text-align: center; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--accent) 6%, transparent); cursor: pointer; transition: background 0.15s, transform 0.15s; }
+.imp-drop.over { background: color-mix(in srgb, var(--accent) 16%, transparent); transform: scale(1.01); }
+.imp-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.imp-drop:focus-within { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.imp-drop-emoji { font-size: 38px; line-height: 1; }
+.imp-drop .muted { font-size: 13px; }
+.imp-own { font-size: 14px; }
+.imp-own summary, .imp-units summary { cursor: pointer; }
+.imp-own summary { color: var(--accent); font-weight: 500; }
+.imp-own ol { padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+.imp-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; }
+.imp-loading { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.imp-bounce { animation: imp-bounce 1.1s ease-in-out infinite; }
+@keyframes imp-bounce { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+.imp-card { display: flex; flex-direction: column; gap: 12px; }
+.imp-opt { gap: 10px; font-size: 14px; align-items: flex-start; cursor: pointer; }
+.imp-opt > span { flex: 1; min-width: 0; }
+.imp-box { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
+.imp-single { font-size: 14px; padding-inline: 4px; }
+.imp-need { box-shadow: inset 0 0 0 1.5px var(--orange); }
+.imp-units { margin-top: -6px; padding-inline-start: 30px; font-size: 13px; }
+.imp-units summary { color: var(--accent); }
+.imp-units ol { margin: 8px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }
+.imp-notes { margin: 0; padding-inline-start: 18px; font-size: 12px; color: var(--label-2); }
+@media (prefers-reduced-motion: reduce) { .imp-bounce, .imp-spin { animation: none; } }

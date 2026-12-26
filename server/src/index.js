@@ -3,8 +3,10 @@
 
 import { json, text, empty, fail, readJSON, withCors, preflight, HttpError } from './http.js';
 import { verifyGoogleIdToken, createSession, requireSession, requireAgent, bearer, randomToken, randomId, sha256 } from './auth.js';
-import { loadState, writeState, acceptState, mutateState, weeklyPlan, brief, listCourses, getCourse, calendar, applyProgress, applyTask, zonedNow } from './state.js';
+import { loadState, writeState, acceptState, mutateState, weeklyPlan, brief, listCourses, getCourse, calendar, applyProgress, applyTask, applyCourse, zonedNow } from './state.js';
 import { handleMcp } from './mcp.js';
+import { handleUniversity } from './university.js';
+import { readSyllabus } from './syllabus.js';
 
 const MAX_AGENT_TOKENS = 20;
 
@@ -70,7 +72,7 @@ async function route(request, env) {
 
     // ---------------------------------------------------------- session
     if (path === '/v1/auth/google' && method === 'POST') {
-        const { credential } = await readJSON(request, 16 * 1024);
+        const { credential } = await readJSON(request, 128 * 1024);
         const claims = await verifyGoogleIdToken(credential, env, now.getTime());
         const email = String(claims.email || '').slice(0, 200);
         const name = String(claims.name || '').slice(0, 200);
@@ -93,8 +95,17 @@ async function route(request, env) {
         return empty();
     }
 
+    // Public course data, no account needed. Its own limiter, so looking up courses never blocks sync.
+    if (path.startsWith('/v1/uni/') && method === 'GET') {
+        const { success = true } = await env.LOOKUP_LIMITER?.limit({ key: request.headers.get('cf-connecting-ip') || 'unknown' }) ?? {};
+        if (!success) fail(429, 'rate_limited', 'יותר מדי חיפושים, נסו שוב בעוד דקה');
+        return handleUniversity(path.slice('/v1/uni'.length), url.searchParams);
+    }
+
     if (path.startsWith('/v1/') && !path.startsWith('/v1/agent/')) {
         const user = await requireSession(request, env, now);
+
+        if (path === '/v1/import/syllabus' && method === 'POST') return json(await readSyllabus(env, user.id, await readJSON(request, 200 * 1024), now));
 
         if (path === '/v1/me' && method === 'GET') return json({ id: user.id, email: user.email, name: user.name });
 
@@ -139,6 +150,7 @@ async function route(request, env) {
                 env.DB.prepare('DELETE FROM agent_tokens WHERE user_id = ?').bind(user.id),
                 env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
                 env.DB.prepare('DELETE FROM states WHERE user_id = ?').bind(user.id),
+                env.DB.prepare('DELETE FROM ai_usage WHERE user_id = ?').bind(user.id),
                 env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
             ]);
             return empty();
@@ -169,9 +181,10 @@ async function route(request, env) {
         }
         if (method === 'POST') {
             if (agent.scope !== 'write') fail(403, 'read_only', 'לטוקן הזה יש הרשאת קריאה בלבד');
-            const body = await readJSON(request, 16 * 1024);
+            const body = await readJSON(request, 128 * 1024);
             if (sub === '/progress') return json(await mutateState(env.DB, agent.userId, (d, stamp) => applyProgress(d, body, stamp), now));
             if (sub === '/tasks') return json(await mutateState(env.DB, agent.userId, (d, stamp) => applyTask(d, body, stamp), now), 201);
+            if (sub === '/courses') return json(await mutateState(env.DB, agent.userId, (d, stamp) => applyCourse(d, body, stamp), now), 201);
         }
     }
 

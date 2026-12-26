@@ -5,6 +5,7 @@ import { mergeStates, applyCatalogUpdate } from './core/merge.js';
 import { genId, clone } from './core/util.js';
 import { DEMO_COURSES } from './demo.js';
 import { courseWeekNumber } from './core/semester.js';
+import { courseAdditions } from './core/lookup.js';
 
 export function createActions(store) {
     const findCourse = (draft, id) => draft.courses.find(c => c.id === id);
@@ -235,6 +236,44 @@ export function createActions(store) {
                 if (semester) Object.assign(d.semester, semester, { updatedAt: stamp });
                 if (pastDone) markPast(d, addedIds, pastDone, stamp);
                 return addedIds.length;
+            }, { snapshot: true });
+        },
+        /**
+         * New courses plus additions to existing ones (js/ui/import.js), as one undoable step.
+         * updates: [{ courseId, course }]; only what the course is missing is added.
+         */
+        importCourses(incoming, { updates = [], semester = null, pastDone = null, label = 'הוספת קורסים' } = {}) {
+            const next = normalizeState(incoming);
+            return store.commit(label, (d, stamp) => {
+                if (semester) Object.assign(d.semester, semester, { updatedAt: stamp });
+                const ids = next.courses.map(c => {
+                    d.courses.push({ ...clone(c), updatedAt: stamp });
+                    return c.id;
+                });
+                let completed = 0;
+                for (const { courseId, course } of updates) {
+                    const c = findCourse(d, courseId);
+                    if (!c) continue;
+                    const add = courseAdditions(c, course);
+                    const lists = Object.fromEntries(COLLECTIONS.map(k => [k, [
+                        ...c[k], ...(add[k] || []).map(x => ({ ...x, ...(c.source ? { local: true } : {}) })),
+                    ]]));
+                    const count = COLLECTIONS.reduce((n, k) => n + (add[k]?.length || 0), 0) + Object.keys(add.fields).length;
+                    if (!count) continue;
+                    const before = new Set(COLLECTIONS.flatMap(k => c[k].map(i => i.id)));
+                    const { course: merged } = normalizeCourse({ ...c, ...add.fields, grading: { ...c.grading, ...add.fields.grading }, ...lists }, new Set());
+                    Object.keys(c).forEach(k => delete c[k]);
+                    Object.assign(c, merged, { id: courseId });
+                    touch(c, stamp);
+                    if (pastDone) {
+                        for (const it of TRACKED.filter(k => k !== 'units').flatMap(k => c[k])) {
+                            if (!before.has(it.id) && it.date && it.date < pastDone) setProgress(d, c.id, it.id, { done: true }, stamp);
+                        }
+                    }
+                    completed++;
+                }
+                if (pastDone) markPast(d, ids, pastDone, stamp);
+                return { ids, completed };
             }, { snapshot: true });
         },
         mergeFrom(incoming, label = 'מיזוג נתונים') {

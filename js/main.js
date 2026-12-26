@@ -14,6 +14,7 @@ import { ui, persistUI } from './ui/uistate.js';
 import { confetti, praise, setCelebrations, anotherBoost } from './ui/fun.js';
 import { computeStreak } from './core/streak.js';
 import { accountSheet, agentSheet, calendarFeedSheet } from './ui/account.js';
+import { importSheet } from './ui/import.js';
 import { ACCENTS } from './core/schema.js';
 import { computeWeeklyPlan, isDone } from './core/planner.js';
 import { buildAgentJSON, buildAgentMarkdown } from './core/agent.js';
@@ -347,6 +348,7 @@ registerActions({
     'add-menu'(el) { app.flows.addMenu(el); },
     'add-course-menu'(el) { app.flows.addCourseMenu(el); },
     'course-new'() { courseSheet(app); },
+    'course-import'(el) { importSheet(app, { tab: el.dataset.tab || 'uni' }); },
     'course-edit'(el) { courseSheet(app, el.dataset.course); },
     'course-menu'(el) { app.flows.courseMenu(el, el.dataset.course); },
     'item-add'(el) { itemSheet(app, el.dataset.course, el.dataset.kind); },

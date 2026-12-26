@@ -11,6 +11,8 @@ src/index.js     router, sessions, state, agent tokens, agent REST API
 src/auth.js      Google ID token verification (JWKS), token hashing
 src/state.js     optimistic-concurrency storage + agent read/write operations
 src/mcp.js       MCP over Streamable HTTP (JSON-RPC)
+src/university.js  proxy to public university course pages (allowlisted endpoints)
+src/syllabus.js  syllabus text → course drafts with Workers AI, daily quotas
 src/http.js      JSON / CORS / body-limit helpers
 migrations/      D1 schema
 ```
@@ -26,6 +28,8 @@ npx wrangler@4 tail                                              # live logs
 ```
 
 Local development: `npx wrangler@4 d1 migrations apply academic-dashboard --local`, then `npx wrangler@4 dev`. The app accepts `http://localhost:*` origins, so point `API_BASE` in `js/config.js` at the dev server while testing (and add `http://localhost:8000` to the Google client's authorized origins to test sign-in).
+
+Workers AI has no local emulation: reading a syllabus in `wrangler dev` uses the account's real daily quota.
 
 Tests run in Node with no Cloudflare tooling (D1 is emulated with `node:sqlite`): `node --test tests/*.test.js` from the repo root.
 
