@@ -34,7 +34,21 @@ function gradeInput(courseId, itemId, value, label) {
         value="${value ?? ''}" data-change="grade" data-course="${courseId}" data-item="${itemId}" aria-label="${label}">`;
 }
 
+/** One line that places the student next to the syllabus. */
+function studyNote(now, c, semester) {
+    const late = now.late === 1 ? 'נשארה יחידה אחת להשלים' : `נשארו ${now.late} יחידות להשלים`;
+    const course = now.courseUnit && html`"${now.courseUnit.title}"`;
+    const text = {
+        before: () => `הקורס מתחיל ב${formatDate(courseStartDate(c, semester), 'weekday')}`,
+        track: () => 'בדיוק איפה שהקורס נמצא השבוע ✅',
+        late: () => (course ? html`הקורס כבר ב${course}. ${late}` : `לפי הסילבוס זה כבר היה אמור להסתיים. ${late}`),
+        ahead: () => (course ? html`הקדמת את הסילבוס 🚀<br>הקורס עוד ב${course}` : `הקדמת את הסילבוס 🚀 היחידה מתוכננת לשבוע ${now.unit.startWeek}`),
+    }[now.state];
+    return text ? html`<div class="row-sub" style="display:block;line-height:1.5">${text()}</div>` : '';
+}
+
 function overview(app, c, sum, today) {
+    const now = sum.studyNow;
     const g = sum.grade;
     const need = neededExamGrade(g, ui.targetGrade);
     const nextUp = [
@@ -61,30 +75,17 @@ function overview(app, c, sum, today) {
         <div class="split mt-24">
             <div>
                 <section class="section">
-                    ${sectionHead('🏃 קצב למידה', { trailing: paceChip(sum.pace) })}
+                    ${sectionHead('🏃 קצב למידה', { trailing: now.state === 'before' ? '' : paceChip(sum.pace) })}
                     <div class="list">
                         <div class="row">
                             <div class="icon-badge" style="--c: ${c.color}">${icon('unit')}</div>
                             <div class="row-main">
-                                <div class="row-sub">היחידה הפתוחה הבאה</div>
-                                <div class="row-title strong">${sum.currentUnit ? sum.currentUnit.title : sum.units.total ? 'סיימת את כל היחידות 🎉' : 'לא הוגדרו יחידות'}</div>
+                                <div class="row-sub">${now.unit ? (now.state === 'before' ? 'היחידה הבאה' : 'ללמוד עכשיו') : 'יחידות לימוד'}</div>
+                                <div class="row-title strong">${now.unit ? now.unit.title : now.state === 'done' ? 'סיימת את כל היחידות 🎉' : 'לא הוגדרו יחידות'}</div>
+                                ${studyNote(now, c, app.state.semester)}
                             </div>
-                            ${sum.currentUnit ? check({ done: false, action: 'item-toggle', data: { course: c.id, item: sum.currentUnit.id }, color: c.color }) : ''}
+                            ${now.unit ? check({ done: false, action: 'item-toggle', data: { course: c.id, item: now.unit.id }, color: c.color }) : ''}
                         </div>
-                        ${sum.pace.weekNum < 1 && c.units.length ? html`<div class="row">
-                            <div class="icon-badge" style="--c: var(--indigo)">${icon('target')}</div>
-                            <div class="row-main">
-                                <div class="row-sub">הקורס עוד לא התחיל</div>
-                                <div class="row-title strong">שבוע 1 מתחיל ב${formatDate(courseStartDate(c, app.state.semester), 'weekday')}</div>
-                            </div>
-                        </div>` : ''}
-                        ${sum.recommendedUnit && !isDone(app.state, c.id, sum.recommendedUnit.id) && c.units.some(u => u.endWeek >= sum.pace.weekNum) ? html`<div class="row">
-                            <div class="icon-badge" style="--c: var(--indigo)">${icon('target')}</div>
-                            <div class="row-main">
-                                <div class="row-sub">לפי הסילבוס, בשבוע ${sum.pace.weekNum} כדאי ללמוד את</div>
-                                <div class="row-title strong">${sum.recommendedUnit.title}</div>
-                            </div>
-                        </div>` : ''}
                     </div>
                 </section>
 

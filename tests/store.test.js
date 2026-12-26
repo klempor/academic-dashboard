@@ -195,13 +195,25 @@ test('a course already dragged into a later semester gets its week 1 back', () =
     const sum = () => courseSummary(store.state.courses.find(c => c.id === id), store.state, NOW);
     actions.addCourse({ name: 'קורס ב', code: '1', meetings: [{ title: 'm', date: '2027-03-10' }, { title: 'm', date: '2027-03-17' }] });
     assert.ok(sum().pace.weekNum < 1);
-    assert.equal(sum().recommendedUnit, null); // no "study chapter 1" before the course begins
+    assert.equal(sum().studyNow.state, 'before');
     assert.equal(runningSemester(store.state, INDEX, '2026-12-20'), null);
     assert.deepEqual(actions.restoreCourseStarts(INDEX).map(c => c.start), [SEM_A.startDate]);
     assert.equal(sum().pace.weekNum, 9);
-    assert.equal(sum().recommendedUnit.title, 'פרק 6');
+    assert.equal(sum().studyNow.state, 'late');
+    assert.equal(sum().studyNow.courseUnit.title, 'פרק 6');
     assert.deepEqual(actions.restoreCourseStarts(INDEX), []); // once
     assert.equal(runningSemester(store.state, INDEX, '2026-12-20').startDate, SEM_A.startDate);
     actions.setSemester(SEM_A);
     assert.equal(runningSemester(store.state, INDEX, '2026-12-20'), null);
+});
+
+test('what to study now follows the place next to the syllabus', () => {
+    const { store, actions } = fresh();
+    actions.setSemester(SEM_A); // NOW is week 9
+    const id = actions.addCourse({ name: 'x', units: [['א', 1, 5], ['ב', 6, 7], ['ג', 8, 9], ['ד', 10, 11]].map(([title, startWeek, endWeek]) => ({ title, startWeek, endWeek })) });
+    const course = () => store.state.courses.find(c => c.id === id);
+    const now = () => { const n = courseSummary(course(), store.state, NOW).studyNow; return [n.state, n.unit?.title, n.courseUnit?.title, n.late]; };
+    const seen = [now()];
+    for (const u of course().units) { actions.setDone(id, u.id, true); seen.push(now()); }
+    assert.deepEqual(seen, [['late', 'א', 'ג', 2], ['late', 'ב', 'ג', 1], ['track', 'ג', undefined, 0], ['ahead', 'ד', 'ג', 0], ['done', undefined, undefined, 0]]);
 });

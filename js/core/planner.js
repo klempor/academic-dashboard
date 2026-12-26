@@ -37,6 +37,21 @@ export function coursePace(course, state, today) {
     return { ...PACE.ON_TRACK, lagWeeks: 0, weekNum };
 }
 
+/**
+ * What to study now, and where that is next to the syllabus.
+ * state: empty | done | before | late | track | ahead. courseUnit: where the course is, when that's another unit.
+ */
+export function studyNow(course, state, pace) {
+    const open = course.units.filter(u => !isDone(state, course.id, u.id));
+    const unit = open[0] || null;
+    if (!unit) return { state: course.units.length ? 'done' : 'empty', unit, courseUnit: null, late: 0 };
+    const week = pace.weekNum;
+    const at = [...course.units].reverse().find(u => u.startWeek <= week && u.endWeek >= week) || null;
+    const late = open.filter(u => u.endWeek < week).length;
+    const key = week < 1 ? 'before' : late ? 'late' : unit.startWeek > week ? 'ahead' : 'track';
+    return { state: key, unit, courseUnit: at && at.id !== unit.id ? at : null, late };
+}
+
 /** Everything the UI shows about one course. */
 export function courseSummary(course, state, now = new Date()) {
     const today = todayISO(now);
@@ -46,7 +61,6 @@ export function courseSummary(course, state, now = new Date()) {
 
     const unitsDone = course.units.filter(u => done(u.id)).length;
     const currentUnit = course.units.find(u => !done(u.id)) || null;
-    const recommendedUnit = [...course.units].reverse().find(u => u.startWeek <= pace.weekNum) || null;
 
     const pointsDone = course.assignments.filter(a => done(a.id)).reduce((s, a) => s + (a.points || 0), 0);
     const pointsTotal = course.assignments.reduce((s, a) => s + (a.points || 0), 0);
@@ -67,7 +81,7 @@ export function courseSummary(course, state, now = new Date()) {
         pace,
         units: { done: unitsDone, total: course.units.length, pct: pct(unitsDone, course.units.length) },
         currentUnit,
-        recommendedUnit,
+        studyNow: studyNow(course, state, pace),
         points: {
             done: pointsDone,
             total: pointsTotal,
