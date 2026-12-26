@@ -44,7 +44,7 @@ export const sameCode = (a, b) => {
 };
 
 /** Open University assignments: ממ"ן 11, ממ"ח 01, מטלת אופ"ל 02, מטלה 03. */
-export const ASSIGNMENT = /(ממ"?ן|ממ"?ח|(?:מטלת\s+)?אופ"?ל|מטלה)\s*(?:מס'?\s*)?(\d{1,2})(?![\d./])/g;
+export const ASSIGNMENT = /(ממ"?ן|ממ"?ח|(?:מטלת\s+)?אופ"?ל|מטלה)\s*(?:מס'?\s*)?(\d{1,2})(?!\d|[./]\s?\d)/g;
 export const assignmentKind = k => (/ן$/.test(k) ? 'ממ"ן' : /ח$/.test(k) ? 'ממ"ח' : /ל$/.test(k) ? 'מטלת אופ"ל' : 'מטלה');
 /** 'ממ״ן 11 (תכנות)' and 'ממ"ן 11' are the same assignment. */
 export function assignmentKey(title) {
@@ -92,11 +92,18 @@ export function expandWeekly(slot, startDate, endDate) {
 
 /**
  * The booklet's meeting weeks × the study group's day and hour → dated meetings.
+ * A date or an hour the schedule itself states wins, and needs no group.
  * Meetings that would fall on a holiday are returned in `skipped`.
  */
-export function groupMeetings(meetingWeeks, group) {
+export function groupMeetings(meetingWeeks, group = null) {
     const dates = [], skipped = [];
     for (const w of meetingWeeks || []) {
+        if (w.date) {
+            const slot = group?.slots.find(s => s.day === weekdayOf(w.date)) || group?.slots[0];
+            dates.push({ date: w.date, time: w.time || slot?.time || '', endTime: w.time ? w.endTime || '' : slot?.endTime || '', location: slot?.location || '' });
+            continue;
+        }
+        if (!group) continue;
         for (const slot of group.slots) {
             const date = addDays(startOfWeek(w.start), slot.day);
             if (date < w.start) continue; // the semester opened mid-week, after this day
@@ -114,6 +121,9 @@ export function groupText(g) {
     return [when, g.teachers, g.place, g.code && `קבוצה \u2066${g.code.replace(/-/g, '\u2011')}\u2069`].filter(Boolean).join(' · ');
 }
 
+/** Meetings whose day or hour the schedule leaves to the study group. */
+export const needsGroup = draft => !!draft.meetingWeeks?.some(w => !w.date || !w.time);
+
 /** Groups that meet, by kind label and in teaching order: [{ label, kind, options }] */
 export function groupChoices(draft) {
     const order = { lecture: 0, tutorial: 1, lab: 2, meeting: 3 };
@@ -121,7 +131,7 @@ export function groupChoices(draft) {
     for (const g of draft.groups) {
         if (!g.slots.length && !g.dates.length) continue;
         // Open University: hours alone say nothing until the booklet tells which weeks have a meeting.
-        if (!g.dates.length && draft.meetingWeeks && !draft.meetingWeeks.length) continue;
+        if (!g.dates.length && draft.meetingWeeks && !needsGroup(draft)) continue;
         if (!map.has(g.label)) map.set(g.label, { label: g.label, kind: g.kind, options: [] });
         map.get(g.label).options.push(g);
     }
@@ -445,7 +455,7 @@ export function openuDraft(coursePage, code, semester, community = [], groupsPag
         })), ...openuGroups(groupsPage, code).filter(g => !community.some(c => String(c.entry.group || '').split('-').at(-1) === g.code))],
         units, meetings: [], assignments: pick('assignments'), exams: pick('exams'),
         links: [{ title: 'אתר הקורס בקטלוג', url: `https://www.openu.ac.il/courses/${code}.htm`, icon: 'globe' }],
-        notes: full ? ['לוח הזמנים והמטלות הגיעו ממאגר הקורסים של סמי. כדאי להשוות לחוברת שלכם'] : units.length ? ['חלוקת הנושאים לשבועות משוערת, עד שתצורף חוברת הקורס'] : [],
+        notes: full ? ['לוח הזמנים והמטלות הגיעו ממאגר הקורסים של סמי. כדאי להשוות ללוח הזמנים שבאתר הקורס'] : units.length ? ['חלוקת הנושאים לשבועות משוערת, עד שתצורף חוברת הקורס'] : [],
         weekly: false, needsBooklet: !full?.assignments?.length,
     };
 }
@@ -498,6 +508,7 @@ export function draftToCourse(draft, picked = [], appSemester = null) {
     for (const [label, dates] of byLabel) {
         sortBy(dates, d => `${d.date} ${d.time}`).forEach((d, i) => meetings.push({ title: `${label} ${i + 1}`, ...d }));
     }
+    if (!byLabel.has('מפגש')) groupMeetings(draft.meetingWeeks).dates.forEach((d, i) => meetings.push({ title: `מפגש ${i + 1}`, type: 'meeting', ...d }));
     const lead = groups.find(g => g.kind === 'lecture');
     return {
         name: draft.name,
@@ -542,6 +553,11 @@ export function courseAdditions(course, incoming, { replaceUnits = false } = {})
             const a = (incoming.assignments || []).find(i => same(x, i));
             const add = { ...(a && !x.date && a.date ? { date: a.date } : {}), ...(a && !x.points && a.points ? { points: a.points } : {}) };
             return Object.keys(add).length ? [{ id: x.id, ...add }] : [];
+        }),
+        /** Assignments whose date differs from the student's; reported, never changed silently. */
+        moved: known.assignments.flatMap(x => {
+            const a = (incoming.assignments || []).find(i => same(x, i));
+            return a?.date && x.date && a.date !== x.date ? [{ id: x.id, title: x.title, from: x.date, to: a.date }] : [];
         }),
         meetings: (incoming.meetings || []).filter(m => !known.meetings.some(x => x.date === m.date && (!m.time || !x.time || x.time === m.time))),
         assignments: (incoming.assignments || []).filter(a => !known.assignments.some(x => same(x, a))),

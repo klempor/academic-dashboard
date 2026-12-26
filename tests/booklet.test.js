@@ -141,3 +141,102 @@ test('long documents keep the lines with dates and assignments', () => {
     const out = S.condense(text);
     assert.ok(out.length <= S.MAX_SYLLABUS_CHARS && out.startsWith('כותרת הקורס') && out.includes('5.6.2027'));
 });
+
+// ------------------------------------------------------------------ schedules without a booklet
+
+// The layout of "לוח זמנים ופעילויות": unit numbers only, the heading split over two rows and repeated.
+const SCHEDULE_HEAD = [['', '', '', '', 'תאריך אחרון למשלוח'], ['שבוע\nהלימוד', 'תאריכי שבוע הלימוד', 'יחידת הלימוד\nהמומלצת', 'מפגשי ההנחיה*', 'הממ"ן\n(למנחה)']];
+const SCHEDULE = [
+    ...SCHEDULE_HEAD,
+    ['1', '30.10.2026-25.10.2026', '1', '', ''],
+    ['2', '06.11.2026-01.11.2026', '1', '1', ''],
+    ['3', '13.11.2026-08.11.2026', '2,1', '', 'ממ"ן 01\n08.11.2026'],
+    ...SCHEDULE_HEAD,
+    ['4', '20.11.2026-15.11.2026\n)ב-ו חנוכה(', '2', '2', ''],
+    ['5', '27.11.2026-22.11.2026', '4', '', 'ממ"ן 02\n22.11.2026'],
+    ['מועדי בחינות הגמר יפורסמו בנפרד'],
+];
+const brief = d => ({ units: d.units.map(u => [u.title, u.startWeek, u.endWeek]), due: d.assignments.map(a => [a.title, a.date]) });
+
+test('schedule file: unit numbers become one entry each, named by the catalog when they match', () => {
+    const d = B.parseBooklet({ text: 'לוח זמנים ופעילויות (20604 /2027א)\nהממ"ן', rows: SCHEDULE });
+    assert.equal(d.code, '20604');
+    assert.deepEqual(d.term, { year: 2027, term: 'a' });
+    assert.equal(d.scheduleOnly, true);
+    assert.deepEqual(brief(d), {
+        units: [['יחידה 1', 1, 3], ['יחידה 2', 3, 4], ['יחידה 4', 5, 5]],
+        due: [['ממ"ן 01', '2026-11-08'], ['ממ"ן 02', '2026-11-22']],
+    });
+    assert.deepEqual(d.meetingWeeks.map(m => m.week), [2, 4]);
+    const catalog = topics => ({ name: 'מודלים', credits: 4, links: [], groups: [], units: topics.map(title => ({ title, startWeek: 1, endWeek: 1 })) });
+    assert.deepEqual(B.mergeBooklet(d, catalog(['אוטומטים', 'דקדוקים', 'כריעות'])).units.map(u => u.title), ['יחידה 1 · אוטומטים', 'יחידה 2 · דקדוקים', 'יחידה 4 · כריעות']);
+    assert.deepEqual(B.mergeBooklet(d, catalog(['אוטומטים', 'דקדוקים'])).units.map(u => u.title), ['יחידה 1', 'יחידה 2', 'יחידה 4']);
+});
+
+test('schedule table: start dates only, a number under a ממ"ן column, no heading row', () => {
+    const d = B.parseBooklet({ text: 'לוח זמנים 2025א ממ"ן', rows: [
+        ['שבוע', 'תאריך התחלה', 'נושא', 'ממ"ן', 'תאריך הגשה'],
+        ['1', '3.11', 'מבוא', '', ''], ['2', '10.11', 'שפות', '11', '24.11'], ['3', '17.11', 'דקדוקים', '', ''], ['4', '24.11', 'מכונות', '12', '5.1'],
+    ] });
+    assert.deepEqual(brief(d), { units: [['מבוא', 1, 1], ['שפות', 2, 2], ['דקדוקים', 3, 3], ['מכונות', 4, 4]], due: [['ממ"ן 11', '2024-11-24'], ['ממ"ן 12', '2025-01-05']] });
+    assert.equal(d.semester.endDate, '2025-01-05'); // the last deadline is after the last listed week
+    assert.equal(B.bookletIsOld(d, '2024-12-20'), false);
+
+    const bare = B.parseBooklet({ text: '', rows: [1, 2, 3, 4].map(n => [`שבוע ${n}`, `${n * 7}.3.2027`, `נושא ${n} בקורס`, n === 3 ? 'ממ"ן 11 28.3.2027' : '']) }, { openu: true });
+    assert.deepEqual(brief(bare).due, [['ממ"ן 11', '2027-03-28']]);
+    assert.equal(bare.units.length, 4);
+});
+
+test('forum message: a line per week, deadlines in words, dates without a year', () => {
+    const d = B.parseBooklet({ text: `שלום לכולם, להלן לוח הזמנים בקורס 20604 לסמסטר 2025א:
+שבוע 1 (3.11-8.11): פרק 1 - אוטומטים סופיים
+שבוע 2 (10-15.11): פרק 1, סעיפים 1.2-1.4
+שבוע 3 (17.11-22.11): פרק 2 - דקדוקים. הגשת ממ"ן 11 עד 24.11
+שבוע 4 (24.11-29.11): פרק 3, מפגש
+ממ"ן 12 - להגשה עד 8.12.24 (משקל 4 נקודות)
+ממ"ן 13 להגשה עד יום ראשון, 5 בינואר
+בחינה: מועד א' 5.2.2025, מועד ב' 12.3.2025` });
+    assert.equal(d.code, '20604');
+    assert.deepEqual(brief(d), {
+        units: [['פרק 1 - אוטומטים סופיים', 1, 1], ['פרק 1, סעיפים 1.2-1.4', 2, 2], ['פרק 2 - דקדוקים', 3, 3], ['פרק 3', 4, 4]],
+        due: [['ממ"ן 11', '2024-11-24'], ['ממ"ן 12', '2024-12-08'], ['ממ"ן 13', '2025-01-05']],
+    });
+    assert.equal(d.assignments[1].points, 4);
+    assert.deepEqual(d.meetingWeeks.map(m => m.week), [4]);
+    assert.deepEqual(d.exams.map(e => [e.moed, e.date]), [['א', '2025-02-05'], ['ב', '2025-03-12']]);
+});
+
+test('forum message: deadlines only, and the year comes from the course being completed', () => {
+    const d = B.parseBooklet({ text: 'היי, המועדים:\nממ"ן 11 - 24/11\nממ"ן 12 - 8/12\nממ"ן 13 - 5/1\nבהצלחה!' }, { openu: true, near: '2026-10-25' });
+    assert.deepEqual(brief(d).due, [['ממ"ן 11', '2026-11-24'], ['ממ"ן 12', '2026-12-08'], ['ממ"ן 13', '2027-01-05']]);
+    const merged = B.mergeBooklet(d, { name: 'x', links: [], units: [{ title: 'נושא', startWeek: 1, endWeek: 1 }] });
+    assert.equal(merged.estimatedUnits, true);
+    // One postponed deadline is enough when the student is completing an Open University course.
+    const one = { text: 'ההגשה של ממ"ן 12 נדחתה ל-15.12.2026.' };
+    assert.deepEqual(brief(B.parseBooklet(one, { openu: true })).due, [['ממ"ן 12', '2026-12-15']]);
+    assert.equal(B.parseBooklet(one), null);
+});
+
+test('a schedule that states its own meeting hours needs no study group', () => {
+    const d = B.parseBooklet({ text: `שבוע 1 (3.11.2024-8.11.2024): מבוא
+שבוע 2 (10.11.2024-15.11.2024): שפות
+מפגש 1: 5.11.2024 בשעה 18:00-21:00
+ממ"ן 11 עד 24.11.2024
+ממ"ן 12 עד 8.12.2024` });
+    assert.equal(L.needsGroup(d), false);
+    const c = L.draftToCourse(d, [], { startDate: '2024-11-03', endDate: '2025-01-31' });
+    assert.deepEqual(c.meetings.map(m => [m.date, m.time, m.endTime]), [['2024-11-05', '18:00', '21:00']]);
+});
+
+test('syllabi of other universities are not taken for Open University schedules', () => {
+    const weeks = Array.from({ length: 6 }, (_, i) => `שבוע ${i + 1}: נושא מספר ${i + 1} בקורס`).join('\n');
+    const intro = 'האוניברסיטה העברית בירושלים\nסילבוס: אלגברה לינארית 80134\n'.padEnd(450, 'תיאור הקורס ומטרותיו ');
+    assert.equal(B.parseBooklet({ text: `${intro}\n${weeks}\nספר: אלגברה לינארית, האוניברסיטה הפתוחה\nמטלה 1 12.4.2027\nמטלה 2 19.4.2027` }), null);
+    assert.equal(B.parseBooklet({ text: `${intro}\n${weeks}\nפרויקט מממן ומחקר במחשבים\nמטלה 1 12.4.2027\nמטלה 2 19.4.2027` }), null);
+});
+
+test('completing a course reports a different deadline instead of changing it', () => {
+    const course = { units: [], meetings: [], exams: [], links: [], assignments: [{ id: 'a', title: 'ממ"ן 11', date: '2026-11-24', points: 5 }] };
+    const add = L.courseAdditions(course, { assignments: [{ title: 'ממ"ן 11', date: '2026-12-01' }] });
+    assert.deepEqual([add.moved, add.filled, add.assignments], [[{ id: 'a', title: 'ממ"ן 11', from: '2026-11-24', to: '2026-12-01' }], [], []]);
+});

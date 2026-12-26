@@ -71,7 +71,7 @@ const parse = s => { try { const v = JSON.parse(s); return isObj(v) ? v : null; 
 // ------------------------------------------------------------------ verification
 
 const DATE_IN_TEXT = /(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{4}|\d{2}))?/g;
-const MONTHS = ['ינואר', 'פברואר', 'מר[ץס]', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+export const MONTHS = ['ינואר', 'פברואר', 'מר[ץס]', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
 /** Every day-month mentioned in the text, as "MM-DD" (and with the year when written). */
 export function datesInText(text) {
@@ -204,7 +204,7 @@ function lineText(pieces, size) {
     const rtl = pieces.some(p => HEB.test(p.s));
     let order = sortBy(pieces, p => p.x);
     if (rtl) {
-        order.reverse();
+        order = joinNumbers(order, size).reverse();
         // Latin phrases inside a Hebrew line still read left to right.
         const out = [];
         for (let i = 0; i < order.length; i++) {
@@ -218,6 +218,18 @@ function lineText(pieces, size) {
         order = out;
     }
     return joinPieces(order, size).replace(/[ \t]+/g, ' ').trim();
+}
+
+/** A date drawn in several pieces ("09", ".", "11.25") is one left-to-right number. Takes pieces by x. */
+function joinNumbers(order, size) {
+    const out = [];
+    for (let i = 0; i < order.length; i++) {
+        let j = i;
+        while (/^\s*[\d./:]+\s*$/.test(order[j].s) && order[j + 1] && /^\s*[\d./:]+\s*$/.test(order[j + 1].s) && order[j + 1].x - order[j].end < size * 0.3) j++;
+        const s = order.slice(i, j + 1).map(p => p.s.trim()).join('');
+        if (j > i && /^\d{1,4}(?:[./:]\d{1,4})+$/.test(s)) { out.push({ s, x: order[i].x, end: order[j].end }); i = j; } else out.push(order[i]);
+    }
+    return out;
 }
 
 /** Wide gaps are table columns; small ones are spaces the file left out. */

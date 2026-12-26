@@ -21,10 +21,11 @@ export async function readDocument(file, onProgress = () => {}) {
     const name = (file.name || '').toLowerCase();
     if (file.type === 'application/pdf' || name.endsWith('.pdf')) return readPDF(file, onProgress);
     if (file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(name)) return ocr([await imageCanvas(file)], onProgress);
-    if (name.endsWith('.docx')) return { text: await readDocx(file), ocr: false };
-    if (/\.html?$/.test(name)) return { text: new DOMParser().parseFromString(await file.text(), 'text/html').body.textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n'), ocr: false };
+    if (name.endsWith('.docx')) { const xml = await docxXML(file); return { text: docxText(xml), rows: docxRows(xml), ocr: false }; }
+    if (/\.html?$/.test(name)) return { ...readHTML(await file.text()), ocr: false };
     if (file.type.startsWith('text/') || /\.(txt|md|csv|json)$/.test(name)) return { text: await file.text(), ocr: false };
     if (name.endsWith('.doc')) throw new Error('קובצי Word ישנים (.doc) לא נתמכים. שמרו כ-PDF או כ-docx ונסו שוב');
+    if (/\.(xlsx?|ods)$/.test(name)) throw new Error('קובץ אקסל לא נתמך, אבל אפשר לסמן בו את הטבלה, להעתיק ולהדביק בתיבת הטקסט');
     throw new Error('סוג הקובץ לא נתמך. אפשר PDF, Word, תמונה או טקסט');
 }
 
@@ -116,8 +117,20 @@ async function ocr(canvases, onProgress) {
 
 // ------------------------------------------------------------------ Word
 
+/** Web page or pasted rich text → text and table cells. */
+export function readHTML(source) {
+    const body = new DOMParser().parseFromString(source, 'text/html').body;
+    body.querySelectorAll('script,style').forEach(el => el.remove());
+    body.querySelectorAll('br').forEach(el => el.replaceWith('\n'));
+    const rows = [...body.querySelectorAll('tr')].filter(tr => !tr.querySelector('table'))
+        .map(tr => [...tr.cells].map(td => td.textContent.replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()));
+    body.querySelectorAll('p,div,li,tr,h1,h2,h3,h4').forEach(el => el.append('\n'));
+    body.querySelectorAll('td,th').forEach(el => el.append(' '));
+    return { rows, text: body.textContent.replace(/[ \t\u00a0]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim() };
+}
+
 /** A .docx is a ZIP; read word/document.xml with the browser's own inflate. */
-export async function readDocx(file) {
+async function docxXML(file) {
     const bad = () => new Error('לא הצלחתי לפתוח את קובץ ה-Word. שמרו כ-PDF ונסו שוב');
     const buf = await file.arrayBuffer();
     const view = new DataView(buf);
@@ -135,12 +148,14 @@ export async function readDocx(file) {
             const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
             const data = new Blob([new Uint8Array(buf, start, size)]);
             const xml = method === 0 ? await data.text() : await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-            return docxText(xml);
+            return xml;
         }
         at += 46 + nameLen + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
     }
     throw bad();
 }
+
+export const docxRows = xml => [...xml.matchAll(/<w:tr[ >][\s\S]*?<\/w:tr>/g)].map(r => [...r[0].matchAll(/<w:tc[ >][\s\S]*?<\/w:tc>/g)].map(c => docxText(c[0].replace(/<\/w:tc>$/, ''))));
 
 export function docxText(xml) {
     return xml
