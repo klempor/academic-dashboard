@@ -8,7 +8,7 @@
 import { addDays, diffDays, isValidISODate, startOfWeek } from './dates.js';
 import { sortBy } from './util.js';
 import { ASSIGNMENT, assignmentKind } from './lookup.js';
-import { MONTHS, pdfItemsToText } from './syllabus.js';
+import { MONTHS, cleanSource, pdfItemsToText } from './syllabus.js';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -87,7 +87,7 @@ export function tableRows(items, rules) {
 }
 
 /** Rows of a table pasted from a web page or read from Word: cells split by tabs or " | ". */
-export const textRows = text => String(text || '').split(/\r?\n/).map(l => l.split(/\t| \| /).map(c => c.trim())).filter(r => r.length >= 3);
+export const textRows = text => String(text || '').split(/\r?\n/, 5000).map(l => l.split(/\t| \| /).map(c => c.trim())).filter(r => r.length >= 3);
 
 // ------------------------------------------------------------------ small readers
 
@@ -221,7 +221,7 @@ const TRIGGER = /(?:[\s,.;:(+–-]*(?:יש\s+ל?הגיש|להגיש|הגשת|ה�
 
 export function parseLines(text, yearFor) {
     const weeks = [], due = [], meetings = [], exams = [];
-    const lines = fullRanges(numericMonths(text)).split('\n').map(l => l.replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim());
+    const lines = fullRanges(numericMonths(text)).split('\n', 5000).map(l => l.replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim());
     // "3.11-8.11: פרק 1", "1 3.11-8.11 פרק 1" (a table read by OCR)
     const bare = new RegExp(`^[•●▪*·\\s]*(?:(\\d{1,2})[.)]?\\s+)?(?=\\(?${SPAN.source.slice(3)})`);
     let week = null;
@@ -312,8 +312,9 @@ function requiredPoints(text) {
 
 // ------------------------------------------------------------------ booklet → draft
 
+const MAX_ROWS = 1500, MAX_ITEMS = 80; // far above any real course
 const CODE = /(?<![\d./-])(\d{5})(?![\d./-])/;
-export const courseCodeIn = (text, name = '') => /הקורס:?\s*(\d{5})/.exec(text)?.[1] || CODE.exec(name)?.[1] || CODE.exec(text.slice(0, 1500))?.[1] || '';
+export const courseCodeIn = (text, name = '') => /הקורס:? ?(\d{5})/.exec(cleanSource(text))?.[1] || CODE.exec(name)?.[1] || CODE.exec(text.slice(0, 1500))?.[1] || '';
 
 /** "2025א", "א2025", "סמסטר א' 2024-25" */
 function termIn(t) {
@@ -334,8 +335,9 @@ const termOf = start => {
  * @returns a draft (js/core/lookup.js), or null when there is no Open University schedule here
  */
 export function parseBooklet({ text, rows = [], name = '' }, { openu = false, near = '' } = {}) {
-    const t = tidy(text);
-    const file = tidy(name).replace(/\.\w+$/, '').replace(/_/g, ' ');
+    const t = tidy(cleanSource(text));
+    rows = rows.slice(0, MAX_ROWS).map(r => r.slice(0, 20).map(c => cleanSource(String(c ?? '').slice(0, 1000))));
+    const file = tidy(cleanSource(name).slice(0, 200)).replace(/\.\w+$/, '').replace(/_/g, ' ');
     // Syllabi of other universities often list a textbook published by the Open University, so its
     // name counts only at the top; ממ"ן and ממ"ח are used nowhere else.
     if (!openu && !/ממ"[ןח]|(?<![א-ת])ממ[ןח](?![א-ת])|מטלת\s+מנ?חה/.test(t) && !/האו?נ?יברסיטה\s+הפתוחה/.test(t.slice(0, 400))) return null;
@@ -427,7 +429,8 @@ export function parseBooklet({ text, rows = [], name = '' }, { openu = false, ne
     return {
         institution: 'openu', code, name: title || (code ? `קורס ${code}` : 'קורס חדש'), credits: null, instructor: '', examWeight: null,
         minRequiredPoints: requiredPoints(t.slice(0, t.search(HEADER) < 0 ? 40000 : t.search(HEADER))),
-        semesterName: '', semester, term, groups: [], meetingWeeks, units, meetings: [], assignments, exams, links: [], notes, weekly: false,
+        semesterName: '', semester, term, groups: [], meetingWeeks: meetingWeeks.slice(0, MAX_ITEMS), units: units.slice(0, MAX_ITEMS), meetings: [],
+        assignments: assignments.slice(0, MAX_ITEMS), exams: exams.slice(0, 10), links: [], notes, weekly: false,
         booklet: true, scheduleOnly: !full,
     };
 }

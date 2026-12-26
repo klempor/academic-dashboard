@@ -60,15 +60,30 @@ export function extractJSON(text) {
             stack.pop();
             depth--;
             if (!depth) return parse(s.slice(start, i + 1));
-            lastSafe = { end: i + 1, close: [...stack].reverse().join('') };
+            lastSafe = { end: i + 1, depth };
         }
     }
     // Ran out of tokens mid-way: keep everything up to the last complete item.
-    return lastSafe ? parse(s.slice(start, lastSafe.end) + lastSafe.close) : null;
+    return lastSafe ? parse(s.slice(start, lastSafe.end) + stack.slice(0, lastSafe.depth).reverse().join('')) : null;
 }
 const parse = s => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch { return null; } };
 
 // ------------------------------------------------------------------ verification
+
+const MAX_SOURCE = 400_000; // the longest real booklets are about 130,000 characters
+const MAX_LINE = 2000;
+
+/**
+ * Text of an untrusted document, before any pattern runs on it. Long runs of spaces and endless
+ * lines are what make patterns crawl; invisible and direction-changing characters can make a date
+ * look different on screen from what is saved.
+ */
+export function cleanSource(text) {
+    return String(text ?? '').slice(0, MAX_SOURCE)
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+        .replace(/\r\n?/g, '\n').replace(/[^\S\n\t]+/g, ' ').replace(/\t{12,}/g, '\t'.repeat(12)).replace(/\n(?:[ \t]*\n){2,}/g, '\n\n')
+        .split('\n').map(l => l.slice(0, MAX_LINE)).join('\n');
+}
 
 const DATE_IN_TEXT = /(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{4}|\d{2}))?/g;
 export const MONTHS = ['ינואר', 'פברואר', 'מר[ץס]', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
@@ -82,7 +97,7 @@ export function datesInText(text) {
         if (y) found.add(`${y < 100 ? 2000 + y : y}-${md}`);
         else found.add(md);
     };
-    const s = String(text || '');
+    const s = cleanSource(text);
     for (const m of s.matchAll(DATE_IN_TEXT)) add(+m[1], +m[2], +m[3] || 0);
     for (const m of s.matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) add(+m[3], +m[2], +m[1]);
     MONTHS.forEach((name, i) => {

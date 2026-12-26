@@ -70,7 +70,7 @@ function overview(app, c, sum, today) {
                             </div>
                             ${sum.currentUnit ? check({ done: false, action: 'item-toggle', data: { course: c.id, item: sum.currentUnit.id }, color: c.color }) : ''}
                         </div>
-                        ${sum.recommendedUnit ? html`<div class="row">
+                        ${sum.recommendedUnit && c.units.some(u => u.endWeek >= sum.pace.weekNum) ? html`<div class="row">
                             <div class="icon-badge" style="--c: var(--indigo)">${icon('target')}</div>
                             <div class="row-main">
                                 <div class="row-sub">לפי הסילבוס, בשבוע ${sum.pace.weekNum} כדאי ללמוד את</div>

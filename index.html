@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <!-- What the page may load and talk to. The hashes are of the two inline scripts below; tests/security.test.js checks them. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cseq7d9+rlvGs110SZJxeMG9iwE8x3OKOaShYuzX+as=' 'sha256-EndYK0rf5UNlaERXKfmv03SWOyeTBUSszLznvTktfR0=' 'wasm-unsafe-eval' blob: https://accounts.google.com/gsi/client https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/; worker-src 'self' blob:; connect-src 'self' https://semi-api.semi-api.workers.dev https://raw.githubusercontent.com/klempor/academic-dashboard/ https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/ data: blob:; img-src 'self' data: blob: https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>סמי · החבר שלך לסמסטר</title>
     <meta name="description" content="סמי, החבר שלך לסמסטר: יחידות לימוד, מטלות, מפגשים ובחינות של כל הקורסים במקום אחד, עם קצב למידה, מחשבון ציונים, ייצוא ליומן ותמונת מצב לסוכני AI.">

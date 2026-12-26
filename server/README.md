@@ -27,7 +27,7 @@ npx wrangler@4 deploy                                            # deploy
 npx wrangler@4 tail                                              # live logs
 ```
 
-Local development: `npx wrangler@4 d1 migrations apply academic-dashboard --local`, then `npx wrangler@4 dev`. The app accepts `http://localhost:*` origins, so point `API_BASE` in `js/config.js` at the dev server while testing (and add `http://localhost:8000` to the Google client's authorized origins to test sign-in).
+Local development: `npx wrangler@4 d1 migrations apply academic-dashboard --local`, then `npx wrangler@4 dev`. The app accepts `http://localhost:*` origins, so point `API_BASE` in `js/config.js`, and the same address in the Content-Security-Policy of `index.html`, at the dev server while testing (and add `http://localhost:8000` to the Google client's authorized origins to test sign-in).
 
 Workers AI has no local emulation: reading a syllabus in `wrangler dev` uses the account's real daily quota.
 

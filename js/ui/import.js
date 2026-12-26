@@ -81,7 +81,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             <span class="row-main"><span class="row-title strong">כל קורסי החובה של התואר שלי</span><span class="row-sub">בוחרים תואר ושנה, וסמי מביא את כולם בבת אחת</span></span>
             ${icon('chevron-forward', 'chevron')}
         </button>` : ''}
-        ${st.uni === 'openu' ? html`${bookletDrop('📘', 'יש לי חוברת קורס או לוח זמנים', 'או רק קובץ לוח זמנים. סמי ימלא שבועות לימוד, ממ״נים ומועדי הגשה. PDF או Word, בלי להתחבר')}
+        ${st.uni === 'openu' ? html`${bookletDrop('📘', 'יש לי חוברת קורס או לוח זמנים', 'או רק קובץ לוח זמנים. סמי ימלא שבועות לימוד, ממ״נים ומועדי הגשה. PDF, Word או צילום מסך, בלי להתחבר')}
         <button type="button" class="link-btn" data-imp="tab" data-v="file" style="align-self:flex-start">💬 פרסמו את הלו״ז בפורום? מדביקים את ההודעה כאן</button>
         <div class="section-label" style="margin:0">אין עדיין לוח זמנים? מתחילים מהקטלוג</div>` : ''}
         <div class="search">
@@ -126,7 +126,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             <input type="file" accept="${ACCEPT}" multiple data-imp-file>
             <span class="imp-drop-emoji" aria-hidden="true">📄</span>
             <strong>${openu() ? 'בחירת חוברת הקורס או קובץ לוח זמנים' : 'בחירת סילבוס, לוח זמנים או צילום מסך'}</strong>
-            <span class="muted">${openu() ? 'PDF או Word. אפשר גם כמה קבצים יחד, למשל לוח זמנים וממ״נים' : 'PDF, Word, תמונה או טקסט. אפשר גם לגרור לכאן, וכמה קבצים יחד'}</span>
+            <span class="muted">${openu() ? 'PDF, Word או צילום מסך. אפשר גם כמה קבצים יחד, למשל לוח זמנים וממ״נים' : 'PDF, Word, תמונה או טקסט. אפשר גם לגרור לכאן, וכמה קבצים יחד'}</span>
         </label>
         ${openu() ? whereBooklet : ''}
         <div class="field">
@@ -200,14 +200,21 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     const courseOf = d => {
         const manual = manualGroup(d);
         const draft = { ...d.draft, groups: manual ? [...d.draft.groups, manual] : d.draft.groups };
-        for (const kind of ['assignments', 'exams']) draft[kind] = d.draft[kind].filter((_, i) => !d.off.has(`${kind}${i}`));
+        for (const kind of ['assignments', 'exams', 'links']) draft[kind] = d.draft[kind].filter((_, i) => !d.off.has(`${kind}${i}`));
         if (d.off.has('meetings')) draft.meetings = [];
         if (d.off.has('units')) draft.units = [];
         return draftToCourse(draft, picksOf(d), st.adopt ? { ...app.state.semester, ...st.adopt } : app.state.semester);
     };
 
+    /** Every date is behind us: a course already finished, or the wrong year's file. */
+    const allPast = () => st.drafts.every(d => bookletIsOld(d.draft, today));
+    /** The year is shown when it isn't obvious, as in last year's schedule. */
+    const dateText = date => `${formatDate(date, 'weekdayShort')}${Math.abs(diffDays(today, date)) > 200 ? `/${date.slice(0, 4)}` : ''}`;
+
     const reviewView = () => {
-        const past = st.drafts.some(d => { const c = courseOf(d); return [...c.meetings, ...c.assignments].some(i => i.date && i.date < today); });
+        const dated = st.drafts.flatMap(d => { const c = courseOf(d); return [...c.meetings, ...c.assignments, ...c.exams].filter(i => i.date); });
+        const past = dated.filter(i => i.date < today).length;
+        const over = allPast();
         return html`<div class="vstack gap-16">
             <button type="button" class="link-btn imp-back" data-imp="back">${icon('chevron-back', 'icon-sm')} חזרה</button>
             <p class="muted" style="margin:0">${st.drafts.some(d => !d.draft.fixedGroups && choicesOf(d).length)
@@ -215,7 +222,9 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             ${st.failed?.length ? html`<div class="banner" style="--c: var(--orange)">${icon('alert')}<span>${st.failed.join(' · ')}</span></div>` : ''}
             ${st.drafts.map(draftCard)}
             ${st.semChoice ? html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-sem ${st.adopt ? 'checked' : ''}> <span>להגדיר את הסמסטר באפליקציה: ${st.semChoice.name} (${formatDate(st.semChoice.startDate, 'short')}–${formatDate(st.semChoice.endDate, 'short')})</span></label>` : ''}
-            ${past ? html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-past ${st.pastDone ? 'checked' : ''}> <span>לסמן כבוצע את מה שכבר עבר, כדי להתחיל נקי</span></label>` : ''}
+            ${past ? html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-past ${st.pastDone ? 'checked' : ''}> <span>${over
+                ? html`<strong>כבר סיימתי את הקורס הזה.</strong> כל התאריכים בקובץ עברו, אז הכול יסומן כבוצע, כולל כל הנושאים`
+                : `לסמן כבוצע את מה שתאריכו עבר (${past === 1 ? 'פריט אחד' : `${past} מתוך ${dated.length}`}) ואת הנושאים מהשבועות שעברו`}</span></label>` : ''}
             <div class="imp-foot">${st.drafts.length === 1 && st.drafts[0].draft.needsBooklet
                 ? html`<button type="button" class="btn btn-gray btn-block" data-imp="add">הוספה בלי לוח זמנים, אשלים אחר כך</button>`
                 : html`<button type="button" class="btn btn-filled btn-block" data-imp="add">${st.drafts.length === 1 ? (st.drafts[0].target ? 'השלמת הקורס' : 'הוספת הקורס') : `הוספת ${st.drafts.length} קורסים`} 🎉</button>`}</div>
@@ -238,6 +247,10 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             ${skipped.length ? ` ${skipped.map(s => formatDate(s.date, 'short')).join(', ')} נופל על חג, אז לא הוספתי אותו.` : ''}
             ${group?.extra ? ' זו קבוצת הנחיה מוגברת, וייתכנו בה מפגשים נוספים שלא מופיעים בלוח הזמנים.' : ''}</div>`;
     };
+
+    /** Links that came out of a file are shown with their real address, like everything else it adds. */
+    const fromDocument = draft => !!draft.fixedGroups;
+    const linkHost = url => { try { const u = new URL(url); return u.hostname || u.pathname; } catch { return url; } };
 
     const draftCard = (d, i) => {
         const { draft } = d;
@@ -268,7 +281,9 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
                         <option value="${LATER}" ${d.picks[g.label] === LATER ? 'selected' : ''}>עוד לא יודע/ת, בלי ${g.label}</option>
                     </select>`}${g.label === GROUP ? groupExtra(d, i) : ''}</div>`)}
             ${[['exams', '📝'], ['assignments', '📌']].map(([kind, emoji]) => draft[kind].map((x, j) => html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-off="${kind}${j}" data-i="${i}" ${d.off.has(`${kind}${j}`) ? '' : 'checked'}>
-                <span>${emoji} ${x.title}${x.moed ? ` · מועד ${x.moed}׳` : ''}${x.points ? ` · ${x.points} נק׳` : ''} <span class="muted">${x.date ? `${formatDate(x.date, 'weekdayShort')}${x.time ? ` ${x.time}` : ''}` : 'בלי תאריך'}</span></span></label>`))}
+                <span>${emoji} ${x.title}${x.moed ? ` · מועד ${x.moed}׳` : ''}${x.points ? ` · ${x.points} נק׳` : ''} <span class="muted">${x.date ? `${bookletIsOld(draft, today) ? `${formatDate(x.date, 'weekdayShort')}/${x.date.slice(0, 4)}` : dateText(x.date)}${x.time ? ` ${x.time}` : ''}` : 'בלי תאריך'}</span></span></label>`))}
+            ${fromDocument(draft) ? draft.links.map((l, j) => html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-off="links${j}" data-i="${i}" ${d.off.has(`links${j}`) ? '' : 'checked'}>
+                <span>🔗 ${l.title} <span class="muted" dir="ltr">${linkHost(l.url)}</span></span></label>`) : ''}
             ${draft.units.length ? html`<div class="hstack"><label class="hstack imp-opt" style="flex:1"><input type="checkbox" class="imp-box" data-imp-off="units" data-i="${i}" ${d.off.has('units') ? '' : 'checked'}> <span>📚 ${draft.units.length === 1 ? 'נושא לימוד אחד' : `${draft.units.length} נושאי לימוד`}</span></label></div>
                 <details class="imp-units"><summary>הצגת הנושאים</summary>
                 <ol>${draft.units.map(u => html`<li>${u.title} <span class="faint">שבוע ${u.startWeek}${u.endWeek > u.startWeek ? `–${u.endWeek}` : ''}</span></li>`)}</ol></details>` : ''}
@@ -404,7 +419,8 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         // Switch the app's semester by default only when no other course depends on the current one.
         const targets = st.drafts.map(d => d.target);
         st.adopt = st.semChoice && app.state.courses.every(c => targets.includes(c.id)) ? st.semChoice : null;
-        st.pastDone = true;
+        // Usually it saves ticking off the weeks behind us; on last year's schedule it would complete everything.
+        st.pastDone = !allPast();
         st.step = 'review';
         render();
         sheet.body.scrollTop = 0;
