@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { addDays, diffDays, startOfWeek, isValidISODate, relativeDays, formatDate } from '../js/core/dates.js';
+import { addDays, diffDays, startOfWeek, isValidISODate, relativeDays, formatDate, formatDateRange } from '../js/core/dates.js';
 import { buildWeeks, weekNumberAt, semesterPosition, courseWeekNumber } from '../js/core/semester.js';
 import { normalizeState, migrateV2, createEmptyState, exportCourseFile, SCHEMA_VERSION } from '../js/core/schema.js';
 import { computeWeeklyPlan, coursePace, courseSummary } from '../js/core/planner.js';
@@ -270,4 +270,9 @@ test('itemsOnDate is chronological; untimed deadlines close the day', async () =
         assignments: [{ title: 'late', date: '2026-12-23', time: '23:59' }, { title: 'noon', date: '2026-12-23', time: '11:15' }, { title: 'untimed', date: '2026-12-23' }],
         exams: [{ title: 'exam', date: '2026-12-23', time: '09:00' }] }] }, NOW);
     assert.deepEqual(itemsOnDate(s, '2026-12-23', NOW).map(e => e.item.title), ['m8', 'exam', 'noon', 'm16', 'late', 'untimed']);
+});
+
+test('a date range names the month once when it can', () => {
+    assert.equal(formatDateRange('2026-12-20', '2026-12-26'), '20–26 בדצמבר');
+    assert.equal(formatDateRange('2026-12-27', '2027-01-02'), '27 בדצמבר – 2 בינואר');
 });

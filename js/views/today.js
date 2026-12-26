@@ -3,7 +3,7 @@ import { html, colorVar, cls } from '../ui/html.js';
 import { icon, appMark } from '../ui/icons.js';
 import { navbar, pageHead, planItemRow, sectionHead, empty, ring, courseTag, check } from '../ui/components.js';
 import { computeWeeklyPlan, weeklyLoad } from '../core/planner.js';
-import { formatDate, formatTimeRange, greeting, diffDays, relativeDays, todayISO, dateTimeOf } from '../core/dates.js';
+import { formatDate, formatDateRange, formatTimeRange, greeting, diffDays, relativeDays, todayISO, dateTimeOf } from '../core/dates.js';
 import { buildWeeks, weekIndexAt, runningSemester } from '../core/semester.js';
 import { MEETING_TYPES } from '../core/schema.js';
 import { ui } from '../ui/uistate.js';
@@ -92,6 +92,7 @@ export function render(app) {
     const weeks = buildWeeks(state.semester.startDate, state.semester.endDate);
     const load = weeklyLoad(state, weeks);
     const curIdx = weekIndexAt(weeks, today);
+    const thisWeek = weeks[curIdx];
     const maxLoad = Math.max(4, ...load.map(w => w.score));
 
     const meetingsByDay = new Map();
@@ -160,8 +161,8 @@ export function render(app) {
                         <div class="hstack" style="justify-content:space-between;align-items:flex-start">
                             <div>
                                 <div class="muted" style="font-size:13px;font-weight:600">${state.semester.name || 'הסמסטר שלי'}</div>
-                                <div style="font-size:26px;font-weight:800;margin-top:2px" class="rounded-nums">${s.phase === 'during' ? `שבוע ${s.week}` : s.phase === 'before' ? 'עוד לא התחיל' : 'הסתיים'}</div>
-                                <div class="muted" style="font-size:13px">${formatDate(state.semester.startDate, 'month')} – ${formatDate(state.semester.endDate, 'month')}</div>
+                                <div style="font-size:26px;font-weight:800;margin-top:2px" class="rounded-nums">${s.phase === 'during' ? html`שבוע ${s.week} <span style="font-size:15px;font-weight:600;opacity:.75">מתוך ${s.totalWeeks}</span>` : s.phase === 'before' ? 'עוד לא התחיל' : 'הסתיים'}</div>
+                                <div class="muted" style="font-size:13px">${s.phase === 'during' ? `השבוע: ${formatDateRange(thisWeek.start, thisWeek.end < state.semester.endDate ? thisWeek.end : state.semester.endDate)}` : formatDateRange(state.semester.startDate, state.semester.endDate)}</div>
                                 ${semesterMood(s.phase, s.progressPct) ? html`<div class="hero-mood">${semesterMood(s.phase, s.progressPct)}</div>` : ''}
                             </div>
                             ${ring(s.progressPct, { size: 64, stroke: 7, color: '#ffffff', label: html`<span style="color:#fff">${s.progressPct}%</span>` })}
@@ -169,7 +170,7 @@ export function render(app) {
                         <div class="load-bars mt-16" aria-label="עומס הגשות ובחינות לפי שבוע">
                             ${load.map((w, i) => html`<div class="bar" title="שבוע ${w.num}: ${w.score / 2 | 0} אירועים" style="height:${Math.max(8, (w.score / maxLoad) * 100)}%; background:${i === curIdx ? '#fff' : w.score >= 8 ? 'rgba(255,214,10,.95)' : 'rgba(255,255,255,.35)'}"></div>`)}
                         </div>
-                        <div class="hstack mt-8" style="justify-content:space-between;font-size:11px"><span class="muted">שבוע 1</span><span class="muted">עומס הגשות ובחינות</span><span class="muted">שבוע ${weeks.length}</span></div>
+                        <div class="hstack mt-8" style="justify-content:space-between;font-size:11px"><span class="muted">שבוע 1<br>${formatDate(state.semester.startDate, 'month')}</span><span class="muted">עומס הגשות ובחינות</span><span class="muted" style="text-align:end">שבוע ${weeks.length}<br>${formatDate(state.semester.endDate, 'month')}</span></div>
                     </div>
                 </section>
 

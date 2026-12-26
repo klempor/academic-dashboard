@@ -90,6 +90,11 @@ export function formatDate(iso, style = 'short') {
     }
 }
 
+/** "20–26 בדצמבר", or "27 בדצמבר – 2 בינואר" across months. */
+export function formatDateRange(start, end) {
+    return start.slice(0, 7) === end.slice(0, 7) ? `${Number(start.slice(8))}–${formatDate(end, 'month')}` : `${formatDate(start, 'month')} – ${formatDate(end, 'month')}`;
+}
+
 export function formatTimeRange(time, endTime) {
     if (isValidTime(time) && isValidTime(endTime)) return `${time}–${endTime}`;
     return isValidTime(time) ? time : '';
