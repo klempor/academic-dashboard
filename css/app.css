@@ -1226,6 +1226,9 @@ button.row { width: 100%; text-align: start; background: none; border: 0; }
 .imp-degree .row-main, .import-sheet .row .row-main { display: block; }
 .imp-degree .row-title, .import-sheet .row-title { display: block; }
 .imp-degree .chevron { width: 14px; height: 14px; color: var(--label-3); flex: none; }
+.imp-booklet { position: relative; cursor: pointer; background: color-mix(in srgb, var(--accent) 9%, var(--bg-elevated)); outline: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: -1.5px; }
+.imp-booklet input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.imp-booklet:focus-within { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); }
 .imp-check { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); flex: none; transition: transform 0.2s, background 0.2s; }
 .imp-check.on { background: var(--green); color: #fff; transform: scale(1.1); }
 .imp-foot { position: sticky; bottom: -8px; display: flex; flex-direction: column; gap: 10px; }
@@ -1254,6 +1257,7 @@ button.row { width: 100%; text-align: start; background: none; border: 0; }
 .imp-box { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
 .imp-single { font-size: 14px; padding-inline: 4px; }
 .imp-need { box-shadow: inset 0 0 0 1.5px var(--orange); }
+.imp-manual { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 8px; }
 .imp-units { margin-top: -6px; padding-inline-start: 30px; font-size: 13px; }
 .imp-units summary { color: var(--accent); }
 .imp-units ol { margin: 8px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }

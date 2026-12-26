@@ -11,14 +11,17 @@ import { copyText } from '../flows.js';
 import { searchCourses, fetchDraft, searchDegrees, fetchDegree } from '../services/university.js';
 import { readDocument, ACCEPT } from '../services/documents.js';
 import {
-    UNIVERSITIES, likelySemester, parseCodes, sameCode, groupChoices, groupText, slotText, draftToCourse, courseAdditions, hebrewYear,
+    UNIVERSITIES, likelySemester, parseCodes, sameCode, groupChoices, groupMeetings, groupText, slotText, draftToCourse, courseAdditions, hebrewYear,
 } from '../core/lookup.js';
-import { classifyPaste, extractJSON, draftsFromAI, draftIsEmpty, manualPrompt, MIN_SYLLABUS_CHARS } from '../core/syllabus.js';
+import { classifyPaste, condense, extractJSON, draftsFromAI, draftIsEmpty, manualPrompt, MAX_SYLLABUS_CHARS, MIN_SYLLABUS_CHARS } from '../core/syllabus.js';
+import { parseBooklet, mergeBooklet, bookletIsOld } from '../core/booklet.js';
 import { COURSE_COLORS, SCHEMA_VERSION } from '../core/schema.js';
 import { courseEmoji } from '../core/emoji.js';
-import { diffDays, formatDate, todayISO } from '../core/dates.js';
+import { diffDays, formatDate, todayISO, isValidTime, HEBREW_DAYS } from '../core/dates.js';
 
 const LATER = '-';
+const MANUAL = 'manual';
+const GROUP = 'קבוצת לימוד';
 
 /**
  * @param opts.tab       'uni' | 'file'
@@ -41,13 +44,14 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     let closed = false;
 
     const sheet = openSheet({
-        title: courseId ? 'השלמה מסילבוס' : 'הוספת קורסים',
+        title: courseId ? 'השלמת הקורס' : 'הוספת קורסים',
         done: false, cancel: 'סגירה', className: 'import-sheet',
         body: '',
         onClose: () => { closed = true; clearTimeout(timer); },
     });
     const has = code => app.state.courses.find(c => sameCode(c.code, code));
-    const termName = t => (t === 'b' ? 'סמסטר ב׳' : 'סמסטר א׳');
+    const termName = t => ({ a: 'סמסטר א׳', b: 'סמסטר ב׳', c: 'סמסטר קיץ' }[t]);
+    const openu = () => (courseId ? app.state.courses.find(c => c.id === courseId)?.institution === 'openu' : st.uni === 'openu');
     const render = () => { if (!closed) setHTML(sheet.body, view()); };
     const partial = (id, content) => { const el = sheet.body.querySelector(`#${id}`); if (el) setHTML(el, content); };
 
@@ -76,6 +80,8 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             <span class="row-main"><span class="row-title strong">כל קורסי החובה של התואר שלי</span><span class="row-sub">בוחרים תואר ושנה, וסמי מביא את כולם בבת אחת</span></span>
             ${icon('chevron-forward', 'chevron')}
         </button>` : ''}
+        ${st.uni === 'openu' ? html`${bookletDrop('📘', 'יש לי את חוברת הקורס', 'הדרך המלאה: שבועות לימוד, ממ״נים, מועדי הגשה ומשקלים. PDF אחד או כמה יחד, בלי להתחבר')}
+        <div class="section-label" style="margin:0">אין עדיין חוברת? מתחילים מהקטלוג</div>` : ''}
         <div class="search">
             ${icon('search', 'icon-sm')}
             <input type="search" id="imp-q" value="${st.q}" placeholder="שם או מספר קורס" autocomplete="off" enterkeyhint="search" aria-label="חיפוש קורס" autofocus>
@@ -83,6 +89,15 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         <div class="field-hint">${UNIVERSITIES[st.uni].codeHint}. אפשר להדביק כמה מספרים יחד 😉</div>
         <div id="imp-results" aria-live="polite">${resultsView()}</div>
         <div id="imp-basket" class="imp-foot">${basketView()}</div>`;
+
+    const bookletDrop = (emoji, title, text, i = '') => html`<label class="card imp-degree imp-booklet tappable">
+        <input type="file" accept=".pdf,.docx" multiple data-imp-file data-for="${i}">
+        <span class="emoji-badge" aria-hidden="true">${emoji}</span>
+        <span class="row-main"><span class="row-title strong">${title}</span><span class="row-sub">${text}</span></span>
+        ${icon('plus', 'chevron')}
+    </label>`;
+    const whereBooklet = html`<details class="imp-own"><summary>איפה מוצאים את החוברת?</summary>
+        <p class="fine" style="margin:8px 0 0">באתר הקורס, בקובץ שנקרא בדרך כלל "חוברת הקורס" או "חוברת מטלות". היא עולה לקראת תחילת הסמסטר. הקובץ נקרא במכשיר שלכם ולא נשלח לשום מקום.</p></details>`;
 
     const resultsView = () => {
         if (st.searching) return html`<div class="imp-wait"><span class="imp-spin"></span> מחפש ב${UNIVERSITIES[st.uni].short}…</div>`;
@@ -108,16 +123,17 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         <label class="imp-drop" id="imp-drop">
             <input type="file" accept="${ACCEPT}" multiple data-imp-file>
             <span class="imp-drop-emoji" aria-hidden="true">📄</span>
-            <strong>בחירת סילבוס, לוח זמנים או צילום מסך</strong>
-            <span class="muted">PDF, Word, תמונה או טקסט. אפשר גם לגרור לכאן, וכמה קבצים יחד</span>
+            <strong>${openu() ? 'בחירת חוברת הקורס (PDF)' : 'בחירת סילבוס, לוח זמנים או צילום מסך'}</strong>
+            <span class="muted">${openu() ? 'סמי יוציא ממנה שבועות, ממ״נים, מועדים ומשקלים. אפשר גם צילום של לוח המפגשים' : 'PDF, Word, תמונה או טקסט. אפשר גם לגרור לכאן, וכמה קבצים יחד'}</span>
         </label>
+        ${openu() ? whereBooklet : ''}
         <div class="field">
             <label for="imp-text">או להדביק טקסט</label>
             <textarea class="input" id="imp-text" rows="4" placeholder="תוכן הסילבוס, מיילים מהמרצה, טבלת מטלות…">${st.text}</textarea>
         </div>
         ${st.error ? html`<div class="banner" role="alert" style="--c: var(--orange)">${icon('alert')}<span>${st.error}</span></div>` : ''}
         <button type="button" class="btn btn-filled btn-block" data-imp="read-text">✨ סמי, תקרא את זה</button>
-        <p class="fine">🔒 הקובץ נקרא אצלכם במכשיר ולא נשמר בשום מקום. רק הטקסט שבו נשלח ל-AI של סמי, שמחלץ ממנו את פרטי הקורס.</p>
+        <p class="fine">🔒 הקובץ נקרא אצלכם במכשיר ולא נשמר בשום מקום. חוברת של הפתוחה נקראת כולה במכשיר. בשאר המסמכים רק הטקסט נשלח ל-AI של סמי, שמחלץ ממנו את פרטי הקורס.</p>
         <details class="imp-own" ${st.ownAI ? 'open' : ''}>
             <summary>עם ה-AI שלי (ChatGPT, Claude, Gemini)</summary>
             <ol>
@@ -170,9 +186,18 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     // -------------------------------------------------------------- review
 
     const picksOf = d => (d.draft.fixedGroups ? d.draft.groups.filter(g => !d.off.has(g.id)).map(g => g.id) : Object.values(d.picks).filter(v => v && v !== LATER));
+    /** Study-group choices; the hours can also be typed when the group isn't listed (registration closed). */
+    const choicesOf = d => {
+        const list = groupChoices(d.draft);
+        if (d.draft.meetingWeeks?.length && !list.some(g => g.label === GROUP)) list.push({ label: GROUP, kind: 'meeting', options: [] });
+        return list;
+    };
+    const manualGroup = d => (d.picks[GROUP] === MANUAL && d.manual.day !== '' && isValidTime(d.manual.time)
+        ? { id: MANUAL, kind: 'meeting', label: GROUP, itemTitle: 'מפגש', code: '', teachers: '', dates: [], slots: [{ day: Number(d.manual.day), time: d.manual.time, endTime: isValidTime(d.manual.endTime) ? d.manual.endTime : '', location: '' }] } : null);
     /** The course this card will produce, after everything the student switched off. */
     const courseOf = d => {
-        const draft = { ...d.draft };
+        const manual = manualGroup(d);
+        const draft = { ...d.draft, groups: manual ? [...d.draft.groups, manual] : d.draft.groups };
         for (const kind of ['assignments', 'exams']) draft[kind] = d.draft[kind].filter((_, i) => !d.off.has(`${kind}${i}`));
         if (d.off.has('meetings')) draft.meetings = [];
         if (d.off.has('units')) draft.units = [];
@@ -183,21 +208,40 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         const past = st.drafts.some(d => { const c = courseOf(d); return [...c.meetings, ...c.assignments].some(i => i.date && i.date < today); });
         return html`<div class="vstack gap-16">
             <button type="button" class="link-btn imp-back" data-imp="back">${icon('chevron-back', 'icon-sm')} חזרה</button>
-            <p class="muted" style="margin:0">${st.drafts.some(d => !d.draft.fixedGroups && groupChoices(d.draft).some(g => g.options.length > 1))
+            <p class="muted" style="margin:0">${st.drafts.some(d => !d.draft.fixedGroups && choicesOf(d).length)
                 ? 'כמעט סיימנו! בחרו את הקבוצות שלכם ובדקו שהכול נכון.' : 'הנה מה שמצאתי. כדאי להציץ ולוודא שהכול נכון.'}</p>
             ${st.failed?.length ? html`<div class="banner" style="--c: var(--orange)">${icon('alert')}<span>${st.failed.join(' · ')}</span></div>` : ''}
             ${st.drafts.map(draftCard)}
             ${st.semChoice ? html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-sem ${st.adopt ? 'checked' : ''}> <span>להגדיר את הסמסטר באפליקציה: ${st.semChoice.name} (${formatDate(st.semChoice.startDate, 'short')}–${formatDate(st.semChoice.endDate, 'short')})</span></label>` : ''}
             ${past ? html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-past ${st.pastDone ? 'checked' : ''}> <span>לסמן כבוצע את מה שכבר עבר, כדי להתחיל נקי</span></label>` : ''}
-            <div class="imp-foot"><button type="button" class="btn btn-filled btn-block" data-imp="add">${st.drafts.length === 1 ? (st.drafts[0].target ? 'השלמת הקורס' : 'הוספת הקורס') : `הוספת ${st.drafts.length} קורסים`} 🎉</button></div>
+            <div class="imp-foot">${st.drafts.length === 1 && st.drafts[0].draft.needsBooklet
+                ? html`<button type="button" class="btn btn-gray btn-block" data-imp="add">הוספה בלי לוח זמנים, אשלים אחר כך</button>`
+                : html`<button type="button" class="btn btn-filled btn-block" data-imp="add">${st.drafts.length === 1 ? (st.drafts[0].target ? 'השלמת הקורס' : 'הוספת הקורס') : `הוספת ${st.drafts.length} קורסים`} 🎉</button>`}</div>
         </div>`;
+    };
+
+    /** Manual hours, and where the meeting dates come from. */
+    const groupExtra = (d, i) => {
+        const weeks = d.draft.meetingWeeks || [];
+        const pick = d.picks[GROUP];
+        const group = manualGroup(d) || d.draft.groups.find(g => g.id === pick);
+        if (!weeks.length || group?.dates.length) return '';
+        const skipped = group ? groupMeetings(weeks, group).skipped : [];
+        return html`${pick === MANUAL ? html`<div class="form-grid keep imp-manual">
+                <div class="field"><label for="imp-day${i}">יום</label><select class="input" id="imp-day${i}" data-imp-manual="day" data-i="${i}"><option value="" ${d.manual.day === '' ? 'selected' : ''} disabled>בחירה</option>${HEBREW_DAYS.slice(0, 6).map((n, k) => html`<option value="${k}" ${d.manual.day === String(k) ? 'selected' : ''}>${n}</option>`)}</select></div>
+                <div class="field"><label for="imp-from${i}">משעה</label><input class="input" id="imp-from${i}" type="time" value="${d.manual.time}" data-imp-manual="time" data-i="${i}"></div>
+                <div class="field"><label for="imp-to${i}">עד</label><input class="input" id="imp-to${i}" type="time" value="${d.manual.endTime}" data-imp-manual="endTime" data-i="${i}"></div>
+            </div>` : ''}
+            <div class="field-hint">${group ? `${weeks.length === 1 ? 'מפגש אחד' : `${groupMeetings(weeks, group).dates.length} מפגשים`}, לפי שבועות המפגשים בחוברת והשעות של הקבוצה. ייתכנו ביטולים ושינויים במהלך הסמסטר.` : `לפי החוברת יש מפגש בשבועות ${weeks.map(w => w.week).join(', ')}. היום והשעה נקבעים לפי הקבוצה.`}
+            ${skipped.length ? ` ${skipped.map(s => formatDate(s.date, 'short')).join(', ')} נופל על חג, אז לא הוספתי אותו.` : ''}
+            ${group?.extra ? ' זו קבוצת הנחיה מוגברת, וייתכנו בה מפגשים נוספים שלא מופיעים בחוברת.' : ''}</div>`;
     };
 
     const draftCard = (d, i) => {
         const { draft } = d;
         const c = courseOf(d);
         const target = app.state.courses.find(x => x.id === d.target);
-        const n = target ? courseAdditions(target, c) : c;
+        const n = target ? courseAdditions(target, c, { replaceUnits: d.replaceUnits }) : c;
         const stat = (count, one, many) => (count ? html`<span class="chip gray">${count === 1 ? one : `${count} ${many}`}</span>` : '');
         return html`<article class="card imp-card">
             <div class="hstack gap-12">
@@ -206,22 +250,26 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
                     <div class="row-sub">${[draft.code, draft.credits && `${draft.credits} נ״ז`, c.instructor].filter(Boolean).join(' · ')}</div></div>
                 ${st.drafts.length > 1 ? html`<button type="button" class="btn-icon sm" data-imp="drop" data-i="${i}" aria-label="הסרת ${draft.name}">${icon('trash', 'icon-sm')}</button>` : ''}
             </div>
-            ${app.state.courses.length && (draft.fixedGroups || d.target) ? html`<div class="field"><label>לאן להוסיף</label><select class="input" data-imp-target="${i}">
+            ${bookletIsOld(draft, today) ? html`<div class="banner" role="alert" style="--c: var(--orange)">${icon('alert')}<span><strong>זו חוברת של סמסטר שכבר נגמר</strong> (הסתיים ב-${formatDate(draft.semester.endDate, 'numeric')}). התאריכים בה לא יתאימו לסמסטר הנוכחי, אז כדאי להוריד את החוברת החדשה.</span></div>` : ''}
+            ${draft.needsBooklet ? html`${bookletDrop('📘', 'צירוף חוברת הקורס', 'הפתוחה מפרסמת את לוח השבועות, הממ״נים והמועדים רק בחוברת. צרפו PDF וסמי ימלא הכול', i)}${whereBooklet}` : ''}
+            ${app.state.courses.length && (draft.fixedGroups || draft.booklet || d.target) ? html`<div class="field"><label>לאן להוסיף</label><select class="input" data-imp-target="${i}">
                 <option value="">קורס חדש</option>${app.state.courses.map(x => html`<option value="${x.id}" ${d.target === x.id ? 'selected' : ''}>השלמה של "${x.name}"</option>`)}</select></div>` : ''}
             ${draft.fixedGroups ? draft.groups.map(g => html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-off="${g.id}" data-i="${i}" ${d.off.has(g.id) ? '' : 'checked'}> <span>🗓️ ${g.label}: ${g.slots.map(slotText).join(', ')}, כל שבוע</span></label>`)
-                : groupChoices(draft).map(g => html`<div class="field"><label>${g.label}</label>${g.options.length === 1 && d.picks[g.label] === g.options[0].id
+                : choicesOf(d).map(g => html`<div class="field"><label>${g.label}</label>${g.options.length === 1 && !g.options[0].ask && d.picks[g.label] === g.options[0].id
                     ? html`<div class="imp-single">${groupText(g.options[0])}</div>`
                     : html`<select class="input ${d.picks[g.label] ? '' : 'imp-need'}" data-imp-group="${g.label}" data-i="${i}">
                         <option value="" ${d.picks[g.label] ? '' : 'selected'} disabled>באיזו קבוצה אתם?</option>
                         ${g.options.map(o => html`<option value="${o.id}" ${d.picks[g.label] === o.id ? 'selected' : ''}>${groupText(o)}</option>`)}
+                        ${g.label === GROUP && draft.meetingWeeks?.length ? html`<option value="${MANUAL}" ${d.picks[g.label] === MANUAL ? 'selected' : ''}>${g.options.length ? 'הקבוצה שלי לא ברשימה, ' : ''}אבחר יום ושעה</option>` : ''}
                         <option value="${LATER}" ${d.picks[g.label] === LATER ? 'selected' : ''}>עוד לא יודע/ת, בלי ${g.label}</option>
-                    </select>`}</div>`)}
+                    </select>`}${g.label === GROUP ? groupExtra(d, i) : ''}</div>`)}
             ${[['exams', '📝'], ['assignments', '📌']].map(([kind, emoji]) => draft[kind].map((x, j) => html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-off="${kind}${j}" data-i="${i}" ${d.off.has(`${kind}${j}`) ? '' : 'checked'}>
                 <span>${emoji} ${x.title}${x.moed ? ` · מועד ${x.moed}׳` : ''}${x.points ? ` · ${x.points} נק׳` : ''} <span class="muted">${x.date ? `${formatDate(x.date, 'weekdayShort')}${x.time ? ` ${x.time}` : ''}` : 'בלי תאריך'}</span></span></label>`))}
             ${draft.units.length ? html`<div class="hstack"><label class="hstack imp-opt" style="flex:1"><input type="checkbox" class="imp-box" data-imp-off="units" data-i="${i}" ${d.off.has('units') ? '' : 'checked'}> <span>📚 ${draft.units.length === 1 ? 'נושא לימוד אחד' : `${draft.units.length} נושאי לימוד`}</span></label></div>
                 <details class="imp-units"><summary>הצגת הנושאים</summary>
                 <ol>${draft.units.map(u => html`<li>${u.title} <span class="faint">שבוע ${u.startWeek}${u.endWeek > u.startWeek ? `–${u.endWeek}` : ''}</span></li>`)}</ol></details>` : ''}
-            <div class="course-dots">${target ? html`<span class="chip accent">יתווספו:</span>` : ''}${stat(n.meetings.length, 'מפגש אחד', 'מפגשים')}${stat(n.units.length, 'יחידה אחת', 'יחידות')}${stat(n.assignments.length, 'מטלה אחת', 'מטלות')}${stat(n.exams.length, 'בחינה אחת', 'בחינות')}${c.grading.examWeight != null ? html`<span class="chip gray">בחינה ${c.grading.examWeight}%</span>` : ''}</div>
+            ${target?.units.length && draft.booklet && draft.units.length ? html`<label class="hstack imp-opt"><input type="checkbox" class="imp-box" data-imp-replace="${i}" ${d.replaceUnits ? 'checked' : ''}> <span>🔁 להחליף את ${target.units.length} הנושאים שכבר בקורס בלוח השבועות מהחוברת</span></label>` : ''}
+            <div class="course-dots">${target ? html`<span class="chip accent">יתווספו:</span>` : ''}${stat(n.meetings.length, 'מפגש אחד', 'מפגשים')}${stat(n.units.length, 'יחידה אחת', 'יחידות')}${stat(n.assignments.length, 'מטלה אחת', 'מטלות')}${stat(n.exams.length, 'בחינה אחת', 'בחינות')}${target && n.filled.length ? html`<span class="chip gray">מועדים ומשקלים ל-${n.filled.length} מטלות</span>` : ''}${c.minRequiredPoints ? html`<span class="chip gray">${c.minRequiredPoints} נק׳ מינימום לבחינה</span>` : ''}${c.grading.examWeight != null ? html`<span class="chip gray">בחינה ${c.grading.examWeight}%</span>` : ''}</div>
             ${draft.notes.length ? html`<ul class="imp-notes">${draft.notes.map(x => html`<li>${x}</li>`)}</ul>` : ''}
         </article>`;
     };
@@ -254,14 +302,15 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     async function addCodes(codes, id) {
         st.searching = true;
         partial('imp-results', resultsView());
-        const missing = [];
+        const missing = [], found = new Map();
         await pool(codes, async code => {
             try {
                 const d = await fetchDraft(st.uni, code, st.sem);
-                if (id === searchId && !has(d.code) && !st.basket.some(b => sameCode(b.code, d.code))) st.basket.push({ institution: st.uni, code: d.code, name: d.name });
+                found.set(code, { institution: st.uni, code: d.code, name: d.name });
             } catch { missing.push(code); }
         });
         if (id !== searchId) return;
+        for (const c of codes.map(code => found.get(code)).filter(Boolean)) if (!has(c.code) && !st.basket.some(x => sameCode(x.code, c.code))) st.basket.push(c);
         st.searching = false;
         st.results = null;
         st.error = missing.length ? `לא מצאתי: ${missing.join(', ')}` : '';
@@ -330,17 +379,25 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     }
 
     function review(drafts, failed = []) {
+        failed = [...failed];
         st.failed = failed;
         st.drafts = drafts.map(draft => {
             const picks = {};
-            if (!draft.fixedGroups) for (const g of groupChoices(draft)) picks[g.label] = g.options.length === 1 ? g.options[0].id : '';
+            if (!draft.fixedGroups) for (const g of groupChoices(draft)) picks[g.label] = g.options.length === 1 && !g.options[0].ask ? g.options[0].id : '';
             const existing = draft.code && has(draft.code);
-            const d = { draft, picks, off: new Set(), target: '' };
-            retarget(d, courseId && drafts.length === 1 ? courseId : existing?.id || '');
+            if (draft.meetingWeeks?.length) picks[GROUP] = '';
+            const d = { draft, picks, off: new Set(), target: '', manual: { day: '', time: '', endTime: '' } };
+            // Opened from a course's page: complete that course, unless the file names a different one.
+            const opened = courseId && drafts.length === 1 ? app.state.courses.find(c => c.id === courseId) : null;
+            const other = opened?.code && draft.code && !sameCode(opened.code, draft.code);
+            if (other) failed.push(`הקובץ הזה הוא של "${draft.name}" (${draft.code}), לא של "${opened.name}"`);
+            retarget(d, opened && !other ? courseId : existing?.id || '');
             return d;
         });
         st.semChoice = semesterChoice();
-        st.adopt = st.semChoice && !app.state.courses.length ? st.semChoice : null;
+        // Switch the app's semester by default only when no other course depends on the current one.
+        const targets = st.drafts.map(d => d.target);
+        st.adopt = st.semChoice && app.state.courses.every(c => targets.includes(c.id)) ? st.semChoice : null;
         st.pastDone = true;
         st.step = 'review';
         render();
@@ -350,13 +407,18 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     /** A course that already has meetings doesn't need the weekly schedule again. */
     function retarget(d, id) {
         d.target = id;
-        const hasMeetings = !!app.state.courses.find(c => c.id === id)?.meetings.length;
+        const course = app.state.courses.find(c => c.id === id);
+        const hasMeetings = !!course?.meetings.length;
+        if (GROUP in d.picks && (!d.picks[GROUP] || d.picks[GROUP] === LATER)) d.picks[GROUP] = hasMeetings ? LATER : '';
+        // Estimated topics give way to the booklet's real schedule, unless the student already ticked some.
+        d.replaceUnits = !!d.draft.booklet && !!d.draft.units.length && !!course?.units.length && !course.units.some(u => app.state.progress[id]?.[u.id]?.done);
         if (d.draft.fixedGroups) for (const g of d.draft.groups) { if (hasMeetings) d.off.add(g.id); else d.off.delete(g.id); }
     }
 
     /** Offer the courses' own semester when the app is set to a different one. */
     function semesterChoice() {
-        const known = st.drafts.map(d => d.draft).filter(d => d.semester);
+        const known = st.drafts.map(d => d.draft).filter(d => d.semester && !bookletIsOld(d, today));
+        if (!known.length && st.drafts.some(d => bookletIsOld(d.draft, today))) return null;
         const cur = app.state.semester;
         const stated = st.drafts[0]?.draft.statedStart;
         if (!known.length) {
@@ -364,7 +426,8 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             return { startDate: stated, endDate: cur.endDate, name: cur.name || 'הסמסטר שלי' };
         }
         const startDate = known.map(d => d.semester.startDate).sort()[0];
-        const endDate = known.map(d => d.semester.endDate).sort().at(-1);
+        // Courses of a later semester keep their own dates; they don't stretch this one.
+        const endDate = known.filter(d => diffDays(startDate, d.semester.startDate) < 60).map(d => d.semester.endDate).sort().at(-1);
         // Prefer the dates the community catalog has for this institution.
         const official = app.catalog.index?.institutions.find(i => i.id === known[0].institution)?.semesters?.find(s => Math.abs(diffDays(s.startDate, startDate)) <= 7);
         const choice = {
@@ -375,25 +438,57 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         return same && app.state.courses.length ? null : choice;
     }
 
-    async function readFiles(files) {
-        const list = [...files].slice(0, 5);
+    /** @param forDraft  index of the reviewed course a booklet is being attached to */
+    async function readFiles(files, forDraft = null) {
+        const list = [...files].slice(0, 8);
         if (!list.length) return;
-        if (!app.sync.status().signedIn && !list.every(f => /\.json$/i.test(f.name))) { askSignIn(() => readFiles(list)); return; }
+        const reviewing = forDraft === null ? null : st.drafts;
         st.error = '';
-        loading('קורא את הקובץ…');
+        loading(list.length === 1 ? 'קורא את הקובץ…' : `קורא ${list.length} קבצים…`);
         try {
-            const parts = [];
+            const booklets = [], parts = [];
             let shaky = false;
             for (const f of list) {
                 const r = await readDocument(f, progress);
                 if (closed) return;
+                const booklet = parseBooklet(r);
+                if (booklet) { booklets.push(booklet); continue; }
                 parts.push(r.text);
                 if (r.ocr && r.confidence < 60) shaky = true;
             }
+            if (booklets.length) {
+                await reviewBooklets(booklets, reviewing, parts.length ? ['חלק מהקבצים לא היו חוברות קורס, אז דילגתי עליהם. אפשר להעלות אותם בנפרד'] : []);
+                return;
+            }
+            if (reviewing) throw new Error('לא זיהיתי בקובץ הזה חוברת קורס של הפתוחה. חפשו קובץ עם "לוח זמנים ופעילויות" ורשימת הממ״נים');
             const text = parts.join('\n\n').trim();
             if (text.length < MIN_SYLLABUS_CHARS) throw new Error('לא מצאתי טקסט בקובץ. אם זה צילום, נסו צילום ישר וברור יותר');
             await readText(text, shaky ? ['הצילום לא היה ברור במיוחד, אז כדאי לבדוק היטב את התאריכים'] : []);
-        } catch (e) { failFile(e); }
+        } catch (e) {
+            if (!reviewing) { failFile(e); return; }
+            if (closed) return;
+            st.step = 'review';
+            render();
+            toast(e.message, { icon: 'alert', duration: 6000 });
+        }
+    }
+
+    /** Booklets need no AI and no account. The catalog adds the official name and credits when it answers. */
+    async function reviewBooklets(booklets, reviewing = null, failed = []) {
+        progress('משלים פרטים מהקטלוג');
+        const drafts = await Promise.all(booklets.map(async b => {
+            if (!b.code) return b;
+            const sem = b.term || st.sem;
+            const wait = new Promise(resolve => { setTimeout(() => resolve(null), 8000); });
+            return mergeBooklet(b, await Promise.race([fetchDraft('openu', b.code, sem).catch(() => null), wait]));
+        }));
+        if (closed) return;
+        if (drafts[0].term) st.sem = drafts[0].term;
+        const others = (reviewing || []).map(d => d.draft).filter(d => !drafts.some(b => sameCode(b.code, d.code)));
+        // Attached to one course but written for another: say so, and keep both.
+        if (reviewing && others.length === reviewing.length) failed = [...failed, `החוברת שצורפה היא של ${drafts.map(b => `"${b.name}"`).join(', ')}, אז הוספתי אותה כקורס נפרד`];
+        if (!reviewing) st.back = 'start';
+        review([...others, ...drafts], failed);
     }
 
     function failFile(e) {
@@ -419,12 +514,15 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
                 if (!drafts.length) throw new Error('לא מצאתי פרטי קורס בתשובה שהודבקה');
             } else {
                 if (text.trim().length < MIN_SYLLABUS_CHARS) throw new Error('צריך קצת יותר טקסט כדי לזהות קורס');
+                const booklet = parseBooklet({ text });
+                if (booklet) { loading('קורא את החוברת…'); await reviewBooklets([booklet]); return; }
                 if (!app.sync.status().signedIn) { st.text = text; askSignIn(() => readText(text, notes)); return; }
                 loading('סמי קורא את הסילבוס… 🤓');
                 progress('זה לוקח בערך 15 שניות');
-                const res = await app.sync.readSyllabus(text, app.state.semester.startDate);
+                const long = text.length > MAX_SYLLABUS_CHARS;
+                const res = await app.sync.readSyllabus(condense(text), app.state.semester.startDate);
                 drafts = res.drafts;
-                if (res.truncated) notes = [...notes, 'המסמך ארוך מאוד, אז קראתי רק את החלק הראשון'];
+                if (long || res.truncated) notes = [...notes, 'המסמך ארוך מאוד, אז קראתי רק את החלקים עם מועדים ומטלות'];
             }
             if (closed) return;
             drafts.forEach(d => { d.notes = [...notes, ...d.notes]; });
@@ -442,11 +540,16 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             toast('חסרה בחירת קבוצה. אפשר גם "עוד לא יודע/ת"', { icon: 'alert' });
             return;
         }
+        if (st.drafts.some(d => d.picks[GROUP] === MANUAL && !manualGroup(d))) {
+            sheet.body.querySelector('.imp-manual')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            toast('חסרים היום ושעת ההתחלה של קבוצת הלימוד', { icon: 'alert' });
+            return;
+        }
         const fresh = st.drafts.filter(d => !d.target);
         const completing = st.drafts.filter(d => d.target);
         const base = app.state.courses.length;
         const courses = fresh.map((d, i) => ({ ...courseOf(d), color: COURSE_COLORS[(base + i) % COURSE_COLORS.length] }));
-        const updates = completing.map(d => ({ courseId: d.target, course: courseOf(d) }));
+        const updates = completing.map(d => ({ courseId: d.target, course: courseOf(d), replaceUnits: d.replaceUnits && !d.off.has('units') }));
         const past = sheet.body.querySelector('[data-imp-past]');
         const label = courses.length === 1 && !updates.length ? `הוספת "${courses[0].name}"` : 'הוספת קורסים';
         const { ids, completed } = app.actions.importCourses({ schemaVersion: SCHEMA_VERSION, courses }, {
@@ -527,7 +630,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     sheet.body.addEventListener('change', e => {
         const t = e.target;
         const d = st.drafts[Number(t.dataset.i ?? t.dataset.impTarget)];
-        if (t.matches('[data-imp-file]')) { readFiles(t.files); return; }
+        if (t.matches('[data-imp-file]')) { readFiles(t.files, t.dataset.for ? Number(t.dataset.for) : null); return; }
         if (t.dataset.impDegree) {
             if (t.checked) st.degree.chosen.add(t.dataset.impDegree); else st.degree.chosen.delete(t.dataset.impDegree);
             partial('imp-degree-foot', degreeFoot());
@@ -535,6 +638,8 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         }
         if (t.matches('[data-imp-past]')) { st.pastDone = t.checked; return; }
         if (t.matches('[data-imp-sem]')) st.adopt = t.checked ? st.semChoice : null;
+        else if (t.dataset.impManual) d.manual[t.dataset.impManual] = t.value;
+        else if (t.dataset.impReplace) st.drafts[Number(t.dataset.impReplace)].replaceUnits = t.checked;
         else if (t.dataset.impGroup) d.picks[t.dataset.impGroup] = t.value;
         else if (t.dataset.impOff) { if (t.checked) d.off.delete(t.dataset.impOff); else d.off.add(t.dataset.impOff); } else if (t.dataset.impTarget !== undefined) retarget(d, t.value);
         else return;

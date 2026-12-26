@@ -295,6 +295,10 @@ export function render(app, route) {
             </div>
         </header>
 
+        ${c.institution === 'openu' && !c.assignments.length ? html`<div class="banner" style="margin-bottom:16px;--c: var(--accent)">
+            <span aria-hidden="true" style="font-size:22px">📘</span><div style="flex:1"><strong>חסר כאן לוח הזמנים.</strong> צרפו את חוברת הקורס, וסמי ימלא שבועות, ממ״נים ומועדי הגשה.</div>
+            <button class="btn btn-tinted btn-sm" data-action="course-import" data-tab="file" data-course="${c.id}">צירוף חוברת</button>
+        </div>` : ''}
         ${update ? html`<div class="banner" style="margin-bottom:16px">
             ${icon('sync')}<div style="flex:1"><strong>גרסה חדשה של הקורס במאגר.</strong> העדכון שומר על הסימונים והציונים שלך.</div>
             <button class="btn btn-tinted btn-sm" data-action="catalog-update" data-course="${c.id}">עדכן</button>

@@ -425,7 +425,7 @@ export function createFlows(app) {
             const idx = app.state.courses.indexOf(c);
             openMenu(anchor, [
                 { label: 'עריכת פרטי הקורס', icon: 'pencil', onSelect: () => courseSheet(app, courseId) },
-                { label: 'השלמה מסילבוס או צילום', icon: 'sparkles', onSelect: () => importSheet(app, { tab: 'file', courseId }) },
+                { label: c.institution === 'openu' ? 'השלמה מחוברת הקורס' : 'השלמה מסילבוס או צילום', icon: 'sparkles', onSelect: () => importSheet(app, { tab: 'file', courseId }) },
                 { label: 'הוספת משימה לקורס', icon: 'task', onSelect: () => { const s = taskSheet(app); s.body.querySelector('select[name=courseId]').value = courseId; } },
                 '-',
                 { label: 'שיתוף כקישור (בלי ההתקדמות)', icon: 'share', onSelect: async () => {

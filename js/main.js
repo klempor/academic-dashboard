@@ -348,7 +348,7 @@ registerActions({
     'add-menu'(el) { app.flows.addMenu(el); },
     'add-course-menu'(el) { app.flows.addCourseMenu(el); },
     'course-new'() { courseSheet(app); },
-    'course-import'(el) { importSheet(app, { tab: el.dataset.tab || 'uni' }); },
+    'course-import'(el) { importSheet(app, { tab: el.dataset.tab || 'uni', courseId: el.dataset.course || '' }); },
     'course-edit'(el) { courseSheet(app, el.dataset.course); },
     'course-menu'(el) { app.flows.courseMenu(el, el.dataset.course); },
     'item-add'(el) { itemSheet(app, el.dataset.course, el.dataset.kind); },

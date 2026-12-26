@@ -2,19 +2,20 @@
 // photos and scans (Tesseract OCR), text and HTML. The readers load on demand from a CDN,
 // pinned to exact versions, so the app itself stays small.
 
-import { pdfItemsToText, MIN_SYLLABUS_CHARS } from '../core/syllabus.js';
+import { pdfItemsToText, letterRepair, MIN_SYLLABUS_CHARS } from '../core/syllabus.js';
+import { pageRules, tableRows } from '../core/booklet.js';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
 const TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js';
 const MAX_FILE = 25 * 1024 * 1024;
-const MAX_PAGES = 30;
+const MAX_PAGES = 200; // course booklets run to 80 pages and more
 const MAX_SCANNED_PAGES = 5;
 
 export const ACCEPT = '.pdf,.docx,.txt,.md,.html,.htm,.csv,.json,image/*';
 
 const load = url => import(url).catch(() => { throw new Error('לא הצלחתי לטעון את קורא הקבצים. בדקו את החיבור לאינטרנט'); });
 
-/** @returns {{ text, ocr: boolean, confidence?: number }} */
+/** @returns {{ text, rows?: string[][], ocr: boolean, confidence?: number }} rows = cells of schedule tables */
 export async function readDocument(file, onProgress = () => {}) {
     if (file.size > MAX_FILE) throw new Error('הקובץ גדול מדי (מעל 25MB)');
     const name = (file.name || '').toLowerCase();
@@ -39,13 +40,23 @@ async function readPDF(file, onProgress) {
         throw new Error(e?.name === 'PasswordException' ? 'הקובץ מוגן בסיסמה. שמרו עותק בלי סיסמה ונסו שוב' : 'לא הצלחתי לפתוח את ה-PDF');
     }
     try {
-        const pages = [];
+        const items = [];
         const n = Math.min(doc.numPages, MAX_PAGES);
-        for (let i = 1; i <= n; i++) pages.push(pdfItemsToText((await (await doc.getPage(i)).getTextContent()).items));
+        for (let i = 1; i <= n; i++) items.push((await (await doc.getPage(i)).getTextContent()).items);
+        const repair = letterRepair(items.map(list => list.map(it => it.str || '').join(' ')).join(' '));
+        for (const it of items.flat()) if (it.str) it.str = repair(it.str);
+        const pages = items.map(pdfItemsToText);
         const text = pages.join('\n').trim();
         // Real text has letters; scans have none, and broken fonts give symbols.
         const letters = (text.match(/[\u0590-\u05ffA-Za-z]/g) || []).length;
-        if (letters >= Math.max(MIN_SYLLABUS_CHARS, text.length * 0.3)) return { text, ocr: false };
+        if (letters >= Math.max(MIN_SYLLABUS_CHARS, text.length * 0.3)) {
+            const rows = [];
+            for (let i = 0; i < n; i++) {
+                if (!/שבוע/.test(pages[i]) || (pages[i].match(/\d{1,2}[./]\d{1,2}/g) || []).length < 4) continue;
+                rows.push(...tableRows(items[i], pageRules(await (await doc.getPage(i + 1)).getOperatorList(), pdfjs.OPS)));
+            }
+            return { text, rows, ocr: false };
+        }
 
         const canvases = [];
         for (let i = 1; i <= Math.min(doc.numPages, MAX_SCANNED_PAGES); i++) {

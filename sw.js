@@ -1,10 +1,10 @@
 // Service worker: network-first for the app shell (always fresh when online), cache fallback offline.
 // Catalog data and course files are cached the same way so added courses keep working offline.
-const CACHE = 'academic-dashboard-v3.4.0';
+const CACHE = 'academic-dashboard-v3.5.0';
 const SHELL = [
     './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg',
     'js/main.js', 'js/store.js', 'js/actions.js', 'js/flows.js', 'js/demo.js', 'js/config.js',
-    'js/core/agent.js', 'js/core/emoji.js', 'js/core/dates.js', 'js/core/grades.js', 'js/core/ics.js', 'js/core/lookup.js', 'js/core/syllabus.js', 'js/core/merge.js',
+    'js/core/agent.js', 'js/core/booklet.js', 'js/core/emoji.js', 'js/core/dates.js', 'js/core/grades.js', 'js/core/ics.js', 'js/core/lookup.js', 'js/core/syllabus.js', 'js/core/merge.js',
     'js/core/planner.js', 'js/core/schema.js', 'js/core/semester.js', 'js/core/streak.js', 'js/core/share.js', 'js/core/util.js',
     'js/services/catalog.js', 'js/services/documents.js', 'js/services/sync.js', 'js/services/university.js', 'js/vendor/lz-string.js',
     'js/ui/components.js', 'js/ui/fun.js', 'js/ui/account.js', 'js/ui/events.js', 'js/ui/forms.js', 'js/ui/html.js', 'js/ui/icons.js', 'js/ui/import.js', 'js/ui/overlay.js', 'js/ui/uistate.js',

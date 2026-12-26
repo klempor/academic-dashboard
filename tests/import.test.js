@@ -59,18 +59,20 @@ test('Technion: groups deduplicated, teaching ends before exams', () => {
 });
 
 test('Open University: both page layouts, reversed hours, no invented dates', () => {
-    const d = L.openuDraft(fx.openu.oldPage, fx.openu.rows, '20425', null);
+    const d = L.openuDraft(fx.openu.oldPage, '20425', null);
     assert.equal(d.name, 'הסתברות ומבוא לסטטיסטיקה למדעי המחשב');
     assert.equal(d.credits, 5);
     assert.equal(d.units.length, 9);
     assert.equal(d.units[0].title, 'קומבינטוריקה');
-    assert.deepEqual(d.groups[0].slots[0], { day: 3, time: '16:45', endTime: '18:45', location: 'הנחיה מקוונת' });
-    assert.equal(build(d, ['01']).meetings.length, 0);
-    const n = L.openuDraft(fx.openu.newPage, '', '20474', null);
+    // The catalog has no schedule, and study-group hours are not dates: nothing is invented.
+    assert.equal(d.needsBooklet, true);
+    assert.deepEqual([d.groups.length, d.assignments.length, L.draftToCourse(d, [], APP).meetings.length], [0, 0, 0]);
+    assert.equal(L.openuResults(fx.openu.rows)[0].code, '20425');
+    const n = L.openuDraft(fx.openu.newPage, '20474', null);
     assert.equal(n.name, 'חשבון אינפיניטסימלי 1');
     assert.equal(n.credits, 7);
     assert.equal(n.units.length, 8);
-    assert.equal(L.openuDraft('<html></html>', '', '99999', null), null);
+    assert.equal(L.openuDraft('<html></html>', '99999', null), null);
 });
 
 test('course numbers, semesters, holidays, Hebrew year', () => {

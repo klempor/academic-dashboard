@@ -43,6 +43,15 @@ export const sameCode = (a, b) => {
     return !!n(a) && n(a) === n(b);
 };
 
+/** Open University assignments: ממ"ן 11, ממ"ח 01, מטלת אופ"ל 02, מטלה 03. */
+export const ASSIGNMENT = /(ממ"?ן|ממ"?ח|(?:מטלת\s+)?אופ"?ל|מטלה)\s*(?:מס'?\s*)?(\d{1,2})(?![\d./])/g;
+export const assignmentKind = k => (/ן$/.test(k) ? 'ממ"ן' : /ח$/.test(k) ? 'ממ"ח' : /ל$/.test(k) ? 'מטלת אופ"ל' : 'מטלה');
+/** 'ממ״ן 11 (תכנות)' and 'ממ"ן 11' are the same assignment. */
+export function assignmentKey(title) {
+    const m = new RegExp(ASSIGNMENT.source).exec(clean(title).replace(/[״”“]/g, '"'));
+    return m ? `${assignmentKind(m[1])}${Number(m[2])}` : '';
+}
+
 export function kindOf(label) {
     const s = clean(label);
     if (/מעבדה/.test(s) && !/שי?עור/.test(s)) return 'lab';
@@ -81,12 +90,28 @@ export function expandWeekly(slot, startDate, endDate) {
     return out;
 }
 
+/**
+ * The booklet's meeting weeks × the study group's day and hour → dated meetings.
+ * Meetings that would fall on a holiday are returned in `skipped`.
+ */
+export function groupMeetings(meetingWeeks, group) {
+    const dates = [], skipped = [];
+    for (const w of meetingWeeks || []) {
+        for (const slot of group.slots) {
+            const date = addDays(startOfWeek(w.start), slot.day);
+            if (date < w.start) continue; // the semester opened mid-week, after this day
+            (isHoliday(date) ? skipped : dates).push({ date, time: slot.time, endTime: slot.endTime || '', location: slot.location || '' });
+        }
+    }
+    return { dates, skipped };
+}
+
 export const slotText = s => `${HEBREW_DAYS[s.day] ? `יום ${HEBREW_DAYS[s.day]}` : ''} ${s.time}${s.endTime ? `–${s.endTime}` : ''}`.trim();
 
 export function groupText(g) {
-    const when = g.slots.map(slotText).join(', ') || (g.dates.length ? `${g.dates.length} מפגשים` : 'בלי שעות קבועות');
+    const when = g.when || g.slots.map(slotText).join(', ') || (g.dates.length ? `${g.dates.length} מפגשים` : 'בלי שעות קבועות');
     // Isolated and unbreakable, so "1-01" keeps its order inside Hebrew text.
-    return [when, g.teachers, g.code && `קבוצה \u2066${g.code.replace(/-/g, '\u2011')}\u2069`].filter(Boolean).join(' · ');
+    return [when, g.teachers, g.place, g.code && `קבוצה \u2066${g.code.replace(/-/g, '\u2011')}\u2069`].filter(Boolean).join(' · ');
 }
 
 /** Groups that meet, by kind label and in teaching order: [{ label, kind, options }] */
@@ -95,6 +120,8 @@ export function groupChoices(draft) {
     const map = new Map();
     for (const g of draft.groups) {
         if (!g.slots.length && !g.dates.length) continue;
+        // Open University: hours alone say nothing until the booklet tells which weeks have a meeting.
+        if (!g.dates.length && draft.meetingWeeks && !draft.meetingWeeks.length) continue;
         if (!map.has(g.label)) map.set(g.label, { label: g.label, kind: g.kind, options: [] });
         map.get(g.label).options.push(g);
     }
@@ -391,39 +418,54 @@ export function openuResults(page) {
     return [...map.values()];
 }
 
-export function openuDraft(coursePage, groupsPage, code, semester) {
+/**
+ * The public catalog has a course's name, credits and chapters, but no dates: the weekly schedule,
+ * assignments and meetings are only in the course booklet (js/core/booklet.js), so `needsBooklet`.
+ * @param community  matching files from the community catalog: [{ entry, course }]
+ */
+export function openuDraft(coursePage, code, semester, community = [], groupsPage = '') {
     const page = String(coursePage || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
     const title = /<h1[^>]*id="course_title"[^>]*>([\s\S]*?)<\/h1>/i.exec(page)?.[1]
         || [...page.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map(m => m[1]).find(t => decode(t).startsWith(String(code))) || '';
-    const rows = openuRows(groupsPage || '').filter(r => r.code === String(code));
-    const name = decode(title.replace(/<span[\s\S]*?<\/span>/gi, '')).replace(/^\d+\s*/, '') || rows[0]?.name || '';
+    const name = decode(title.replace(/<span[\s\S]*?<\/span>/gi, '')).replace(/^\d+\s*/, '') || community[0]?.course.name || '';
     if (!name) return null;
     const credits = Number(/(\d+)\s*נקודות זכות/.exec(decode(page))?.[1]) || null;
-    const groups = rows.map((r, i) => {
+    const topics = openuTopics(page);
+    const weeks = semester ? Math.max(1, Math.floor(diffDays(semester.startDate, semester.endDate) / 7) + 1) : 14;
+    const full = community[0]?.course;
+    const pick = kind => (full?.[kind] || []).map(({ id, ...item }) => item);
+    const units = full?.units?.length ? pick('units') : topics.length >= 3 ? spreadTopics(topics, weeks) : [];
+    return {
+        institution: 'openu', code: String(code), name, credits, instructor: '', examWeight: null, semesterName: '', semester,
+        minRequiredPoints: full?.minRequiredPoints ?? null,
+        meetingWeeks: [],
+        groups: [...community.filter(c => c.course.meetings?.length).map(({ entry, course }) => ({
+            id: entry.id, kind: 'meeting', label: 'קבוצת לימוד', itemTitle: 'מפגש', ask: true, code: entry.group || '', teachers: entry.instructor || '', when: entry.time || '',
+            slots: [], dates: course.meetings.map(m => ({ date: m.date, time: m.time || '', endTime: m.endTime || '', location: m.location || '' })),
+        })), ...openuGroups(groupsPage, code).filter(g => !community.some(c => String(c.entry.group || '').split('-').at(-1) === g.code))],
+        units, meetings: [], assignments: pick('assignments'), exams: pick('exams'),
+        links: [{ title: 'אתר הקורס בקטלוג', url: `https://www.openu.ac.il/courses/${code}.htm`, icon: 'globe' }],
+        notes: full ? ['לוח הזמנים והמטלות הגיעו ממאגר הקורסים של סמי. כדאי להשוות לחוברת שלכם'] : units.length ? ['חלוקת הנושאים לשבועות משוערת, עד שתצורף חוברת הקורס'] : [],
+        weekly: false, needsBooklet: !full?.assignments?.length,
+    };
+}
+
+/** Study groups open for registration: day, hours and place, without dates. */
+export function openuGroups(groupsPage, code) {
+    return openuRows(groupsPage).filter(r => r.code === String(code)).map((r, i) => {
         const t = range(r.hours);
         return {
-            id: `g${code}-${i}`, kind: 'tutorial', label: 'קבוצת לימוד', code: r.group, teachers: [r.center, r.style && `הנחיה ${r.style}`].filter(Boolean).join(', '),
+            id: `g${code}-${i}`, kind: 'meeting', label: 'קבוצת לימוד', itemTitle: 'מפגש', ask: true, code: r.group, teachers: '',
+            place: [r.center, r.style && r.style !== 'רגילה' && `הנחיה ${r.style}`].filter(Boolean).join(', '), extra: /מוגבר/.test(r.style),
             slots: t.time ? r.days.split(/[\s,]+/).filter(d => d in DAY_LETTERS).map(d => ({ day: DAY_LETTERS[d], ...t, location: r.center })) : [],
             dates: [],
         };
     });
-    const topics = openuTopics(page);
-    const weeks = semester ? Math.max(1, Math.floor(diffDays(semester.startDate, semester.endDate) / 7) + 1) : 14;
-    return {
-        institution: 'openu', code: String(code), name, credits, instructor: '', examWeight: null, semesterName: '', semester,
-        groups, units: topics.length >= 3 ? spreadTopics(topics, weeks) : [], meetings: [], assignments: [], exams: [],
-        links: [{ title: 'אתר הקורס בקטלוג', url: `https://www.openu.ac.il/courses/${code}.htm`, icon: 'globe' }],
-        notes: [
-            ...(topics.length >= 3 ? ['חלוקת הנושאים לשבועות משוערת'] : []),
-            'המפגשים והממ"נים מופיעים רק בלוח הזמנים שבאתר הקורס. כדאי להעלות אותו כאן, וסמי ימלא את התאריכים',
-        ],
-        weekly: null, // sessions are not weekly in most groups, so no dates are generated
-    };
 }
 
 /** Two page layouts: a chapters table (old site) and headings with lists (new site). */
 export function openuTopics(page) {
-    const head = /<h[2-4][^>]*>(?:(?!<\/h)[\s\S])*?(?:נושאי הלימוד|נושאי הקורס|פרקי הספר|פרקי הקורס|תוכן הקורס|יחידות הלימוד)(?:(?!<\/h)[\s\S])*?<\/h[2-4]>/.exec(page);
+    const head = /<h[2-4][^>]*>(?:(?!<\/h)[\s\S])*?(?:נושאי הלימוד|נושאי הקורס|פרקי הספר|פרקי הקורס|פרקי הלימוד|תוכן הקורס|יחידות הלימוד)(?:(?!<\/h)[\s\S])*?<\/h[2-4]>/.exec(page);
     if (!head) return [];
     const rest = page.slice(head.index + head[0].length);
     const end = rest.search(/<h[1-4][\s>]|<hr|<!--end content|_{10}/);
@@ -448,9 +490,10 @@ export function draftToCourse(draft, picked = [], appSemester = null) {
     const groups = draft.groups.filter(g => picked.includes(g.id));
     const meetings = [...draft.meetings];
     const byLabel = new Map();
+    const itemTitle = g => g.itemTitle || g.label;
     for (const g of groups) {
-        const dates = g.dates.length ? g.dates : draft.weekly && sem ? g.slots.flatMap(s => expandWeekly(s, sem.startDate, sem.endDate)) : [];
-        byLabel.set(g.label, [...(byLabel.get(g.label) || []), ...dates.map(d => ({ ...d, type: g.kind }))]);
+        const dates = g.dates.length ? g.dates : draft.meetingWeeks ? groupMeetings(draft.meetingWeeks, g).dates : draft.weekly && sem ? g.slots.flatMap(s => expandWeekly(s, sem.startDate, sem.endDate)) : [];
+        byLabel.set(itemTitle(g), [...(byLabel.get(itemTitle(g)) || []), ...dates.map(d => ({ ...d, type: g.kind }))]);
     }
     for (const [label, dates] of byLabel) {
         sortBy(dates, d => `${d.date} ${d.time}`).forEach((d, i) => meetings.push({ title: `${label} ${i + 1}`, ...d }));
@@ -459,10 +502,11 @@ export function draftToCourse(draft, picked = [], appSemester = null) {
     return {
         name: draft.name,
         code: draft.code,
-        instructor: draft.instructor || (draft.institution === 'openu' ? '' : lead?.teachers || ''),
+        instructor: draft.instructor || lead?.teachers || groups.find(g => g.itemTitle)?.teachers || '',
         credits: draft.credits,
         institution: draft.institution || '',
-        time: groups.filter(g => g.slots.length).map(g => `${g.label}: ${g.slots.map(slotText).join(', ')}`).join(' | '),
+        time: groups.filter(g => g.slots.length || g.when).map(g => g.when || `${g.label}: ${g.slots.map(slotText).join(', ')}`).join(' | '),
+        minRequiredPoints: draft.minRequiredPoints ?? null,
         grading: { examWeight: draft.examWeight },
         semesterStart: own && appSemester && own.startDate !== appSemester.startDate ? own.startDate : '',
         units: draft.units,
@@ -477,17 +521,30 @@ export function draftToCourse(draft, picked = [], appSemester = null) {
 
 const sameTitle = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase();
 
-/** What `incoming` adds to `course` without touching anything the student already has. */
-export function courseAdditions(course, incoming) {
+/**
+ * What `incoming` adds to `course` without touching anything the student already has.
+ * `replaceUnits` swaps the topic list, for a real schedule that replaces an estimated one.
+ */
+export function courseAdditions(course, incoming, { replaceUnits = false } = {}) {
     const fields = {};
-    for (const k of ['code', 'instructor', 'time', 'credits']) if (!course[k] && incoming[k]) fields[k] = incoming[k];
+    for (const k of ['code', 'instructor', 'time', 'credits', 'minRequiredPoints']) if (!course[k] && incoming[k]) fields[k] = incoming[k];
     if (course.grading?.examWeight == null && incoming.grading?.examWeight != null) fields.grading = { examWeight: incoming.grading.examWeight };
     const known = { units: course.units, meetings: course.meetings, assignments: course.assignments, exams: course.exams, links: course.links };
+    const same = (x, a) => sameTitle(x.title, a.title) || (!!assignmentKey(a.title) && assignmentKey(x.title) === assignmentKey(a.title));
+    const units = known.units.length && !replaceUnits ? [] : incoming.units || [];
+    // Units are numbered from the course's own first week.
+    if (units.length && (course.semesterStart || '') !== (incoming.semesterStart || '')) fields.semesterStart = incoming.semesterStart || '';
     return {
         fields,
-        units: known.units.length ? [] : incoming.units || [],
+        units,
+        /** Dates and points for assignments the student has without them: [{ id, date?, points? }] */
+        filled: known.assignments.flatMap(x => {
+            const a = (incoming.assignments || []).find(i => same(x, i));
+            const add = { ...(a && !x.date && a.date ? { date: a.date } : {}), ...(a && !x.points && a.points ? { points: a.points } : {}) };
+            return Object.keys(add).length ? [{ id: x.id, ...add }] : [];
+        }),
         meetings: (incoming.meetings || []).filter(m => !known.meetings.some(x => x.date === m.date && (!m.time || !x.time || x.time === m.time))),
-        assignments: (incoming.assignments || []).filter(a => !known.assignments.some(x => sameTitle(x.title, a.title))),
+        assignments: (incoming.assignments || []).filter(a => !known.assignments.some(x => same(x, a))),
         exams: (incoming.exams || []).filter(e => !known.exams.some(x => (e.date && x.date === e.date) || (e.moed && x.moed === e.moed))),
         links: (incoming.links || []).filter(l => !known.links.some(x => x.url === l.url)),
     };

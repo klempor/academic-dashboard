@@ -167,6 +167,21 @@ const LATIN = /[A-Za-z]/;
 const MIRROR = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{' };
 
 /**
+ * Some PDFs are saved with a font that maps one Hebrew letter to a private symbol, so "נקודות"
+ * reads as "\uf8ffקודות". When exactly one letter is missing from a whole document and one such
+ * symbol sits inside its words, the symbol is that letter.
+ * @returns a function that repairs a string
+ */
+export function letterRepair(sample) {
+    const symbols = new Map();
+    for (const m of sample.matchAll(/(?<=[א-ת])[\ue000-\uf8ff]|[\ue000-\uf8ff](?=[א-ת])/g)) symbols.set(m[0], (symbols.get(m[0]) || 0) + 1);
+    const [symbol, n] = [...symbols].sort((a, b) => b[1] - a[1])[0] || [];
+    const total = (sample.match(/[א-ת]/g) || []).length;
+    const missing = [...'אבגדהוחטילמנספעצקרשת'].filter(c => sample.split(c).length - 1 < total * 0.001);
+    return n >= 20 && missing.length === 1 ? s => s.replaceAll(symbol, missing[0]) : s => s;
+}
+
+/**
  * pdf.js text items ({ str, transform, width, height }) of one page → text lines in logical order.
  * PDFs store what is drawn where, so Hebrew lines with numbers come out shuffled unless the
  * pieces are put back from right to left.
@@ -231,6 +246,29 @@ function fixPunctuation(p) {
         s = flip(m[3]) + m[2] + flip(m[1]);
     }
     return { ...p, s };
+}
+
+/**
+ * Long documents are mostly exercises. Keep the parts that mention dates, assignments and weeks
+ * (and the opening), in their original order, up to the size the AI reads.
+ */
+export function condense(text, max = MAX_SYLLABUS_CHARS) {
+    if (text.length <= max) return text;
+    const lines = text.split('\n');
+    const parts = [];
+    for (let i = 0; i < lines.length; i += 15) {
+        const s = lines.slice(i, i + 15).join('\n');
+        const score = (s.match(/\d{1,2}[./]\d{1,2}/g) || []).length * 2 + (s.match(/שבוע|מועד|הגשה|ממ"|מטלה|מטלת|משקל|בחינה|מבחן|נושא|week|due|exam|assignment/gi) || []).length;
+        parts.push({ i, s, score: i ? score : Infinity });
+    }
+    let room = max;
+    const keep = [];
+    for (const p of [...parts].sort((a, b) => b.score - a.score)) {
+        if (p.s.length + 1 > room) continue;
+        keep.push(p);
+        room -= p.s.length + 1;
+    }
+    return keep.sort((a, b) => a.i - b.i).map(p => p.s).join('\n') || text.slice(0, max);
 }
 
 /** What a pasted text is: course numbers to look up, JSON from another AI, or a syllabus. */

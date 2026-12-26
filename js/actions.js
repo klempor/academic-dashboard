@@ -251,14 +251,19 @@ export function createActions(store) {
                     return c.id;
                 });
                 let completed = 0;
-                for (const { courseId, course } of updates) {
+                for (const { courseId, course, replaceUnits = false } of updates) {
                     const c = findCourse(d, courseId);
                     if (!c) continue;
-                    const add = courseAdditions(c, course);
+                    const add = courseAdditions(c, course, { replaceUnits });
+                    if (replaceUnits && add.units.length) {
+                        for (const u of c.units) { d.tombstones[`i:${courseId}:${u.id}`] = stamp; delete d.progress[courseId]?.[u.id]; }
+                        c.units = [];
+                    }
+                    for (const { id, ...fields } of add.filled) Object.assign(c.assignments.find(a => a.id === id), fields);
                     const lists = Object.fromEntries(COLLECTIONS.map(k => [k, [
                         ...c[k], ...(add[k] || []).map(x => ({ ...x, ...(c.source ? { local: true } : {}) })),
                     ]]));
-                    const count = COLLECTIONS.reduce((n, k) => n + (add[k]?.length || 0), 0) + Object.keys(add.fields).length;
+                    const count = COLLECTIONS.reduce((n, k) => n + (add[k]?.length || 0), 0) + Object.keys(add.fields).length + add.filled.length;
                     if (!count) continue;
                     const before = new Set(COLLECTIONS.flatMap(k => c[k].map(i => i.id)));
                     const { course: merged } = normalizeCourse({ ...c, ...add.fields, grading: { ...c.grading, ...add.fields.grading }, ...lists }, new Set());

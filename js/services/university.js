@@ -3,10 +3,11 @@
 // Semi server (server/src/university.js). Interpretation is in js/core/lookup.js.
 
 import { apiBase } from './sync.js';
+import { loadCatalog, fetchCatalogCourse } from './catalog.js';
 import { toISODate } from '../core/dates.js';
 import {
     hujiResults, hujiDraft, hujiDegree, hujiInTerm, tauSearch, tauDraft, technionSearch, technionDraft, technionTeaching,
-    openuResults, openuDraft,
+    openuResults, openuDraft, sameCode,
 } from '../core/lookup.js';
 
 const TAU = 'https://arazim-project.com/data/';
@@ -53,6 +54,15 @@ async function technionData({ year, term }) {
     return { courses, semester: technionTeaching(courses, { startDate: wanted.start, endDate: wanted.end }) };
 }
 
+/** The Open University's official semester dates, and community files for a course in that semester. */
+async function openuCommunity(code, { year, term }) {
+    const index = await loadCatalog().catch(() => null);
+    const id = `${year}${term}`;
+    const s = index?.institutions.find(i => i.id === 'openu')?.semesters?.find(x => x.id === id);
+    const entries = (index?.courses || []).filter(c => c.institution === 'openu' && c.semester === id && (!code || sameCode(c.code, code)));
+    return { semester: s ? { startDate: s.startDate, endDate: s.endDate } : null, entries, index };
+}
+
 const PROVIDERS = {
     huji: {
         async search(q, sem) {
@@ -87,16 +97,20 @@ const PROVIDERS = {
             // Registration pages list only semesters that are open, so fall back to the other one.
             for (const term of sem.term === 'b' ? ['b', 'a'] : ['a', 'b', 'c']) {
                 const found = openuResults(await getPage(api('/openu/groups', { q, year: sem.year, term })));
-                if (found.length) return found;
+                if (!found.length) continue;
+                const { entries } = await openuCommunity('', sem);
+                return found.map(r => (entries.some(e => sameCode(e.code, r.code)) ? { ...r, sub: 'יש לוח זמנים מלא ✓' } : r));
             }
             return [];
         },
         course: (code, sem) => once(`openu${code}${sem.year}${sem.term}`, async () => {
-            const [page, groups] = await Promise.all([
+            const [page, { semester, entries, index }, groups] = await Promise.all([
                 getPage(api('/openu/course', { code, year: sem.year }), `קורס ${code} לא נמצא בקטלוג`),
+                openuCommunity(code, sem),
                 getPage(api('/openu/groups', { code, year: sem.year, term: sem.term })).catch(() => ''),
             ]);
-            return openuDraft(page, groups, code, null);
+            const files = await Promise.all(entries.map(entry => fetchCatalogCourse(index, entry).then(course => ({ entry, course })).catch(() => null)));
+            return openuDraft(page, code, semester, files.filter(Boolean), groups);
         }),
     },
 };
