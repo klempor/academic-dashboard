@@ -1,5 +1,5 @@
 // Build-time configuration. Edit here when deploying.
-export const APP_VERSION = '3.6.3';
+export const APP_VERSION = '3.6.4';
 
 // Sync / agent API server (Cloudflare Worker). Empty = local-only mode.
 export const API_BASE = 'https://semi-api.semi-api.workers.dev';

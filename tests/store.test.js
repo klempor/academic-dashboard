@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { createStore } from '../js/store.js';
 import { createActions } from '../js/actions.js';
 import { toAppCourse, findUpdates, searchCatalog } from '../js/services/catalog.js';
-import { computeWeeklyPlan } from '../js/core/planner.js';
+import { computeWeeklyPlan, courseSummary } from '../js/core/planner.js';
+import { runningSemester } from '../js/core/semester.js';
 
 const NOW = new Date('2026-12-20T10:00:00');
 
@@ -162,4 +163,45 @@ test('a fresh device never overrides the real semester when syncing', async () =
     assert.equal(merged.semester.startDate, '2026-11-10');
     assert.equal(merged.settings.accent, 'pink');
     assert.equal(mergeStates(real, fresh).semester.name, 'סמסטר א׳');
+});
+
+const SEM_A = { startDate: '2026-10-25', endDate: '2027-01-31', name: 'א' }, SEM_B = { startDate: '2027-03-07', endDate: '2027-06-25', name: 'ב' };
+const INDEX = { institutions: [{ id: 'huji', semesters: [{ id: 'a', startDate: '2026-10-11', endDate: '2027-01-22' }] }, { id: 'openu', semesters: [{ id: 'a', ...SEM_A }, { id: 'b', ...SEM_B }] }], courses: [{ code: '20425', institution: 'openu' }] };
+const PROB = { name: 'הסתברות', code: '20425', units: [{ title: 'קומבינטוריקה', startWeek: 1, endWeek: 1 }, { title: 'פרק 6', startWeek: 8, endWeek: 9 }], meetings: [{ title: 'm', date: '2026-11-04' }, { title: 'm2', date: '2027-01-27' }], assignments: [{ title: 'a', date: '2026-11-15' }] };
+
+test('moving the app to another semester leaves running courses in theirs', () => {
+    const { store, actions } = fresh();
+    actions.setSemester(SEM_A);
+    const id = actions.addCourse(PROB), bare = actions.addCourse({ name: 'בלי תאריכים', units: [{ title: 'u', startWeek: 1, endWeek: 1 }] });
+    const get = x => store.state.courses.find(c => c.id === x);
+    actions.setSemester({ ...SEM_A, startDate: '2026-10-18' }); // a correction: the course follows
+    assert.ok(!get(id).semesterStart);
+    actions.setSemester(SEM_A);
+    actions.importCourses({ courses: [{ id: 'next', name: 'קורס ב', meetings: [{ title: 'm', date: '2027-03-10' }] }] }, { semester: SEM_B });
+    assert.equal(get(id).semesterStart, SEM_A.startDate);
+    assert.ok(!get(bare).semesterStart); // nothing ties it to the old semester
+    actions.setSemester(SEM_A); // and back
+    assert.equal(get('next').semesterStart, SEM_B.startDate);
+    assert.equal(get(id).semesterStart, SEM_A.startDate);
+    // A shared semester that isn't adopted keeps its own week 1.
+    actions.addCoursesFrom({ schemaVersion: 3, semester: SEM_B, courses: [{ id: 'shared', name: 'משותף' }] });
+    assert.equal(get('shared').semesterStart, SEM_B.startDate);
+});
+
+test('a course already dragged into a later semester gets its week 1 back', () => {
+    const { store, actions } = fresh();
+    actions.setSemester(SEM_B);
+    const id = actions.addCourse(PROB);
+    const sum = () => courseSummary(store.state.courses.find(c => c.id === id), store.state, NOW);
+    actions.addCourse({ name: 'קורס ב', code: '1', meetings: [{ title: 'm', date: '2027-03-10' }, { title: 'm', date: '2027-03-17' }] });
+    assert.ok(sum().pace.weekNum < 1);
+    assert.equal(sum().recommendedUnit, null); // no "study chapter 1" before the course begins
+    assert.equal(runningSemester(store.state, INDEX, '2026-12-20'), null);
+    assert.deepEqual(actions.restoreCourseStarts(INDEX).map(c => c.start), [SEM_A.startDate]);
+    assert.equal(sum().pace.weekNum, 9);
+    assert.equal(sum().recommendedUnit.title, 'פרק 6');
+    assert.deepEqual(actions.restoreCourseStarts(INDEX), []); // once
+    assert.equal(runningSemester(store.state, INDEX, '2026-12-20').startDate, SEM_A.startDate);
+    actions.setSemester(SEM_A);
+    assert.equal(runningSemester(store.state, INDEX, '2026-12-20'), null);
 });

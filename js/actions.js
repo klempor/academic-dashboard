@@ -4,12 +4,23 @@ import { normalizeCourse, sortCourseItems, TRACKED, COLLECTIONS, normalizeState,
 import { mergeStates, applyCatalogUpdate } from './core/merge.js';
 import { genId, clone } from './core/util.js';
 import { DEMO_COURSES } from './demo.js';
-import { courseWeekNumber } from './core/semester.js';
+import { courseWeekNumber, staysBehind, strayedStart } from './core/semester.js';
 import { courseAdditions } from './core/lookup.js';
 
 export function createActions(store) {
     const findCourse = (draft, id) => draft.courses.find(c => c.id === id);
     const touch = (course, stamp) => { course.updatedAt = stamp; };
+
+    /** Move the app to other semester dates. Courses of the previous semester keep their own week 1. */
+    function moveSemester(d, fields, stamp) {
+        const from = { ...d.semester };
+        Object.assign(d.semester, fields, { updatedAt: stamp });
+        for (const c of d.courses) {
+            if (!staysBehind(c, from, d.semester, d.progress[c.id])) continue;
+            c.semesterStart = from.startDate;
+            touch(c, stamp);
+        }
+    }
 
     /** Units whose weeks are over, and meetings / assignments / exams dated before today. */
     function markPast(d, courseIds, today, stamp) {
@@ -206,8 +217,18 @@ export function createActions(store) {
         // ---------------------------------------------------- semester & settings
         setSemester(fields) {
             store.commit('עדכון תאריכי הסמסטר', (d, stamp) => {
-                Object.assign(d.semester, fields, { updatedAt: stamp });
+                moveSemester(d, fields, stamp);
             });
+        },
+        /** Give courses that were dragged into a later semester their real week 1 back. Returns them. */
+        restoreCourseStarts(index) {
+            const strayed = store.state.courses.map(c => ({ id: c.id, name: c.name, start: strayedStart(c, store.state.semester, index) })).filter(c => c.start);
+            if (strayed.length) {
+                store.commit('תיקון שבועות הלימוד', (d, stamp) => {
+                    for (const { id, start } of strayed) { const c = findCourse(d, id); c.semesterStart = start; touch(c, stamp); }
+                }, { undoable: false });
+            }
+            return strayed;
         },
         setSettings(fields) {
             store.commit('עדכון הגדרות', (d, stamp) => {
@@ -225,15 +246,17 @@ export function createActions(store) {
                     d.courses = [];
                     d.progress = {};
                 }
+                if (semester) moveSemester(d, semester, stamp);
+                const theirs = incoming.semester?.startDate ? next.semester.startDate : '';
                 const addedIds = [];
                 for (const c of next.courses) {
                     if (d.courses.some(x => x.id === c.id)) continue;
-                    d.courses.push({ ...clone(c), updatedAt: stamp });
+                    const own = c.semesterStart || (theirs && theirs !== d.semester.startDate ? theirs : '');
+                    d.courses.push({ ...clone(c), ...(own ? { semesterStart: own } : {}), updatedAt: stamp });
                     if (next.progress[c.id]) d.progress[c.id] = clone(next.progress[c.id]);
                     delete d.tombstones[`c:${c.id}`];
                     addedIds.push(c.id);
                 }
-                if (semester) Object.assign(d.semester, semester, { updatedAt: stamp });
                 if (pastDone) markPast(d, addedIds, pastDone, stamp);
                 return addedIds.length;
             }, { snapshot: true });
@@ -245,7 +268,7 @@ export function createActions(store) {
         importCourses(incoming, { updates = [], semester = null, pastDone = null, label = 'הוספת קורסים' } = {}) {
             const next = normalizeState(incoming);
             return store.commit(label, (d, stamp) => {
-                if (semester) Object.assign(d.semester, semester, { updatedAt: stamp });
+                if (semester) moveSemester(d, semester, stamp);
                 const ids = next.courses.map(c => {
                     d.courses.push({ ...clone(c), updatedAt: stamp });
                     return c.id;

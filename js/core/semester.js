@@ -68,3 +68,49 @@ export function unitDateRange(unit, course, semester) {
         end: addDays(start, unit.endWeek * 7 - 1),
     };
 }
+
+// ------------------------------------------------------------------ keeping courses in their own semester
+
+const NEW_SEMESTER_DAYS = 28; // a smaller move of week 1 is a correction, and courses follow it
+
+const itemDates = course => [...course.meetings, ...course.assignments].map(i => i.date).filter(isValidISODate);
+const within = (dates, sem) => dates.filter(d => d >= sem.startDate && d <= sem.endDate).length;
+
+/** When the app moves from one semester to another: does this course stay in the one it was in? */
+export function staysBehind(course, from, to, progress = {}) {
+    if (course.semesterStart || !isValidISODate(from.startDate) || Math.abs(diffDays(from.startDate, to.startDate)) <= NEW_SEMESTER_DAYS) return false;
+    const dates = itemDates(course);
+    if (!dates.length) return Object.values(progress).some(p => p?.done);
+    const before = within(dates, from), after = within(dates, to);
+    return before > after || (before > 0 && before === after && from.startDate > to.startDate);
+}
+
+/**
+ * The real week 1 of a course that was dragged into a later semester, or '' when nothing is wrong.
+ * A course can't have most of its meetings and assignments before it starts.
+ * @param index  the catalog, which knows the semesters of each institution
+ */
+export function strayedStart(course, semester, index) {
+    const dates = itemDates(course);
+    const limit = addDays(courseStartDate(course, semester), -14);
+    if (dates.length < 2 || dates.filter(d => d < limit).length * 2 <= dates.length) return '';
+    const institution = course.institution || (course.code && index?.courses?.find(e => e.code === course.code)?.institution) || semester.institution;
+    const all = index?.institutions || [];
+    const known = all.filter(i => i.id === institution);
+    const best = (known.length ? known : all).flatMap(i => i.semesters || [])
+        .map(sem => ({ start: sem.startDate, n: within(dates, sem) }))
+        .filter(s => s.n * 2 > dates.length)
+        .sort((a, b) => b.n - a.n || b.start.localeCompare(a.start))[0];
+    return best?.start || '';
+}
+
+/** The app is set to a semester that hasn't begun while courses are running: the semester to go back to, or null. */
+export function runningSemester(state, index, today) {
+    if (!(today < state.semester.startDate)) return null;
+    const starts = new Set(state.courses.map(c => c.semesterStart).filter(Boolean));
+    for (const inst of index?.institutions || []) {
+        const sem = (inst.semesters || []).find(x => starts.has(x.startDate) && today >= x.startDate && today <= x.endDate);
+        if (sem) return { startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: inst.id };
+    }
+    return null;
+}

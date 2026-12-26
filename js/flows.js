@@ -250,7 +250,7 @@ export function createFlows(app) {
                         <span class="row-main"><span class="row-title">${courseEmoji(c)} ${c.name}</span><span class="row-sub">${c.units.length} יחידות · ${c.assignments.length} מטלות · ${c.meetings.length} מפגשים</span></span>
                         <input type="checkbox" name="courses" value="${c.id}" checked style="width:20px;height:20px;accent-color:var(--accent)">
                     </label>`)}</div>
-                    <label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="setSemester" ${!app.state.courses.length || app.state.semester.startDate !== t.semester.startDate ? 'checked' : ''}> להגדיר תאריכי סמסטר ${formatDate(t.semester.startDate, 'short')}–${formatDate(t.semester.endDate, 'short')}</label>
+                    <label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="setSemester" ${!app.state.courses.length || app.state.semester.endDate < todayISO(app.now()) ? 'checked' : ''}> להגדיר תאריכי סמסטר ${formatDate(t.semester.startDate, 'short')}–${formatDate(t.semester.endDate, 'short')}</label>
                     ${todayISO(app.now()) > t.semester.startDate ? html`<label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="pastDone" checked> לסמן כבוצע את כל מה שכבר עבר</label>` : ''}
                 </form>`,
                 onDone: () => {
@@ -381,7 +381,7 @@ export function createFlows(app) {
                         <span class="row-main"><span class="row-title strong">${e.name}</span><span class="row-sub">${[e.code, e.group, e.instructor].filter(Boolean).join(' · ')}</span></span>
                         ${have.has(e.id) ? html`<span class="chip green">כבר אצלך</span>` : html`<input type="checkbox" name="courses" value="${e.id}" checked style="width:20px;height:20px;accent-color:var(--accent)">`}
                     </label>`)}</div>
-                    ${sem ? html`<label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="setSemester" ${!hasData || app.state.semester.startDate !== sem.startDate ? 'checked' : ''}> להגדיר את תאריכי הסמסטר לפי התוכנית</label>` : ''}
+                    ${sem ? html`<label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="setSemester" ${!hasData || app.state.semester.endDate < todayISO(app.now()) ? 'checked' : ''}> להגדיר את תאריכי הסמסטר לפי התוכנית</label>` : ''}
                     ${todayStr > (sem?.startDate || app.state.semester.startDate) ? html`<label class="hstack" style="gap:10px;font-size:14px;align-items:flex-start"><input type="checkbox" name="pastDone" checked style="margin-top:3px"> <span>מצטרפים באמצע הסמסטר? לסמן כבוצע את כל מה שכבר עבר (יחידות, מפגשים ומטלות), כדי שהרשימה תתחיל נקייה</span></label>` : ''}
                     ${hasData ? html`<label class="hstack" style="gap:10px;font-size:14px"><input type="checkbox" name="replace"> להחליף את הקורסים שכבר יש לי (נשמר גיבוי)</label>` : ''}
                     <div class="progress" hidden data-progress><span style="width:0%"></span></div>

@@ -6,7 +6,7 @@ import { emojiButton } from '../ui/emoji.js';
 import { courseSummary, isDone, gradeOf } from '../core/planner.js';
 import { neededExamGrade } from '../core/grades.js';
 import { formatDate, formatTimeRange, diffDays, todayISO, dateTimeOf, relativeDays } from '../core/dates.js';
-import { courseWeekNumber, unitDateRange } from '../core/semester.js';
+import { courseStartDate, courseWeekNumber, unitDateRange } from '../core/semester.js';
 import { MEETING_TYPES, LINK_ICONS } from '../core/schema.js';
 import { ui } from '../ui/uistate.js';
 
@@ -71,7 +71,14 @@ function overview(app, c, sum, today) {
                             </div>
                             ${sum.currentUnit ? check({ done: false, action: 'item-toggle', data: { course: c.id, item: sum.currentUnit.id }, color: c.color }) : ''}
                         </div>
-                        ${sum.recommendedUnit && c.units.some(u => u.endWeek >= sum.pace.weekNum) ? html`<div class="row">
+                        ${sum.pace.weekNum < 1 && c.units.length ? html`<div class="row">
+                            <div class="icon-badge" style="--c: var(--indigo)">${icon('target')}</div>
+                            <div class="row-main">
+                                <div class="row-sub">הקורס עוד לא התחיל</div>
+                                <div class="row-title strong">שבוע 1 מתחיל ב${formatDate(courseStartDate(c, app.state.semester), 'weekday')}</div>
+                            </div>
+                        </div>` : ''}
+                        ${sum.recommendedUnit && !isDone(app.state, c.id, sum.recommendedUnit.id) && c.units.some(u => u.endWeek >= sum.pace.weekNum) ? html`<div class="row">
                             <div class="icon-badge" style="--c: var(--indigo)">${icon('target')}</div>
                             <div class="row-main">
                                 <div class="row-sub">לפי הסילבוס, בשבוע ${sum.pace.weekNum} כדאי ללמוד את</div>

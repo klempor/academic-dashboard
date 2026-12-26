@@ -20,7 +20,8 @@ import { ACCENTS } from './core/schema.js';
 import { computeWeeklyPlan, isDone } from './core/planner.js';
 import { buildAgentJSON, buildAgentMarkdown } from './core/agent.js';
 import { decodeHash } from './core/share.js';
-import { isValidISODate } from './core/dates.js';
+import { isValidISODate, todayISO } from './core/dates.js';
+import { runningSemester } from './core/semester.js';
 import { debounce, toNumber } from './core/util.js';
 import { APP_VERSION } from './config.js';
 
@@ -70,6 +71,8 @@ const app = {
         app.catalog = { ...app.catalog, status: 'loading' };
         try {
             app.catalog = { status: 'ready', index: await loadCatalog({ force }), error: '' };
+            const fixed = app.actions.restoreCourseStarts(app.catalog.index);
+            if (fixed.length) toast(`תיקנתי את שבועות הלימוד של ${fixed.length === 1 ? `"${fixed[0].name}"` : `${fixed.length} קורסים`}`, { icon: 'check', duration: 6000 });
         } catch (e) {
             app.catalog = { status: app.catalog.index ? 'ready' : 'error', index: app.catalog.index, error: e.message };
         }
@@ -436,6 +439,12 @@ registerActions({
         toast('הסמסטר עודכן');
     },
     'semester-save'(el) { registeredSemesterSave(el); },
+    'semester-running'() {
+        const sem = runningSemester(store.state, app.catalog.index, todayISO(app.now()));
+        if (!sem) return;
+        app.actions.setSemester(sem);
+        toast(`חזרנו ל${sem.name}`, { icon: 'check', action: { label: 'בטל', onClick: () => app.undo() } });
+    },
     'semester-preset'(el) {
         const [instId, semId] = el.value.split('/');
         const inst = institutionOf(app.catalog.index, instId);

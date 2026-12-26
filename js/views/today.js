@@ -4,7 +4,7 @@ import { icon, appMark } from '../ui/icons.js';
 import { navbar, pageHead, planItemRow, sectionHead, empty, ring, courseTag, check } from '../ui/components.js';
 import { computeWeeklyPlan, weeklyLoad } from '../core/planner.js';
 import { formatDate, formatTimeRange, greeting, diffDays, relativeDays, todayISO, dateTimeOf } from '../core/dates.js';
-import { buildWeeks, weekIndexAt } from '../core/semester.js';
+import { buildWeeks, weekIndexAt, runningSemester } from '../core/semester.js';
 import { MEETING_TYPES } from '../core/schema.js';
 import { ui } from '../ui/uistate.js';
 import { greetingEmoji, dailyMotto, semesterMood } from '../ui/fun.js';
@@ -100,12 +100,18 @@ export function render(app) {
         meetingsByDay.get(m.date).push(m);
     }
 
+    const running = runningSemester(state, app.catalog.index, today);
+
     const addMenuBtn = html`<button class="btn-icon" data-action="add-menu" aria-label="הוספה">${icon('plus')}</button>`;
 
     return html`
         ${navbar({ title: 'היום', end: addMenuBtn })}
         ${pageHead({ eyebrow: `${greeting(now)} ${greetingEmoji(now)}`, title: formatDate(today, 'weekday'), sub: html`${semSub}<span class="motto-wrap">${streakPill(computeStreak(state, now))}<span class="motto" id="motto">${ui.motto || dailyMotto(today)}</span><button type="button" class="boost-btn" data-action="boost" aria-label="עוד משפט חיזוק">🥠 עוד חיזוק</button></span>`, trailing: html`<span class="desktop-only">${addMenuBtn}</span>` })}
 
+        ${running ? html`<div class="banner" style="margin-bottom:16px;--c: var(--accent)">
+            <span aria-hidden="true" style="font-size:22px">🗓️</span><div style="flex:1"><strong>האפליקציה מכוונת לסמסטר שעוד לא התחיל.</strong> יש לך קורסים שרצים עכשיו, ב${running.name}.</div>
+            <button class="btn btn-tinted btn-sm" data-action="semester-running">מעבר ל${running.name}</button>
+        </div>` : ''}
         ${semiTip(plan)}
 
         <div class="grid grid-4 keep">

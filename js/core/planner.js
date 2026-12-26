@@ -46,7 +46,7 @@ export function courseSummary(course, state, now = new Date()) {
 
     const unitsDone = course.units.filter(u => done(u.id)).length;
     const currentUnit = course.units.find(u => !done(u.id)) || null;
-    const recommendedUnit = [...course.units].reverse().find(u => u.startWeek <= pace.weekNum) || course.units[0] || null;
+    const recommendedUnit = [...course.units].reverse().find(u => u.startWeek <= pace.weekNum) || null;
 
     const pointsDone = course.assignments.filter(a => done(a.id)).reduce((s, a) => s + (a.points || 0), 0);
     const pointsTotal = course.assignments.reduce((s, a) => s + (a.points || 0), 0);
