@@ -512,6 +512,7 @@ export function draftToCourse(draft, picked = [], appSemester = null) {
     const lead = groups.find(g => g.kind === 'lecture');
     return {
         name: draft.name,
+        ...(draft.emoji ? { emoji: draft.emoji } : {}),
         code: draft.code,
         instructor: draft.instructor || lead?.teachers || groups.find(g => g.itemTitle)?.teachers || '',
         credits: draft.credits,

@@ -1,15 +1,15 @@
 // Editing sheets: course, items (unit / assignment / meeting / exam / link), personal task.
-import { html } from './html.js';
+import { html, setHTML } from './html.js';
 import { icon } from './icons.js';
 import { openSheet, toast } from './overlay.js';
 import { formData } from './events.js';
 import { COURSE_COLORS, MEETING_TYPES, LINK_ICONS } from '../core/schema.js';
 import { addDays, todayISO, isValidISODate } from '../core/dates.js';
 import { toNumber } from '../core/util.js';
-import { courseEmoji, guessEmoji } from '../core/emoji.js';
+import { courseEmoji } from '../core/emoji.js';
+import { emojiSheet, emojiButton, emojiLine } from './emoji.js';
 import { confetti } from './fun.js';
 
-const EMOJIS = ['📘', '📐', '🧮', '🧪', '🧬', '⚛️', '🔬', '🧠', '💻', '🤖', '🧩', '🌐', '🎲', '📊', '📈', '💼', '⚖️', '🏛️', '📖', '🎨', '🎵', '🌍', '🩺', '🥗', '🌱', '🚀', '🔥', '⭐', '🦄', '🐙', '🍕', '☕'];
 
 /** Wire [data-pick] buttons inside a sheet: they set a hidden input and toggle aria-pressed. */
 function bindPickers(root) {
@@ -29,6 +29,11 @@ function field(label, control, { hint = '', span = false } = {}) {
 }
 
 // ------------------------------------------------------------------ course
+
+/** Semi's choice shows once there is a name to choose by. */
+const emojiNow = course => (course.name || course.emoji
+    ? html`${emojiButton(course, html`data-form-emoji`, { style: '--c: var(--accent)' })}${emojiLine(course, html`data-form-emoji`)}`
+    : html`<span class="field-hint">✨ אבחר לפי שם הקורס, ואפשר יהיה להחליף</span>`);
 
 export function courseSheet(app, courseId = null) {
     const c = courseId ? app.state.courses.find(x => x.id === courseId) : null;
@@ -50,12 +55,9 @@ export function courseSheet(app, courseId = null) {
                 <div class="swatches">${COURSE_COLORS.map(col => html`<button type="button" class="swatch" style="--c: ${col}" data-pick="color" data-value="${col}" aria-pressed="${col === color ? 'true' : 'false'}" aria-label="${col}"></button>`)}</div>
             </div>
             <div class="field">
-                <label>אימוג׳י <span class="field-hint" style="display:inline">(הראשון נבחר אוטומטית לפי שם הקורס)</span></label>
+                <label>אימוג׳י</label>
                 <input type="hidden" name="emoji" value="${emoji}">
-                <div class="emoji-picks">
-                    <button type="button" class="emoji-pick auto" data-pick="emoji" data-value="" aria-pressed="${!emoji ? 'true' : 'false'}" aria-label="בחירה אוטומטית לפי שם הקורס" title="אוטומטי לפי שם הקורס">${c ? guessEmoji(c.name, c.units) : '✨'}</button>
-                    ${EMOJIS.map(e => html`<button type="button" class="emoji-pick" data-pick="emoji" data-value="${e}" aria-pressed="${e === emoji ? 'true' : 'false'}">${e}</button>`)}
-                </div>
+                <div class="hstack gap-12 emoji-current">${emojiNow({ name: c?.name || '', units: c?.units, emoji })}</div>
             </div>
             <div class="form-grid three">
                 ${field('נקודות זכות (נ״ז)', html`<input class="input" type="number" name="credits" min="0" step="0.5" value="${c?.credits ?? ''}">`)}
@@ -93,8 +95,12 @@ export function courseSheet(app, courseId = null) {
     });
     bindPickers(sheet.body);
     // The automatic emoji follows the name as it is typed.
-    sheet.body.querySelector('input[name="name"]').addEventListener('input', e => {
-        sheet.body.querySelector('.emoji-pick.auto').textContent = e.target.value.trim() ? guessEmoji(e.target.value.trim(), c?.units) : '✨';
+    const form = sheet.body.querySelector('form');
+    const now = () => ({ name: form.elements.name.value.trim(), units: c?.units, emoji: form.elements.emoji.value });
+    const show = () => setHTML(sheet.body.querySelector('.emoji-current'), emojiNow(now()));
+    form.elements.name.addEventListener('input', show);
+    sheet.body.addEventListener('click', e => {
+        if (e.target.closest('[data-form-emoji]')) emojiSheet({ ...now(), name: now().name || 'הקורס החדש' }, picked => { form.elements.emoji.value = picked; show(); });
     });
     return sheet;
 }

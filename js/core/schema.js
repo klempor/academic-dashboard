@@ -157,7 +157,7 @@ export function normalizeCourse(raw, takenCourseIds = new Set(), now = new Date(
         id: '',
         name: str(src.name, 200) || 'קורס ללא שם',
         code: str(src.code, 40),
-        emoji: str(src.emoji, 8),
+        emoji: str(src.emoji, 16),
         instructor: str(src.instructor, 200),
         time: str(src.time, 200),
         color: safeColor(src.color, '#007aff'),

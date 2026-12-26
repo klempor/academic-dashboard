@@ -121,6 +121,13 @@ test('every course gets an emoji', async () => {
     assert.equal(guessEmoji('קורס כלשהו'), guessEmoji('קורס כלשהו'));
     assert.ok(guessEmoji('קורס כלשהו'));
     assert.equal(courseEmoji({ name: 'כימיה', emoji: '🦄' }), '🦄');
+    const { firstEmoji } = await import('../js/core/emoji.js');
+    assert.deepEqual(['אבג 🦔🐙', '🇮🇱', '👩🏽‍💻!', '👨‍👩‍👧‍👦', '7', 'abc', ''].map(firstEmoji), ['🦔', '🇮🇱', '👩🏽‍💻', '👨‍👩‍👧‍👦', '', '', '']);
+    const app = fresh();
+    const id = app.actions.addCourse({ name: 'כימיה', emoji: '👨‍👩‍👧‍👦' });
+    assert.equal(app.store.state.courses.find(c => c.id === id).emoji, '👨‍👩‍👧‍👦'); // kept whole
+    app.actions.updateCourse(id, { emoji: '' });
+    assert.equal(courseEmoji(app.store.state.courses.find(c => c.id === id)), '🧪');
     const plan = computeWeeklyPlan({ ...fresh().store.state, courses: [] }, NOW);
     assert.equal(plan.items.length, 0);
 });

@@ -7,6 +7,7 @@ import { openSheet, toast } from './overlay.js';
 import { confetti } from './fun.js';
 import { ui } from './uistate.js';
 import { signInSheet } from './account.js';
+import { emojiSheet, emojiButton, emojiLine } from './emoji.js';
 import { copyText } from '../flows.js';
 import { searchCourses, fetchDraft, searchDegrees, fetchDegree } from '../services/university.js';
 import { readDocument, readHTML, ACCEPT } from '../services/documents.js';
@@ -260,9 +261,10 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         const stat = (count, one, many) => (count ? html`<span class="chip gray">${count === 1 ? one : `${count} ${many}`}</span>` : '');
         return html`<article class="card imp-card">
             <div class="hstack gap-12">
-                <div class="avatar" style="--c: var(--accent)">${courseEmoji(draft)}</div>
+                ${target ? html`<div class="avatar" style="--c: var(--accent)">${courseEmoji(target)}</div>` : emojiButton(draft, html`data-imp="emoji" data-i="${i}"`, { style: '--c: var(--accent)' })}
                 <div class="row-main"><div class="row-title strong" style="font-size:17px">${draft.name}</div>
-                    <div class="row-sub">${[draft.code, draft.credits && `${draft.credits} נ״ז`, c.instructor].filter(Boolean).join(' · ')}</div></div>
+                    <div class="row-sub">${[draft.code, draft.credits && `${draft.credits} נ״ז`, c.instructor].filter(Boolean).join(' · ')}</div>
+                    ${target ? '' : emojiLine(draft, html`data-imp="emoji" data-i="${i}"`)}</div>
                 ${st.drafts.length > 1 ? html`<button type="button" class="btn-icon sm" data-imp="drop" data-i="${i}" aria-label="הסרת ${draft.name}">${icon('trash', 'icon-sm')}</button>` : ''}
             </div>
             ${bookletIsOld(draft, today) ? html`<div class="banner" role="alert" style="--c: var(--orange)">${icon('alert')}<span><strong>זה לוח זמנים של סמסטר שכבר נגמר</strong> (הסתיים ב-${formatDate(draft.semester.endDate, 'numeric')}). התאריכים בו לא יתאימו לסמסטר הנוכחי, אז כדאי לחפש את הקובץ החדש.</span></div>` : ''}
@@ -558,6 +560,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             return mergeBooklet(b, await Promise.race([fetchDraft('openu', b.code, sem).catch(() => null), wait]));
         }));
         if (closed) return;
+        for (const b of drafts) b.emoji ||= reviewing?.find(d => sameCode(d.draft.code, b.code))?.draft.emoji || '';
         if (drafts[0].term) st.sem = drafts[0].term;
         const others = (reviewing || []).map(d => d.draft).filter(d => !drafts.some(b => sameCode(b.code, d.code)));
         // Attached to one course but written for another: say so, and keep both.
@@ -685,6 +688,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             render();
         },
         drop(el) { st.drafts.splice(Number(el.dataset.i), 1); render(); },
+        emoji(el) { const d = st.drafts[Number(el.dataset.i)]; emojiSheet(d.draft, emoji => { d.draft = { ...d.draft, emoji }; keepScroll(); }); },
         'use-ai'() { readText(st.raw, [], { ai: true }); },
         'read-text'() { st.text = sheet.body.querySelector('#imp-text').value; st.error = ''; readText(st.text.trim() === pasted?.text.trim() ? pasted.text : st.text); },
         async 'copy-prompt'() { st.ownAI = true; toast(await copyText(manualPrompt(today)) ? 'ההנחיה הועתקה. שלחו אותה ל-AI שלכם עם הסילבוס' : 'ההעתקה נכשלה', { icon: 'copy', duration: 4500 }); },

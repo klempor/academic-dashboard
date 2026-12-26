@@ -1,6 +1,6 @@
 // Multi-step user flows: AI export, calendar, backup/import, sync & template links,
 // catalog (preview / add / update), degree programs, community sharing, snapshots.
-import { html, colorVar } from './ui/html.js';
+import { html, colorVar, setHTML } from './ui/html.js';
 import { icon } from './ui/icons.js';
 import { openSheet, alertDialog, confirmDialog, toast, openMenu, closeAllSheets } from './ui/overlay.js';
 import { formData } from './ui/events.js';
@@ -14,6 +14,7 @@ import { isObj } from './core/util.js';
 import { loadCatalog, fetchCatalogCourse, programById, courseById, institutionOf, semesterOf, findUpdates } from './services/catalog.js';
 import { APP_URL, REPO_URL } from './config.js';
 import { courseSheet, taskSheet, itemSheet } from './ui/forms.js';
+import { emojiSheet, emojiButton, emojiLine } from './ui/emoji.js';
 import { courseEmoji } from './core/emoji.js';
 import { confetti } from './ui/fun.js';
 import { importSheet } from './ui/import.js';
@@ -272,18 +273,19 @@ export function createFlows(app) {
             const inst = institutionOf(index, entry.institution);
             const sem = semesterOf(index, entry);
             const added = app.state.courses.some(c => c.source?.catalogId === id);
+            const chosen = { name: entry.name, emoji: entry.emoji || '' };
+            const face = () => html`${added ? html`<div class="avatar lg" style="${colorVar(entry.color)}">${courseEmoji(entry)}</div>` : emojiButton(chosen, html`data-preview-emoji`, { size: 'lg', style: colorVar(entry.color) })}
+                <div>
+                    <div style="font-size:20px;font-weight:700">${entry.name}</div>
+                    <div class="muted">${[entry.code, entry.group].filter(Boolean).join(' · ')}</div>
+                    ${added ? '' : emojiLine({ ...chosen, emoji: chosen.emoji === entry.emoji ? '' : chosen.emoji, name: entry.name }, html`data-preview-emoji`)}
+                </div>`;
             const sheet = openSheet({
                 title: entry.name,
                 cancel: 'סגירה',
                 done: added ? false : 'הוספה',
                 body: html`<div class="vstack gap-16">
-                    <div class="hstack gap-12">
-                        <div class="avatar lg" style="${colorVar(entry.color)}">${courseEmoji(entry)}</div>
-                        <div>
-                            <div style="font-size:20px;font-weight:700">${entry.name}</div>
-                            <div class="muted">${[entry.code, entry.group].filter(Boolean).join(' · ')}</div>
-                        </div>
-                    </div>
+                    <div class="hstack gap-12" id="preview-face">${face()}</div>
                     <div class="list">
                         <div class="row"><span class="muted" style="width:90px">מוסד</span><span class="row-main">${inst?.name || entry.institution}</span></div>
                         ${sem ? html`<div class="row"><span class="muted" style="width:90px">סמסטר</span><span class="row-main">${sem.name} (${formatDate(sem.startDate, 'short')}–${formatDate(sem.endDate, 'short')})</span></div>` : ''}
@@ -295,12 +297,15 @@ export function createFlows(app) {
                     ${added ? html`<div class="banner" style="--c: var(--green)">${icon('check')}הקורס כבר אצלך.</div>` : ''}
                     <p class="muted" style="font-size:12px">נתרם על ידי סטודנטים. ייתכנו אי-דיוקים, אז כדאי לבדוק מול הסילבוס הרשמי.</p>
                 </div>`,
-                onDone: () => flows.catalogAdd(id),
+                onDone: () => flows.catalogAdd(id, { emoji: chosen.emoji === (entry.emoji || '') ? '' : courseEmoji(chosen) }),
+            });
+            sheet.body.addEventListener('click', e => {
+                if (e.target.closest('[data-preview-emoji]')) emojiSheet(chosen, emoji => { chosen.emoji = emoji; setHTML(sheet.body.querySelector('#preview-face'), face()); });
             });
             return sheet;
         },
 
-        async catalogAdd(id, { quiet = false } = {}) {
+        async catalogAdd(id, { quiet = false, emoji = '' } = {}) {
             const index = app.catalog.index || await loadCatalog();
             const entry = courseById(index, id);
             if (!entry) return null;
@@ -311,8 +316,8 @@ export function createFlows(app) {
                 // First course from an institution: adopt its semester dates.
                 if (first && sem) actions.setSemester({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: entry.institution });
                 const raw = await fetchCatalogCourse(index, entry, app.state.semester.startDate);
-                const courseId = actions.addCourse(raw, { label: `הוספת "${entry.name}" מהמאגר` });
-                confetti(null, { count: 30, emoji: [courseEmoji(entry), '✨'] });
+                const courseId = actions.addCourse({ ...raw, ...(emoji ? { emoji } : {}) }, { label: `הוספת "${entry.name}" מהמאגר` });
+                confetti(null, { count: 30, emoji: [emoji || courseEmoji(entry), '✨'] });
                 const today = todayISO(app.now());
                 const hasPast = [...(raw.meetings || []), ...(raw.assignments || [])].some(i => i.date && i.date < today);
                 if (!quiet) {

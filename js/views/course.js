@@ -1,7 +1,8 @@
 // Course page: overview, units, assignments, meetings, exams, links.
 import { html, cls, colorVar } from '../ui/html.js';
 import { icon } from '../ui/icons.js';
-import { navbar, ring, progressBar, paceChip, avatar, empty, check, segmented, dueChip, sectionHead } from '../ui/components.js';
+import { navbar, ring, progressBar, paceChip, empty, check, segmented, dueChip, sectionHead } from '../ui/components.js';
+import { emojiButton } from '../ui/emoji.js';
 import { courseSummary, isDone, gradeOf } from '../core/planner.js';
 import { neededExamGrade } from '../core/grades.js';
 import { formatDate, formatTimeRange, diffDays, todayISO, dateTimeOf, relativeDays } from '../core/dates.js';
@@ -279,7 +280,7 @@ export function render(app, route) {
             end: html`<button class="btn-icon" data-action="course-menu" data-course="${c.id}" aria-label="אפשרויות נוספות">${icon('more')}</button>`,
         })}
         <header class="page-head course-hero" style="${colorVar(c.color)}">
-            ${avatar(c, 'lg')}
+            ${emojiButton(c, html`data-action="course-emoji" data-course="${c.id}"`, { size: 'lg', style: colorVar(c.color) })}
             <div class="page-head-text">
                 <h1 class="large-title" data-large-title>${c.name}</h1>
                 <div class="meta-line">

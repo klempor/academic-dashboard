@@ -10,6 +10,7 @@ import { icon, appMark } from './ui/icons.js';
 import { installEvents, registerActions, formData } from './ui/events.js';
 import { toast, openSheet } from './ui/overlay.js';
 import { courseSheet, itemSheet, taskSheet } from './ui/forms.js';
+import { emojiSheet } from './ui/emoji.js';
 import { ui, persistUI } from './ui/uistate.js';
 import { confetti, praise, setCelebrations, anotherBoost } from './ui/fun.js';
 import { computeStreak } from './core/streak.js';
@@ -349,6 +350,14 @@ registerActions({
     'add-course-menu'(el) { app.flows.addCourseMenu(el); },
     'course-new'() { courseSheet(app); },
     'course-import'(el) { importSheet(app, { tab: el.dataset.tab || 'uni', courseId: el.dataset.course || '' }); },
+    'course-emoji'(el) {
+        const c = app.state.courses.find(x => x.id === el.dataset.course);
+        emojiSheet(c, emoji => {
+            if (emoji === (c.emoji || '')) return;
+            app.actions.updateCourse(c.id, { emoji });
+            toast(emoji ? `${emoji} בחירה מעולה` : 'חזרנו לבחירה של סמי', { icon: 'check', action: { label: 'בטל', onClick: () => app.undo() } });
+        });
+    },
     'course-edit'(el) { courseSheet(app, el.dataset.course); },
     'course-menu'(el) { app.flows.courseMenu(el, el.dataset.course); },
     'item-add'(el) { itemSheet(app, el.dataset.course, el.dataset.kind); },

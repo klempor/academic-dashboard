@@ -155,6 +155,12 @@ export function guessEmoji(name = '', units = []) {
     return memo.get(key);
 }
 
+/** The first emoji in what was typed, whole (flags, skin tones, families), or ''. */
+export function firstEmoji(text) {
+    const parts = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter().segment(String(text ?? '').slice(0, 200))].map(s => s.segment) : [...String(text ?? '')];
+    return parts.find(p => p.length <= 16 && /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|\u20e3/u.test(p)) || '';
+}
+
 export function courseEmoji(course) {
     return course?.emoji || guessEmoji(course?.name || '', course?.units);
 }
