@@ -313,10 +313,12 @@ export function createFlows(app) {
             try {
                 const first = !app.state.courses.length;
                 const sem = semesterOf(index, entry);
-                // First course from an institution: adopt its semester dates.
-                if (first && sem) actions.setSemester({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: entry.institution });
+                // First course from the student's institution (or from any, when none was chosen): adopt its semester.
+                const cur = app.state.semester;
+                if (first && sem && !cur.custom && [undefined, '', entry.institution].includes(cur.institution)) actions.setSemester({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: entry.institution });
                 const raw = await fetchCatalogCourse(index, entry, app.state.semester.startDate);
                 const courseId = actions.addCourse({ ...raw, ...(emoji ? { emoji } : {}) }, { label: `הוספת "${entry.name}" מהמאגר` });
+                app.alignSemester({ quiet: true });
                 confetti(null, { count: 30, emoji: [emoji || courseEmoji(entry), '✨'] });
                 const today = todayISO(app.now());
                 const hasPast = [...(raw.meetings || []), ...(raw.assignments || [])].some(i => i.date && i.date < today);

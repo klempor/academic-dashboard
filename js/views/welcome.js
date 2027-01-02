@@ -2,7 +2,7 @@
 import { html } from '../ui/html.js';
 import { icon, appMark } from '../ui/icons.js';
 import { institutionOf } from '../services/catalog.js';
-import { ui } from '../ui/uistate.js';
+import { myInstitution, semesterRows, OTHER } from '../ui/institution.js';
 
 const FEATURES = [
     { emoji: '🎯', color: 'var(--red)', title: 'קצב למידה חכם', text: 'יודעים בכל רגע איפה אתם ביחס לסילבוס, ומה צריך להשלים.' },
@@ -15,7 +15,7 @@ const FEATURES = [
 
 export function render(app) {
     const index = app.catalog.index;
-    const inst = ui.catalogInstitution && index ? institutionOf(index, ui.catalogInstitution) : null;
+    const inst = myInstitution(app);
     const programs = index ? index.programs.filter(p => !inst || p.institution === inst.id) : [];
 
     return html`
@@ -26,11 +26,12 @@ export function render(app) {
 
             <div class="welcome-options">
                 ${index ? html`
-                    <div class="section-label">🏫 באיזה מוסד אתם לומדים?</div>
-                    <div class="inst-chips" style="padding-inline:4px;margin-bottom:14px">
-                        ${index.institutions.map(i => html`<button class="inst-chip" aria-pressed="${ui.catalogInstitution === i.id ? 'true' : 'false'}" data-action="welcome-inst" data-id="${i.id}">${i.name}</button>`)}
-                        <button class="inst-chip" aria-pressed="false" data-action="welcome-inst" data-id="">אחר</button>
-                    </div>` : ''}
+                    <div class="section-label">🏫 איפה לומדים?</div>
+                    <div class="inst-chips wrap" role="group" aria-label="המוסד שלי">
+                        ${index.institutions.map(i => html`<button class="inst-chip" aria-pressed="${inst?.id === i.id ? 'true' : 'false'}" data-action="welcome-inst" data-id="${i.id}">${i.short || i.name}</button>`)}
+                        <button class="inst-chip" aria-pressed="${app.state.semester.institution === OTHER ? 'true' : 'false'}" data-action="institution-open">אחר</button>
+                    </div>
+                    ${inst ? html`<div class="list" style="margin:12px 0 22px">${semesterRows(app, inst)}</div>` : html`<div class="section-foot" style="margin-bottom:18px">סמי יכוון לפי זה את תאריכי הסמסטר ואת החיפוש</div>`}` : ''}
 
                 <div class="list with-icons" style="margin-bottom:18px">
                     <div class="row tappable" data-action="course-import" data-tab="uni" role="button" tabindex="0">
@@ -78,7 +79,6 @@ export function render(app) {
                         ${icon('chevron-forward', 'chevron')}
                     </div>
                 </div>
-                <div class="section-foot">תאריכי הסמסטר: ${app.state.semester.startDate.split('-').reverse().join('/')} – ${app.state.semester.endDate.split('-').reverse().join('/')} · <a href="#/settings">שינוי</a></div>
             </div>
 
             <div class="feature-grid">

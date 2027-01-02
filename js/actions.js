@@ -4,7 +4,7 @@ import { normalizeCourse, sortCourseItems, TRACKED, COLLECTIONS, normalizeState,
 import { mergeStates, applyCatalogUpdate } from './core/merge.js';
 import { genId, clone } from './core/util.js';
 import { DEMO_COURSES } from './demo.js';
-import { courseWeekNumber, staysBehind, strayedStart } from './core/semester.js';
+import { courseWeekNumber, staysBehind, strayedStart, officialCorrection, beginsAt } from './core/semester.js';
 import { courseAdditions } from './core/lookup.js';
 
 export function createActions(store) {
@@ -14,7 +14,7 @@ export function createActions(store) {
     /** Move the app to other semester dates. Courses of the previous semester keep their own week 1. */
     function moveSemester(d, fields, stamp) {
         const from = { ...d.semester };
-        Object.assign(d.semester, fields, { updatedAt: stamp });
+        Object.assign(d.semester, { custom: false }, fields, { updatedAt: stamp });
         for (const c of d.courses) {
             if (!staysBehind(c, from, d.semester, d.progress[c.id])) continue;
             c.semesterStart = from.startDate;
@@ -219,6 +219,17 @@ export function createActions(store) {
             store.commit('עדכון תאריכי הסמסטר', (d, stamp) => {
                 moveSemester(d, fields, stamp);
             });
+        },
+        /** Correct the semester to the institution's calendar. Returns { from, to }, or null when it was right. */
+        alignSemester(index) {
+            const to = officialCorrection(store.state, index);
+            if (!to) return null;
+            const from = { ...store.state.semester };
+            store.commit('תאריכי הסמסטר לפי המוסד', (d, stamp) => {
+                for (const c of d.courses) if (beginsAt(c, from, to)) { c.semesterStart = from.startDate; touch(c, stamp); }
+                moveSemester(d, to, stamp);
+            }, { undoable: false });
+            return { from, to };
         },
         /** Give courses that were dragged into a later semester their real week 1 back. Returns them. */
         restoreCourseStarts(index) {

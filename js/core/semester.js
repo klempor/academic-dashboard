@@ -1,23 +1,25 @@
-// Semester calendar: 7-day study weeks counted from the semester start date.
-import { addDays, diffDays, isValidISODate } from './dates.js';
+// Semester calendar: study weeks run Sunday to Saturday; week 1 is the one the semester starts in.
+import { sortBy } from './util.js';
+import { addDays, diffDays, isValidISODate, startOfWeek } from './dates.js';
 
 export const MAX_WEEKS = 60;
 
-/** [{ num, start, end }] — week 1 starts on startDate; the last week is the one containing endDate. */
+/** [{ num, start, end }] — week 1 is the one with startDate; the last week is the one containing endDate. */
 export function buildWeeks(startDate, endDate) {
     if (!isValidISODate(startDate)) return [];
     const end = isValidISODate(endDate) && endDate >= startDate ? endDate : addDays(startDate, 6);
-    const count = Math.min(MAX_WEEKS, Math.floor(diffDays(startDate, end) / 7) + 1);
+    const first = startOfWeek(startDate);
+    const count = Math.min(MAX_WEEKS, Math.floor(diffDays(first, end) / 7) + 1);
     return Array.from({ length: count }, (_, i) => ({
         num: i + 1,
-        start: addDays(startDate, i * 7),
-        end: addDays(startDate, i * 7 + 6),
+        start: addDays(first, i * 7),
+        end: addDays(first, i * 7 + 6),
     }));
 }
 
 /** Study-week number of a date relative to a start date (may be ≤ 0 before the semester). */
 export function weekNumberAt(dateISO, startDate) {
-    return Math.floor(diffDays(startDate, dateISO) / 7) + 1;
+    return Math.floor(diffDays(startOfWeek(startDate), dateISO) / 7) + 1;
 }
 
 /** Index into `weeks` for a date, clamped to the semester. */
@@ -62,7 +64,7 @@ export function courseWeekNumber(course, semester, today) {
 
 /** Date range of a unit's recommended study window. */
 export function unitDateRange(unit, course, semester) {
-    const start = courseStartDate(course, semester);
+    const start = startOfWeek(courseStartDate(course, semester));
     return {
         start: addDays(start, (unit.startWeek - 1) * 7),
         end: addDays(start, unit.endWeek * 7 - 1),
@@ -108,9 +110,54 @@ export function strayedStart(course, semester, index) {
 export function runningSemester(state, index, today) {
     if (!(today < state.semester.startDate)) return null;
     const starts = new Set(state.courses.map(c => c.semesterStart).filter(Boolean));
-    for (const inst of index?.institutions || []) {
+    // Several institutions start on the same day; the student's own comes first.
+    const mine = [state.semester.institution, ...state.courses.map(c => c.institution)];
+    for (const inst of sortBy(index?.institutions || [], i => (mine.includes(i.id) ? mine.indexOf(i.id) : 999))) {
         const sem = (inst.semesters || []).find(x => starts.has(x.startDate) && today >= x.startDate && today <= x.endDate);
         if (sem) return { startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: inst.id };
     }
     return null;
+}
+
+// ------------------------------------------------------------------ the student's institution
+
+const sameWeekOne = (a, b) => startOfWeek(a) === startOfWeek(b);
+export const officialDates = (inst, sem) => ({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: inst.id, custom: false });
+
+/** The semester a student is in, or is about to start: the next one takes over three weeks before it opens. */
+export function currentSemesterOf(inst, today) {
+    const list = inst?.semesters || [];
+    return list.filter(s => addDays(s.startDate, -21) <= today).at(-1) || list[0] || null;
+}
+
+/** The institution's semester that the app's dates are, by their overlap. */
+export function matchingSemester(inst, semester) {
+    const days = (a, b) => diffDays(a, b) + 1;
+    return (inst?.semesters || []).find(s => {
+        const from = s.startDate > semester.startDate ? s.startDate : semester.startDate;
+        const to = s.endDate < semester.endDate ? s.endDate : semester.endDate;
+        return from <= to && days(from, to) * 2 >= Math.min(days(s.startDate, s.endDate), days(semester.startDate, semester.endDate));
+    }) || null;
+}
+
+/**
+ * The official dates the app should have and doesn't, or null. Dates the student typed stay.
+ * Without a chosen institution, the one all courses come from counts.
+ */
+export function officialCorrection(state, index) {
+    const cur = state.semester;
+    if (cur.custom) return null;
+    const from = [...new Set(state.courses.map(c => c.institution).filter(Boolean))];
+    const inst = index?.institutions?.find(i => i.id === (cur.institution || (from.length === 1 ? from[0] : '')));
+    const sem = matchingSemester(inst, cur);
+    if (!sem) return null;
+    const next = officialDates(inst, sem);
+    return ['startDate', 'endDate', 'name', 'institution'].every(k => (cur[k] || '') === next[k]) ? null : next;
+}
+
+/** Does this course really begin in the old week 1 (a lab that starts mid-semester), rather than follow the semester? */
+export function beginsAt(course, from, to) {
+    if (course.semesterStart || !course.units.length || sameWeekOne(from.startDate, to.startDate)) return false;
+    const first = itemDates(course).sort()[0];
+    return !!first && from.startDate > to.startDate && sameWeekOne(first, from.startDate);
 }

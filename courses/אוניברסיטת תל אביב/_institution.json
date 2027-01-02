@@ -1,0 +1,11 @@
+{
+  "id": "tau",
+  "name": "אוניברסיטת תל אביב",
+  "short": "תל אביב",
+  "calendar": "https://www.tau.ac.il/calendar",
+  "currentSemester": "2027a",
+  "semesters": [
+    { "id": "2027a", "name": "סמסטר א׳ תשפ״ז", "startDate": "2026-10-18", "endDate": "2027-01-18" },
+    { "id": "2027b", "name": "סמסטר ב׳ תשפ״ז", "startDate": "2027-03-09", "endDate": "2027-06-28" }
+  ]
+}

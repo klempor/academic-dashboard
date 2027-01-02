@@ -1,0 +1,11 @@
+{
+  "id": "haifa",
+  "name": "אוניברסיטת חיפה",
+  "short": "חיפה",
+  "calendar": "https://igeret2027.haifa.ac.il/",
+  "currentSemester": "2027a",
+  "semesters": [
+    { "id": "2027a", "name": "סמסטר א׳ תשפ״ז", "startDate": "2026-10-11", "endDate": "2027-01-10" },
+    { "id": "2027b", "name": "סמסטר ב׳ תשפ״ז", "startDate": "2027-03-01", "endDate": "2027-06-17" }
+  ]
+}

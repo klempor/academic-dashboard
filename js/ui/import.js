@@ -7,6 +7,7 @@ import { openSheet, toast } from './overlay.js';
 import { confetti } from './fun.js';
 import { ui } from './uistate.js';
 import { signInSheet } from './account.js';
+import { setInstitution, myInstitution, mySemester } from './institution.js';
 import { emojiSheet, emojiButton, emojiLine } from './emoji.js';
 import { copyText } from '../flows.js';
 import { searchCourses, fetchDraft, searchDegrees, fetchDegree } from '../services/university.js';
@@ -18,7 +19,7 @@ import { classifyPaste, condense, extractJSON, draftsFromAI, draftIsEmpty, manua
 import { parseBooklet, mergeBooklet, bookletIsOld, courseCodeIn } from '../core/booklet.js';
 import { COURSE_COLORS, SCHEMA_VERSION } from '../core/schema.js';
 import { courseEmoji } from '../core/emoji.js';
-import { diffDays, formatDate, todayISO, isValidTime, HEBREW_DAYS } from '../core/dates.js';
+import { diffDays, formatDate, formatDateRange, todayISO, isValidTime, HEBREW_DAYS } from '../core/dates.js';
 
 const LATER = '-';
 const MANUAL = 'manual';
@@ -30,10 +31,15 @@ const GROUP = 'קבוצת לימוד';
  */
 export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
     const today = todayISO(app.now());
+    // The student's institution and semester are known from before; asked here only the first time.
+    const mine = app.state.semester.institution;
+    const searchable = !!UNIVERSITIES[mine];
+    const own = /^(\d{4})([ab])$/.exec(mySemester(app)?.id || '');
     const st = {
-        step: 'start', tab,
-        uni: UNIVERSITIES[ui.catalogInstitution] ? ui.catalogInstitution : 'huji',
-        sem: likelySemester(today),
+        step: 'start', tab: mine && !searchable ? 'file' : tab,
+        uni: searchable ? mine : UNIVERSITIES[ui.catalogInstitution] ? ui.catalogInstitution : 'huji',
+        pickUni: !searchable,
+        sem: own && mySemester(app).endDate >= today ? { year: Number(own[1]), term: own[2] } : likelySemester(today),
         q: '', results: null, searching: false, error: '',
         basket: [],             // [{ institution, code, name }]
         degree: null,           // { q, results, picked, years, year, chosen:Set }
@@ -69,14 +75,21 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         ${st.tab === 'uni' ? uniView() : fileView()}
     </div>`;
 
+    const termDates = () => {
+        const s = app.catalog.index?.institutions.find(i => i.id === st.uni)?.semesters?.find(x => x.id === `${st.sem.year}${st.sem.term}`);
+        return s ? html`<div class="field-hint" style="margin-top:-8px;text-align:center">${formatDateRange(s.startDate, s.endDate)}</div>` : '';
+    };
     const uniView = () => html`
-        <div class="inst-chips" role="group" aria-label="מוסד">
+        ${!st.pickUni ? html`<div class="hstack imp-uni"><strong>🏫 ${UNIVERSITIES[st.uni].name}</strong><button type="button" class="link-btn" data-imp="switch-uni">קורס ממוסד אחר?</button></div>` : html`
+        ${searchable ? '' : html`<div class="section-label" style="margin:0">${mine ? `אין עדיין חיפוש ישיר ב${myInstitution(app)?.name || 'מוסד שלכם'}. אפשר לחפש קורס ממוסד אחר:` : '🏫 איפה לומדים? סמי יזכור'}</div>`}
+        <div class="inst-chips wrap" role="group" aria-label="מוסד">
             ${Object.values(UNIVERSITIES).map(u => html`<button type="button" class="inst-chip" data-imp="uni" data-v="${u.id}" aria-pressed="${st.uni === u.id}">${u.short}</button>`)}
             <button type="button" class="inst-chip" data-imp="other">מוסד אחר</button>
-        </div>
+        </div>`}
         <div class="segmented block" role="group" aria-label="סמסטר">
             ${['a', 'b'].map(t => html`<button type="button" data-imp="term" data-v="${t}" aria-pressed="${st.sem.term === t}">${termName(t)} ${hebrewYear(st.sem.year)}</button>`)}
         </div>
+        ${termDates()}
         ${st.uni === 'huji' ? html`<button type="button" class="card imp-degree tappable" data-imp="degree">
             <span class="emoji-badge" aria-hidden="true">🎓</span>
             <span class="row-main"><span class="row-title strong">כל קורסי החובה של התואר שלי</span><span class="row-sub">בוחרים תואר ושנה, וסמי מביא את כולם בבת אחת</span></span>
@@ -417,6 +430,9 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             retarget(d, opened && !other ? courseId : existing?.id || '');
             return d;
         });
+        // A student who never touched the chips still told us where: the course came from there.
+        const from = drafts[0]?.institution;
+        if (!app.state.semester.institution && !app.state.semester.custom && !app.state.courses.length && UNIVERSITIES[from]) setInstitution(app, from, `${st.sem.year}${st.sem.term}`);
         st.semChoice = semesterChoice();
         // Switch the app's semester by default only when no other course depends on the current one.
         const targets = st.drafts.map(d => d.target);
@@ -446,6 +462,8 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         const known = st.drafts.map(d => d.draft).filter(d => d.semester && !bookletIsOld(d, today));
         if (!known.length && st.drafts.some(d => bookletIsOld(d.draft, today))) return null;
         const cur = app.state.semester;
+        // The student chose an institution or typed dates: a course from elsewhere keeps its own weeks instead.
+        if (cur.custom || (cur.institution && known.some(d => d.institution !== cur.institution))) return null;
         const stated = st.drafts[0]?.draft.statedStart;
         if (!known.length) {
             if (!stated || app.state.courses.length || stated === cur.startDate || stated >= cur.endDate) return null;
@@ -461,7 +479,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
             name: official?.name || `${termName(st.sem.term)} ${hebrewYear(st.sem.year)}`, institution: known[0].institution,
         };
         const same = Math.abs(diffDays(cur.startDate, choice.startDate)) <= 7 && Math.abs(diffDays(cur.endDate, choice.endDate)) <= 21;
-        return same && app.state.courses.length ? null : choice;
+        return same && (app.state.courses.length || cur.institution) ? null : choice;
     }
 
     /** @param forDraft  index of the reviewed course a booklet is being attached to */
@@ -642,6 +660,7 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
         const { ids, completed } = app.actions.importCourses({ schemaVersion: SCHEMA_VERSION, courses }, {
             updates, semester: st.adopt, pastDone: past && st.pastDone ? today : null, label,
         });
+        app.alignSemester({ quiet: true });
         sheet.close();
         confetti(null, { big: courses.length > 1, count: 30, emoji: ['🎓', '✨', ...courses.map(courseEmoji)] });
         const text = ids.length > 1 ? `${ids.length} קורסים נוספו. איזה כיף! 🎉` : ids.length ? `"${courses[0].name}" נוסף 🎉` : completed ? 'הקורס הושלם 🎉' : 'הכול כבר היה בקורס';
@@ -654,8 +673,11 @@ export function importSheet(app, { tab = 'uni', courseId = '' } = {}) {
 
     const on = {
         tab(el) { st.tab = el.dataset.v; st.error = ''; render(); },
+        'switch-uni'() { st.pickUni = true; render(); },
         uni(el) {
             st.uni = el.dataset.v;
+            // The first choice is the student's institution, and the app remembers it.
+            if (!app.state.semester.institution && !app.state.semester.custom) setInstitution(app, st.uni);
             st.results = null; st.error = '';
             st.basket = st.basket.filter(b => b.institution === st.uni);
             render();

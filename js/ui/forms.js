@@ -5,6 +5,7 @@ import { openSheet, toast } from './overlay.js';
 import { formData } from './events.js';
 import { COURSE_COLORS, MEETING_TYPES, LINK_ICONS } from '../core/schema.js';
 import { addDays, todayISO, isValidISODate } from '../core/dates.js';
+import { courseWeekNumber } from '../core/semester.js';
 import { toNumber } from '../core/util.js';
 import { courseEmoji } from '../core/emoji.js';
 import { emojiSheet, emojiButton, emojiLine } from './emoji.js';
@@ -160,7 +161,7 @@ export function itemSheet(app, courseId, kind, itemId = null) {
     if (!course) return null;
     const it = itemId ? course[kind].find(i => i.id === itemId) || {} : {};
     const today = todayISO(app.now());
-    const ctx = { today, week: Math.max(1, Math.floor((new Date(today) - new Date(course.semesterStart || app.state.semester.startDate)) / 6048e5) + 1) };
+    const ctx = { today, week: Math.max(1, courseWeekNumber(course, app.state.semester, today)) };
     const defaultTitle = kind === 'exams' ? 'בחינה' : '';
     const sheet = openSheet({
         title: `${itemId ? 'עריכת' : 'הוספת'} ${ITEM_TITLES[kind]}`,

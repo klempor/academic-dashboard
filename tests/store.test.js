@@ -6,7 +6,8 @@ import { createStore } from '../js/store.js';
 import { createActions } from '../js/actions.js';
 import { toAppCourse, findUpdates, searchCatalog } from '../js/services/catalog.js';
 import { computeWeeklyPlan, courseSummary } from '../js/core/planner.js';
-import { runningSemester } from '../js/core/semester.js';
+import { runningSemester, currentSemesterOf, buildWeeks, weekNumberAt } from '../js/core/semester.js';
+import { normalizeState } from '../js/core/schema.js';
 
 const NOW = new Date('2026-12-20T10:00:00');
 
@@ -216,4 +217,55 @@ test('what to study now follows the place next to the syllabus', () => {
     const seen = [now()];
     for (const u of course().units) { actions.setDone(id, u.id, true); seen.push(now()); }
     assert.deepEqual(seen, [['late', 'א', 'ג', 2], ['late', 'ב', 'ג', 1], ['track', 'ג', undefined, 0], ['ahead', 'ד', 'ג', 0], ['done', undefined, undefined, 0]]);
+});
+
+// ------------------------------------------------------------------ the student's institution
+
+const REAL = JSON.parse(readFileSync(new URL('../courses/index.json', import.meta.url), 'utf8'));
+
+test('every institution has its official calendar', () => {
+    assert.deepEqual(REAL.institutions.map(i => i.id).sort(), ['bgu', 'biu', 'haifa', 'huji', 'openu', 'tau', 'technion']);
+    for (const i of REAL.institutions) {
+        assert.deepEqual(i.semesters.map(s => s.id), ['2027a', '2027b'], i.id);
+        for (const s of i.semesters) assert.ok(s.startDate < s.endDate && s.name, `${i.id} ${s.id}`);
+        assert.equal(currentSemesterOf(i, '2027-01-02').id, '2027a', i.id);
+        assert.equal(currentSemesterOf(i, '2027-03-05').id, '2027b', i.id);
+    }
+});
+
+test('dates taken from a lab that opens mid-semester are corrected to the calendar', () => {
+    const { store, actions } = fresh();
+    actions.setSemester({ startDate: '2026-11-08', endDate: '2027-01-13', name: 'סמסטר א׳ תשפ״ז', institution: 'huji' });
+    const unit = [{ title: 'u', startWeek: 1, endWeek: 1 }];
+    const lab = actions.addCourse({ name: 'מעבדה', units: unit, institution: 'huji', meetings: [{ title: 'm', date: '2026-11-10' }] });
+    const chem = actions.addCourse({ name: 'כימיה', units: unit, institution: 'huji', semesterStart: '2026-10-11', meetings: [{ title: 'm', date: '2026-10-13' }] });
+    const get = id => store.state.courses.find(c => c.id === id);
+    assert.equal(actions.alignSemester(REAL).to.startDate, '2026-10-11');
+    assert.equal(store.state.semester.endDate, '2027-01-15');
+    assert.equal(get(lab).semesterStart, '2026-11-08'); // its own week 1 is where it was
+    assert.equal(get(chem).semesterStart, '2026-10-11');
+    assert.equal(actions.alignSemester(REAL), null);
+    // Dates the student typed stay, also after the state is saved and read again.
+    actions.setSemester({ startDate: '2026-10-20', endDate: '2027-01-20', custom: true });
+    assert.equal(actions.alignSemester(REAL), null);
+    assert.equal(normalizeState(store.state).semester.custom, true);
+    actions.setSemester({ ...SEM_A, institution: 'openu' });
+    assert.ok(!normalizeState(store.state).semester.custom);
+});
+
+test('without a chosen institution, the one all courses come from counts', () => {
+    const { store, actions } = fresh();
+    actions.addCourse({ name: 'כימיה', institution: 'huji', semesterStart: '2026-10-11' });
+    actions.alignSemester(REAL);
+    assert.equal(store.state.semester.startDate, '2026-10-11');
+    const two = fresh();
+    two.actions.addCourse({ name: 'א', institution: 'huji' });
+    two.actions.addCourse({ name: 'ב', institution: 'openu' });
+    assert.equal(two.actions.alignSemester(REAL), null);
+});
+
+test('study weeks run Sunday to Saturday, also when the semester opens mid-week', () => {
+    const weeks = buildWeeks('2026-10-28', '2027-02-02'); // the Technion opens on a Wednesday
+    assert.deepEqual([weeks[0].start, weeks[0].end, weeks[1].start, weeks.length], ['2026-10-25', '2026-10-31', '2026-11-01', 15]);
+    assert.equal(weekNumberAt('2026-11-01', '2026-10-28'), 2);
 });

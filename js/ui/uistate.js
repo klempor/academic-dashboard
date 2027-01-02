@@ -10,6 +10,7 @@ export const ui = {
     courseTab: {},                // courseId → last tab
     catalogQuery: '',
     catalogInstitution: persisted.catalogInstitution || '',
+    institutionAsked: !!persisted.institutionAsked, // "not now" on Today's question
     recentlyDone: new Map(),      // key → plan item checked on this screen; stays visible until navigation
     meetingFilter: 'all',
     refocus: null,
@@ -23,6 +24,7 @@ export function persistUI() {
     try {
         localStorage.setItem(KEY, JSON.stringify({
             catalogInstitution: ui.catalogInstitution,
+            institutionAsked: ui.institutionAsked,
             coursesView: ui.coursesView,
             targetGrade: ui.targetGrade,
         }));

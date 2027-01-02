@@ -11,6 +11,7 @@ import { installEvents, registerActions, formData } from './ui/events.js';
 import { toast, openSheet } from './ui/overlay.js';
 import { courseSheet, itemSheet, taskSheet } from './ui/forms.js';
 import { emojiSheet } from './ui/emoji.js';
+import { institutionSheet, setInstitution } from './ui/institution.js';
 import { ui, persistUI } from './ui/uistate.js';
 import { confetti, praise, setCelebrations, anotherBoost } from './ui/fun.js';
 import { computeStreak } from './core/streak.js';
@@ -20,7 +21,7 @@ import { ACCENTS } from './core/schema.js';
 import { computeWeeklyPlan, isDone } from './core/planner.js';
 import { buildAgentJSON, buildAgentMarkdown } from './core/agent.js';
 import { decodeHash } from './core/share.js';
-import { isValidISODate, todayISO } from './core/dates.js';
+import { isValidISODate, todayISO, formatDateRange } from './core/dates.js';
 import { runningSemester } from './core/semester.js';
 import { debounce, toNumber } from './core/util.js';
 import { APP_VERSION } from './config.js';
@@ -67,10 +68,20 @@ const app = {
     catalogUpdates() {
         return findUpdates(store.state, app.catalog.index);
     },
+    /** Semester dates that don't match the institution's calendar are corrected, and the student is told. */
+    alignSemester({ quiet = false } = {}) {
+        const r = app.actions.alignSemester(app.catalog.index);
+        if (!r || quiet || (r.from.startDate === r.to.startDate && r.from.endDate === r.to.endDate)) return;
+        toast(`תאריכי הסמסטר עודכנו לפי ${institutionOf(app.catalog.index, r.to.institution).name}: ${formatDateRange(r.to.startDate, r.to.endDate)}`, {
+            icon: 'check', duration: 9000,
+            action: { label: 'בטל', onClick: () => app.actions.setSemester({ ...r.from, custom: true }) },
+        });
+    },
     async refreshCatalog(force = true) {
         app.catalog = { ...app.catalog, status: 'loading' };
         try {
             app.catalog = { status: 'ready', index: await loadCatalog({ force }), error: '' };
+            app.alignSemester();
             const fixed = app.actions.restoreCourseStarts(app.catalog.index);
             if (fixed.length) toast(`תיקנתי את שבועות הלימוד של ${fixed.length === 1 ? `"${fixed[0].name}"` : `${fixed.length} קורסים`}`, { icon: 'check', duration: 6000 });
         } catch (e) {
@@ -93,7 +104,9 @@ function applyTheme() {
     root.dataset.theme = dark ? 'dark' : 'light';
     const a = ACCENTS[accent] || ACCENTS.blue;
     root.style.setProperty('--accent', dark ? a.dark : a.light);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const color = dark ? '#000000' : '#f2f2f7';
+    if (meta && meta.content !== color) meta.content = color;
 }
 darkQuery.addEventListener?.('change', () => { applyTheme(); });
 
@@ -154,6 +167,11 @@ function observeLargeTitle(viewEl) {
     const title = viewEl.querySelector('[data-large-title]');
     const bar = viewEl.querySelector('[data-navbar]');
     if (!title || !bar) return;
+    // Right from the first frame: a screen redrawn while scrolled (every sync does it) must not blink its bar.
+    bar.classList.add('still');
+    bar.classList.toggle('scrolled', title.getBoundingClientRect().bottom <= 56);
+    void bar.offsetHeight;
+    bar.classList.remove('still');
     navObserver = new IntersectionObserver(([entry]) => {
         bar.classList.toggle('scrolled', !entry.isIntersecting);
     }, { rootMargin: '-56px 0px 0px 0px', threshold: 0 });
@@ -171,6 +189,7 @@ function render({ navigated = false } = {}) {
     if (isNav && routeKey !== lastRouteKey) {
         ui.recentlyDone.clear();
         window.scrollTo({ top: 0, behavior: 'instant' });
+        document.getElementById('view').closest('.main').scrollTop = 0; // phones scroll inside the app
     }
     lastRouteKey = routeKey;
 
@@ -379,16 +398,12 @@ registerActions({
     'catalog-update'(el) { app.flows.catalogUpdate(el.dataset.course); },
     'catalog-update-all'() { app.flows.catalogUpdateAll(); },
     'program-open'(el) { app.flows.openProgram(el.dataset.id); },
-    'welcome-inst'(el) {
-        ui.catalogInstitution = el.dataset.id;
-        persistUI();
-        const inst = institutionOf(app.catalog.index, el.dataset.id);
-        const sem = inst?.semesters?.find(s => s.id === inst.currentSemester) || inst?.semesters?.[0];
-        if (sem && !store.state.courses.length) {
-            app.actions.setSemester({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: inst.id });
-        } else {
-            render();
-        }
+    'welcome-inst'(el) { setInstitution(app, el.dataset.id); },
+    'institution-open'() { institutionSheet(app); },
+    'institution-later'() { ui.institutionAsked = true; persistUI(); render(); },
+    'semester-pick'(el) {
+        const r = setInstitution(app, store.state.semester.institution, el.dataset.id);
+        if (r) toast(`${r.sem.name}: ${formatDateRange(r.sem.startDate, r.sem.endDate)}`, { icon: 'check', action: { label: 'בטל', onClick: () => app.undo() } });
     },
     'load-demo'() {
         app.actions.loadDemo();
@@ -435,7 +450,7 @@ registerActions({
         const d = formData(el.form);
         if (!isValidISODate(d.startDate) || !isValidISODate(d.endDate)) return;
         if (d.endDate < d.startDate) { toast('תאריך הסיום חייב להיות אחרי תאריך ההתחלה', { icon: 'alert', color: 'var(--red)' }); return; }
-        app.actions.setSemester({ startDate: d.startDate, endDate: d.endDate, name: d.name.trim() });
+        app.actions.setSemester({ startDate: d.startDate, endDate: d.endDate, name: d.name.trim(), custom: true });
         toast('הסמסטר עודכן');
     },
     'semester-save'(el) { registeredSemesterSave(el); },
@@ -445,15 +460,6 @@ registerActions({
         app.actions.setSemester(sem);
         toast(`חזרנו ל${sem.name}`, { icon: 'check', action: { label: 'בטל', onClick: () => app.undo() } });
     },
-    'semester-preset'(el) {
-        const [instId, semId] = el.value.split('/');
-        const inst = institutionOf(app.catalog.index, instId);
-        const sem = inst?.semesters?.find(s => s.id === semId);
-        if (!sem) return;
-        app.actions.setSemester({ startDate: sem.startDate, endDate: sem.endDate, name: sem.name, institution: instId });
-        toast(`הוגדר: ${inst.name} · ${sem.name}`);
-    },
-
     // input
     'catalog-search'(el) {
         ui.catalogQuery = el.value;

@@ -54,6 +54,13 @@ async function technionData({ year, term }) {
     return { courses, semester: technionTeaching(courses, { startDate: wanted.start, endDate: wanted.end }) };
 }
 
+/** The semester's dates from the institution's own calendar (courses/<institution>/_institution.json). */
+async function official(institution, { year, term }) {
+    const index = await loadCatalog().catch(() => null);
+    const s = index?.institutions.find(i => i.id === institution)?.semesters?.find(x => x.id === `${year}${term}`);
+    return s ? { startDate: s.startDate, endDate: s.endDate } : null;
+}
+
 /** The Open University's official semester dates, and community files for a course in that semester. */
 async function openuCommunity(code, { year, term }) {
     const index = await loadCatalog().catch(() => null);
@@ -74,17 +81,17 @@ const PROVIDERS = {
             return hujiResults(await getJSON(api('/huji/search', { q, year: sem.year }))).filter(c => hujiInTerm(c.period, sem.term));
         },
         course: (code, sem) => once(`huji${code}${sem.year}${sem.term}`, async () => hujiDraft(
-            await getJSON(api('/huji/course', { code, year: sem.year }), `קורס ${code} לא נמצא בשנתון`), sem)),
+            await getJSON(api('/huji/course', { code, year: sem.year }), `קורס ${code} לא נמצא בשנתון`), sem, await official('huji', sem))),
     },
     tau: {
         search: async (q, sem) => tauSearch(await tauData(sem), q),
-        course: async (code, sem) => tauDraft(await tauData(sem), code, await tauSemester(sem)),
+        course: async (code, sem) => tauDraft(await tauData(sem), code, await official('tau', sem) || await tauSemester(sem)),
     },
     technion: {
         search: async (q, sem) => technionSearch((await technionData(sem)).courses, q),
         async course(code, sem) {
             const { courses, semester } = await technionData(sem);
-            return technionDraft(courses, code, semester);
+            return technionDraft(courses, code, await official('technion', sem) || semester);
         },
     },
     openu: {

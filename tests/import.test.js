@@ -160,3 +160,14 @@ test('importCourses: adds new courses and completes an existing one, in one undo
     assert.equal(store.state.courses.length, 1);
     assert.equal(store.state.courses[0].units.length, 0);
 });
+
+test('a course that opens late starts later in the semester instead of moving it', () => {
+    const official = { startDate: '2026-08-30', endDate: '2027-01-15' };
+    const plain = L.hujiDraft(fx.huji, { year: 2027, term: 'a' });
+    const late = L.hujiDraft(fx.huji, { year: 2027, term: 'a' }, official);
+    assert.deepEqual(late.semester, official);
+    const by = Math.floor((new Date(plain.semester.startDate) - new Date(official.startDate)) / 6048e5);
+    assert.ok(by > 0);
+    assert.deepEqual(late.units.map(u => u.startWeek), plain.units.map(u => u.startWeek + by));
+    assert.ok(late.notes.some(n => n.includes(`בשבוע ${by + 1}`)));
+});

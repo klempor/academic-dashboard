@@ -226,7 +226,8 @@ export function hujiDegree(thresholds, term) {
     })).filter(t => t.courses.length), t => t.year * 2 + (t.mandatory ? 0 : 1));
 }
 
-export function hujiDraft({ course, groups, assignments, syllabus }, { year, term }) {
+/** @param official  the semester's dates; a course may begin later (a lab that opens in week 5) */
+export function hujiDraft({ course, groups, assignments, syllabus }, { year, term }, official = null) {
     const c = Array.isArray(course) ? course[0] : course;
     if (!c?.code) return null;
     const period = term === 'b' ? 2 : 1;
@@ -254,7 +255,8 @@ export function hujiDraft({ course, groups, assignments, syllabus }, { year, ter
     });
 
     const allDates = outGroups.flatMap(g => g.dates.map(d => d.date)).sort();
-    const semester = allDates.length ? { startDate: startOfWeek(allDates[0]), endDate: allDates.at(-1) } : null;
+    const taught = allDates.length ? { startDate: startOfWeek(allDates[0]), endDate: allDates.at(-1) } : null;
+    const semester = official || taught;
 
     const exams = [], dated = [], notes = [];
     let examWeight = null;
@@ -275,8 +277,12 @@ export function hujiDraft({ course, groups, assignments, syllabus }, { year, ter
         }
     }
 
-    const weeks = semester ? Math.min(20, Math.floor(diffDays(semester.startDate, semester.endDate) / 7) + 1) : 13;
+    const span = taught || semester;
+    const weeks = span ? Math.min(20, Math.floor(diffDays(startOfWeek(span.startDate), span.endDate) / 7) + 1) : 13;
+    const late = taught && official ? Math.max(0, Math.floor(diffDays(startOfWeek(official.startDate), taught.startDate) / 7)) : 0;
     const { units, exact } = topicsToUnits(syllabus?.courseContent?.he || '', weeks);
+    for (const u of units) { u.startWeek += late; u.endWeek += late; }
+    if (late) notes.push(`הקורס מתחיל בשבוע ${late + 1} של הסמסטר`);
     if (units.length && !exact) notes.push('חלוקת הנושאים לשבועות משוערת');
     if (!units.length) notes.push('בסילבוס הרשמי אין רשימת נושאים מסודרת');
     if (!outGroups.length) notes.push('לא פורסמה מערכת שעות לסמסטר הזה');
@@ -392,7 +398,7 @@ export function technionDraft(list, code, semester) {
         const date = dmy(g[key]);
         if (date) exams.push({ title, date, ...range(g[key]), moed });
     }
-    const weeks = semester ? Math.floor(diffDays(semester.startDate, semester.endDate) / 7) + 1 : 13;
+    const weeks = semester ? Math.floor(diffDays(startOfWeek(semester.startDate), semester.endDate) / 7) + 1 : 13;
     const topics = clean(g['סילבוס']).split(/[.,;]\s+/).map(shortTitle).filter(t => t.length > 2 && t.length <= 90);
     const units = topics.length >= 4 ? spreadTopics(topics.slice(0, MAX_UNITS), weeks) : [];
     const notes = units.length ? ['חלוקת הנושאים לשבועות משוערת'] : [];
@@ -441,7 +447,7 @@ export function openuDraft(coursePage, code, semester, community = [], groupsPag
     if (!name) return null;
     const credits = Number(/(\d+)\s*נקודות זכות/.exec(decode(page))?.[1]) || null;
     const topics = openuTopics(page);
-    const weeks = semester ? Math.max(1, Math.floor(diffDays(semester.startDate, semester.endDate) / 7) + 1) : 14;
+    const weeks = semester ? Math.max(1, Math.floor(diffDays(startOfWeek(semester.startDate), semester.endDate) / 7) + 1) : 14;
     const full = community[0]?.course;
     const pick = kind => (full?.[kind] || []).map(({ id, ...item }) => item);
     const units = full?.units?.length ? pick('units') : topics.length >= 3 ? spreadTopics(topics, weeks) : [];

@@ -6,7 +6,7 @@
 //
 // state = {
 //   schemaVersion: 3,
-//   semester:  { startDate, endDate, name, institution, updatedAt },
+//   semester:  { startDate, endDate, name, institution, custom?, updatedAt },
 //   settings:  { appearance: 'system'|'light'|'dark', accent, celebrations, updatedAt },
 //   courses:   [Course],
 //   progress:  { [courseId]: { [itemId]: { done, grade, at } } },
@@ -305,6 +305,7 @@ function normSemester(s, fallback) {
         startDate, endDate,
         name: str(s.name, 80),
         institution: str(s.institution, 80),
+        ...(s.custom ? { custom: true } : {}), // dates the student typed; they win over the institution's calendar
         updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : fallback.updatedAt,
     };
 }

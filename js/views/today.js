@@ -109,6 +109,11 @@ export function render(app) {
         ${navbar({ title: 'היום', end: addMenuBtn })}
         ${pageHead({ eyebrow: `${greeting(now)} ${greetingEmoji(now)}`, title: formatDate(today, 'weekday'), sub: html`${semSub}<span class="motto-wrap">${streakPill(computeStreak(state, now))}<span class="motto" id="motto">${ui.motto || dailyMotto(today)}</span><button type="button" class="boost-btn" data-action="boost" aria-label="עוד משפט חיזוק">🥠 עוד חיזוק</button></span>`, trailing: html`<span class="desktop-only">${addMenuBtn}</span>` })}
 
+        ${!state.semester.institution && !state.semester.custom && !ui.institutionAsked && app.catalog.index && state.semester.name !== 'סמסטר לדוגמה' ? html`<div class="banner" style="margin-bottom:16px;--c: var(--accent)">
+            <span aria-hidden="true" style="font-size:22px">🏫</span><div style="flex:1"><strong>איפה לומדים?</strong> אכוון לפי זה את תאריכי הסמסטר ואת חיפוש הקורסים.</div>
+            <button class="btn btn-tinted btn-sm" data-action="institution-open">בחירה</button>
+            <button class="btn btn-plain btn-sm" data-action="institution-later">לא עכשיו</button>
+        </div>` : ''}
         ${running ? html`<div class="banner" style="margin-bottom:16px;--c: var(--accent)">
             <span aria-hidden="true" style="font-size:22px">🗓️</span><div style="flex:1"><strong>האפליקציה מכוונת לסמסטר שעוד לא התחיל.</strong> יש לך קורסים שרצים עכשיו, ב${running.name}.</div>
             <button class="btn btn-tinted btn-sm" data-action="semester-running">מעבר ל${running.name}</button>

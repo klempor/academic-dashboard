@@ -1,0 +1,11 @@
+{
+  "id": "bgu",
+  "name": "אוניברסיטת בן-גוריון בנגב",
+  "short": "בן-גוריון",
+  "calendar": "https://www.bgu.ac.il/u/academic-affairs/acadsec/acadcalendar/",
+  "currentSemester": "2027a",
+  "semesters": [
+    { "id": "2027a", "name": "סמסטר סתיו תשפ״ז", "startDate": "2026-10-18", "endDate": "2027-01-15" },
+    { "id": "2027b", "name": "סמסטר אביב תשפ״ז", "startDate": "2027-02-28", "endDate": "2027-06-25" }
+  ]
+}

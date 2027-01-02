@@ -1,0 +1,11 @@
+{
+  "id": "technion",
+  "name": "הטכניון",
+  "short": "הטכניון",
+  "calendar": "https://graduate.technion.ac.il/",
+  "currentSemester": "2027a",
+  "semesters": [
+    { "id": "2027a", "name": "סמסטר חורף תשפ״ז", "startDate": "2026-10-28", "endDate": "2027-02-02" },
+    { "id": "2027b", "name": "סמסטר אביב תשפ״ז", "startDate": "2027-03-24", "endDate": "2027-07-22" }
+  ]
+}

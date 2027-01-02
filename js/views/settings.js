@@ -3,8 +3,8 @@ import { html } from '../ui/html.js';
 import { icon } from '../ui/icons.js';
 import { navbar, pageHead, segmented } from '../ui/components.js';
 import { ACCENTS } from '../core/schema.js';
+import { myInstitution, semesterRows, OTHER } from '../ui/institution.js';
 import { APP_VERSION } from '../config.js';
-import { formatDate } from '../core/dates.js';
 
 function navRow({ iconName, color, title, sub = '', action = '', href = '', trailing = '', data = {} }) {
     const inner = html`
@@ -18,7 +18,7 @@ function navRow({ iconName, color, title, sub = '', action = '', href = '', trai
 export function render(app) {
     const s = app.state;
     const index = app.catalog.index;
-    const presets = (index?.institutions || []).flatMap(i => (i.semesters || []).map(sem => ({ id: `${i.id}/${sem.id}`, label: `${i.name} · ${sem.name}`, ...sem, institution: i.id })));
+    const inst = myInstitution(app);
     const snapshots = app.store.listSnapshots();
     const server = app.sync.status();
 
@@ -29,25 +29,27 @@ export function render(app) {
         <div class="split">
         <div>
         <section class="section">
-            <div class="section-label">🗓️ סמסטר</div>
-            <form class="list" data-submit="semester-save" style="padding-bottom:4px">
-                <div class="row" style="flex-wrap:wrap;gap:12px">
-                    <div class="field" style="flex:1;min-width:140px"><label for="sem-start">תחילת הסמסטר (שבוע 1)</label><input id="sem-start" class="input" type="date" name="startDate" value="${s.semester.startDate}" required data-change="semester-field"></div>
-                    <div class="field" style="flex:1;min-width:140px"><label for="sem-end">סוף הסמסטר</label><input id="sem-end" class="input" type="date" name="endDate" value="${s.semester.endDate}" required data-change="semester-field"></div>
+            <div class="section-label">🏫 הלימודים שלי</div>
+            <div class="list">
+                <div class="row tappable" data-action="institution-open" role="button" tabindex="0">
+                    <div class="row-main"><div class="row-sub">המוסד שלי</div><div class="row-title strong">${inst?.name || (s.semester.institution === OTHER ? 'מוסד אחר' : 'עוד לא נבחר')}</div></div>
+                    <div class="row-trailing"><span class="link-btn">${s.semester.institution ? 'החלפה' : 'בחירה'}</span></div>
                 </div>
-                <div class="row">
-                    <div class="field" style="flex:1"><label for="sem-name">שם (לא חובה)</label><input id="sem-name" class="input" name="name" value="${s.semester.name}" placeholder="לדוגמה: סמסטר א׳ תשפ״ז" data-change="semester-field"></div>
-                </div>
-                ${presets.length ? html`<div class="row">
-                    <div class="field" style="flex:1"><label for="sem-preset">הגדרה מהירה לפי מוסד</label>
-                        <select id="sem-preset" class="input" data-change="semester-preset">
-                            <option value="">בחרו…</option>
-                            ${presets.map(p => html`<option value="${p.id}">${p.label} (${formatDate(p.startDate, 'short')}–${formatDate(p.endDate, 'short')})</option>`)}
-                        </select>
+                ${inst ? semesterRows(app, inst) : ''}
+            </div>
+            <details class="sem-custom" ${s.semester.custom || !inst ? 'open' : ''}>
+                <summary>${inst ? 'התאריכים שלי שונים' : 'תאריכי הסמסטר'}</summary>
+                <form class="list" data-submit="semester-save" style="padding-bottom:4px">
+                    <div class="row" style="flex-wrap:wrap;gap:12px">
+                        <div class="field" style="flex:1;min-width:130px"><label for="sem-start">תחילת הסמסטר (שבוע 1)</label><input id="sem-start" class="input" type="date" name="startDate" value="${s.semester.startDate}" required data-change="semester-field"></div>
+                        <div class="field" style="flex:1;min-width:130px"><label for="sem-end">סוף הסמסטר</label><input id="sem-end" class="input" type="date" name="endDate" value="${s.semester.endDate}" required data-change="semester-field"></div>
                     </div>
-                </div>` : ''}
-            </form>
-            <div class="section-foot">שבועות הלימוד נספרים משבוע 1, ולפיהם מחושבים קצב הלמידה והמשימות. קורס ממוסד אחר שומר את תאריך ההתחלה של המוסד שלו.</div>
+                    <div class="row">
+                        <div class="field" style="flex:1"><label for="sem-name">שם (לא חובה)</label><input id="sem-name" class="input" name="name" value="${s.semester.name}" placeholder="לדוגמה: סמסטר א׳ תשפ״ז" data-change="semester-field"></div>
+                    </div>
+                </form>
+            </details>
+            <div class="section-foot">${inst && !s.semester.custom ? 'התאריכים מהלוח הרשמי של המוסד. ' : ''}${inst && s.semester.custom ? 'קבעתם תאריכים משלכם. בחירה בסמסטר למעלה מחזירה לתאריכים הרשמיים. ' : ''}לפי התאריכים מחושבים שבועות הלימוד. קורס ממוסד אחר שומר על התאריכים שלו.</div>
         </section>
 
         <section class="section">

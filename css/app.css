@@ -123,6 +123,7 @@ body {
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -256,14 +257,18 @@ hr { border: 0; height: 0.5px; background: var(--separator); margin: 0; }
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: background 0.25s, box-shadow 0.25s;
 }
-.navbar.scrolled {
+/* The material is always there and only fades: switching a backdrop-filter on and off flashes on phones. */
+.navbar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: var(--material);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     box-shadow: 0 0.5px 0 var(--separator);
+    opacity: 0; transition: opacity 0.2s;
 }
+.navbar.scrolled::before { opacity: 1; }
+.navbar.still::before, .navbar.still * { transition: none !important; }
 .navbar-title {
     font-size: 16px; font-weight: 600;
     opacity: 0; transform: translateY(4px);
@@ -967,6 +972,13 @@ input[type="number"].input { direction: ltr; text-align: right; }
 
 .inst-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .inst-chips::-webkit-scrollbar { display: none; }
+.inst-chips.wrap { flex-wrap: wrap; overflow: visible; }
+.sem-row { width: 100%; text-align: start; }
+.sem-check { color: var(--accent); }
+.sem-row[aria-pressed="false"] .sem-check { visibility: hidden; }
+.sem-custom { margin-top: 10px; }
+.sem-custom summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 4px 4px 8px; }
+.imp-uni { justify-content: space-between; gap: 10px; }
 .inst-chip {
     flex: none; height: 34px; padding: 0 14px; border-radius: 999px;
     background: var(--bg-elevated); box-shadow: inset 0 0 0 0.5px var(--separator);
@@ -1035,9 +1047,15 @@ input[type="number"].input { direction: ltr; text-align: right; }
 
 @media (max-width: 860px) {
     body { font-size: 16px; }
-    .app { grid-template-columns: minmax(0, 1fr); }
+    /* The content scrolls inside the app, not the page. A browser that folds its own bars while the page
+       scrolls (and moves everything pinned to the top and bottom) has nothing to fold here. */
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    .app { position: fixed; inset: 0; display: block; min-height: 0; }
     .sidebar { display: none; }
-    .main { padding: 0 16px calc(var(--tabbar-h) + var(--safe-b) + 32px); }
+    .main {
+        height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
+        padding: 0 16px calc(var(--tabbar-h) + var(--safe-b) + 32px);
+    }
     .navbar { margin: 0 -16px; padding-inline: 16px; }
     .large-title { font-size: 32px; }
     .mobile-only { display: revert !important; }
@@ -1098,7 +1116,9 @@ input[type="number"].input { direction: ltr; text-align: right; }
 
 @media print {
     .sidebar, .tabbar, .navbar, .toasts { display: none !important; }
-    .app { display: block; }
+    html, body { height: auto; overflow: visible; }
+    .app { display: block; position: static; }
+    .main { height: auto; overflow: visible; }
     body { background: #fff; }
 }
 

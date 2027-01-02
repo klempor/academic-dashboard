@@ -69,7 +69,7 @@ export function render(app) {
         </div>
         <div class="inst-chips" role="group" aria-label="סינון לפי מוסד">
             <button class="inst-chip" aria-pressed="${!ui.catalogInstitution ? 'true' : 'false'}" data-action="catalog-inst" data-id="">הכול</button>
-            ${index.institutions.map(i => html`<button class="inst-chip" aria-pressed="${ui.catalogInstitution === i.id ? 'true' : 'false'}" data-action="catalog-inst" data-id="${i.id}">${i.name}</button>`)}
+            ${index.institutions.filter(i => index.courses.some(c => c.institution === i.id)).map(i => html`<button class="inst-chip" aria-pressed="${ui.catalogInstitution === i.id ? 'true' : 'false'}" data-action="catalog-inst" data-id="${i.id}">${i.name}</button>`)}
         </div>
 
         ${programs.length ? html`<section class="section mt-24">

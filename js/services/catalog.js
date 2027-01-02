@@ -5,7 +5,7 @@ import { isObj } from '../core/util.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const RAW = 'https://raw.githubusercontent.com/klempor/academic-dashboard/main/';
-const CACHE_KEY = 'academic_dashboard_catalog';
+const CACHE_KEY = 'academic_dashboard_catalog_2';
 const CACHE_TTL = 6 * 60 * 60 * 1000;
 
 let memory = null;
